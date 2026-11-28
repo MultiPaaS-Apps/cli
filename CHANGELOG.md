@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.21.1](https://github.com/MultiPaaS-Apps/cli/compare/v1.21.0...v1.21.1) (2026-11-28)
+
+
+### Bug Fixes
+
+* [MP-352] say environment.manage counts only from a role granted in every environment ([#159](https://github.com/MultiPaaS-Apps/cli/issues/159)) ([939e8ff](https://github.com/MultiPaaS-Apps/cli/commit/939e8ff8851d3dfb81076a434f363ddbcc26c048))
+* update the webapp-api schema ([#157](https://github.com/MultiPaaS-Apps/cli/issues/157)) ([70cd445](https://github.com/MultiPaaS-Apps/cli/commit/70cd44517c8a4795e1130b5725b5c864ac6d4208))
+
 ## [1.21.0](https://github.com/MultiPaaS-Apps/cli/compare/v1.20.0...v1.21.0) (2026-11-28)
 
 

@@ -9,13 +9,13 @@ import (
 	"github.com/spf13/cobra"
 )
 
-// appsMCPURL prints the URL an application's end users add to Claude as a custom connector, to reach its
+// appsMCPURL prints the URL an application's end users add to Claude or Codex, to reach its
 // records over MCP. Without an environment it needs no request and says it is the default environment's; with one it
 // looks the environment up and names it. Stdout stays the bare URL, and the environment goes to stderr and, as
 // "environment", into --json.
 func appsMCPURL(command commandFunc) *cobra.Command {
 	var appID, envID string
-	cmd := command("mcp-url", "Print the MCP URL end users add to Claude to reach an application's records", func(ctx context.Context, s *session) (any, func(io.Writer), error) {
+	cmd := command("mcp-url", "Print the MCP URL end users add to Claude or Codex to reach an application's records", func(ctx context.Context, s *session) (any, func(io.Writer), error) {
 		url, environment, err := s.mcpURL(ctx, appID, envID)
 		return map[string]any{"mcpUrl": url, "environment": environmentJSON(environment)}, func(out io.Writer) {
 			fmt.Fprintln(out, url)
@@ -26,7 +26,8 @@ func appsMCPURL(command commandFunc) *cobra.Command {
 	envFlagFromProject(cmd, &appID, &envID, nil)
 	cmd.Long = "Prints the MCP URL for an application's default environment, or for the environment --env names. " +
 		"Without --env, inside a project directory for the same application, it is the environment saved in multipaas.json, if it has one. " +
-		"The environment the URL is for is named on stderr and in --json's \"environment\"."
+		"The environment the URL is for is named on stderr and in --json's \"environment\". " +
+		"End users add it to Claude as a custom connector, or to Codex 0.172.0 or later with: codex mcp add NAME --url URL"
 	return cmd
 }
 

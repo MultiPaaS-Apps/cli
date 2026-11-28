@@ -607,7 +607,7 @@ func TestSiteRefusalsGiveAHintThatFitsTheCommand(t *testing.T) {
 		{"no site to remove", nil, removeOwn,
 			"NOT_FOUND", "There is no site to remove there, the environment isn't one of the application's or is being removed, or the application isn't one you can reach."},
 		{"no permission to publish", refuse("CreateSiteDeployment", map[string]any{"code": "UNAUTHORIZED"}), deploy,
-			"UNAUTHORIZED", "Publishing or removing a site needs environment.manage"},
+			"UNAUTHORIZED", "Publishing or removing a site, an environment's own or the application's, needs environment.manage from a role granted in every environment; a deployer can do neither."},
 		{"access removed after the scope resolved", refuse("Sites", map[string]any{"code": "UNAUTHORIZED"}), func(string) []string { return []string{"site", "status", "--app", siteApp} },
 			"UNAUTHORIZED", "Your access to the application was removed, or it was deleted, while the command ran."},
 		{"a server failure on deploy", refuse("CreateSiteDeployment", map[string]any{"code": "INTERNAL_SERVER_ERROR", "unexpected": true}), deploy,
@@ -764,7 +764,7 @@ func TestSiteDeployTellsItPublishedWhenTheApplicationIsDeletedBeforeTheLookup(t 
 	got := fake.run(t, "site", "deploy", dir, "--app", siteApp)
 
 	if got.exit != exitRefused || !strings.Contains(got.stderr, "deployment dep-2 is published, but it could not be verified live: unauthorized (UNAUTHORIZED)") ||
-		!strings.Contains(got.stderr, "Publishing or removing a site needs environment.manage") {
+		!strings.Contains(got.stderr, "Publishing or removing a site, an environment's own or the application's, needs environment.manage from a role granted in every environment") {
 		t.Fatalf("exit %d: %s", got.exit, got.stderr)
 	}
 }

@@ -107,7 +107,7 @@ func siteDeploy(command commandFunc) *cobra.Command {
 		"the application's whatever multipaas.json says. A deployment holds " +
 		"at most 2000 files and 100 MiB, and a file at most 25 MiB. With SPA fallback, on unless --no-spa, a path the site " +
 		"doesn't have serves the site's root index.html, which may then hold at most 4 MiB; without it, a 404 page.\n\n" +
-		"An environment's own site needs environment.manage in that environment, and the application's site needs it in every environment. " +
+		"Publishing or removing either site needs environment.manage from a role granted in every environment. " +
 		"siteUrl is empty in --json output when every environment has a live or disabled site of its own, so none serves the application's."
 	cmd.Args = oneID(&dir)
 	appFlag(cmd, &appID)
@@ -691,7 +691,7 @@ func (e *cliError) siteHints() []string {
 		if e.command == "site status" {
 			return []string{"Your access to the application was removed, or it was deleted, while the command ran. Check --app against apps list."}
 		}
-		return []string{"Publishing or removing a site needs environment.manage in the environment for its own site, and environment.manage in every environment for the application's; a deployer can do neither. If you had it, your access to the application was removed, or it was deleted, while the command ran: check --app against apps list."}
+		return []string{"Publishing or removing a site, an environment's own or the application's, needs environment.manage from a role granted in every environment; a deployer can do neither. If you had it, your access to the application was removed, or it was deleted, while the command ran: check --app against apps list."}
 	case "CONFIRMATION_REQUIRED":
 		return []string{"Run the command again with --yes to delete it, or with --env to remove one environment's own site."}
 	}

@@ -71,7 +71,7 @@ func urlNameRename(command commandFunc) *cobra.Command {
 	cmd.Long = "Changes the URL name of the app, of an environment with --env, or of the app's client with --client. " +
 		"A client's can change once a month, and its old name stays held for it. Taking a name another app or " +
 		"environment used before needs --confirm-takeover: that one's old address stops pointing to it.\n\n" +
-		"Renaming the app needs environment.manage in every environment, an environment needs environment.manage there, " +
+		"Renaming the app or an environment needs environment.manage from a role granted in every environment, " +
 		"and the client needs client.access.manage in the client, or the operator permission platform.clients.manage."
 	target.flags(cmd)
 	cmd.Flags().StringVar(&name, "name", "", "the new URL name")

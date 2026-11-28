@@ -75,7 +75,7 @@ multipaas api --query '{ me { email } }'                  # any GraphQL, as you
 
 As a deployer, `tenants invite`, `tenants members` and `tenants invitation update` work for an app-tenant in an environment that deployer created, and only there. The deployer can give only roles it could give an app identity, so never one carrying `model.edit` or `environment.manage`, and can't invite into a group or change an invitation that carries one. An app-tenant elsewhere, the default environment's included, is refused with `NOT_FOUND`, and a role it can't give with `UNAUTHORIZED`.
 
-`url-name show|rename` show and change the URL names your sites' hostnames are built from: the app's, an environment's with `--env`, or the app's client's with `--client`. Renaming the app needs `environment.manage` in every environment, an environment needs `environment.manage` there, and the client needs `client.access.manage` in the client, or the operator permission `platform.clients.manage`. A client's can change once a month, and its old name stays held for it. Taking a name another app or environment used before needs `--confirm-takeover`. `envs list` shows each environment's site URL, which works before anything is published there.
+`url-name show|rename` show and change the URL names your sites' hostnames are built from: the app's, an environment's with `--env`, or the app's client's with `--client`. Renaming the app or an environment needs `environment.manage` from a role granted in every environment, and the client needs `client.access.manage` in the client, or the operator permission `platform.clients.manage`. A client's can change once a month, and its old name stays held for it. Taking a name another app or environment used before needs `--confirm-takeover`. `envs list` shows each environment's site URL, which works before anything is published there.
 
 The model commands are `model show`, `entity create|update|delete`, `enum create|update|delete`, `field add|update|delete` and `constraint add|delete`; `--help` on each lists its flags. `field add --list` makes a text or enum field hold a list of values, chosen when the field is added and never changed; its `--default` is then a JSON array such as `'["a","b"]'`, and `model show` marks it `list-of-text` or `list-of-enum`. Each change prints the changed entity, enum type, field or constraint and `apiVersion`: the API version the model is at after the change.
 
@@ -234,10 +234,10 @@ In human mode every refusal is followed by what to do next. With `--json`, the c
 - `NOT_FOUND`: the application isn't one you can reach (it's deleted, you have no access to it, or, as a deployer, it
   isn't the deployer's own), the environment isn't one of the application's or is being removed, or there is no site to
   remove there.
-- `UNAUTHORIZED`: for `site deploy` and `site remove`, you lack `environment.manage` where the command needs it, or you act
-  as a deployer, which can do neither. Signed in as yourself, any site command also gets it when your access to the
-  application is removed, or the application is deleted, while the command runs; a deployer whose application is
-  deleted gets `NOT_FOUND` instead.
+- `UNAUTHORIZED`: for `site deploy` and `site remove`, you lack `environment.manage` from a role granted in every
+  environment, or you act as a deployer, which can do neither. Signed in as yourself, any site command also gets it when
+  your access to the application is removed, or the application is deleted, while the command runs; a deployer whose
+  application is deleted gets `NOT_FOUND` instead.
 - `CONFIRMATION_REQUIRED`: deleting the application's site needs `--yes`.
 
 `site status` prints what an environment serves (`--env`, else `multipaas.json`'s `environmentId`, else the default
@@ -247,8 +247,8 @@ live deployment and the site URL. `disabled` is `true` while MultiPaaS has disab
 for the application's site deletes it, which every environment without a live or disabled site of its own stops
 serving, so it needs `--yes`. Running `site remove` again after it succeeded succeeds too.
 
-Publishing and removing need `environment.manage` in the environment for its own site, and `environment.manage` in
-every environment for the application's. A deployer can't publish or remove a site.
+Publishing and removing a site, an environment's own or the application's, need `environment.manage` from a role
+granted in every environment. A deployer can't publish or remove a site.
 
 ## Feedback
 

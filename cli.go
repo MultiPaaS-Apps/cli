@@ -169,7 +169,7 @@ func run(args []string, env environment) int {
 	root.AddCommand(apps, tenants, envsCommands(command), urlNameCommands(command), siteCommands(command))
 	root.AddCommand(modelCommands(command)...)
 	root.AddCommand(projectCommands(command)...)
-	root.AddCommand(recordCommands(command), roleCommands(command), oauthClientCommands(command), appIdentityCommands(command), deployerCommands(command), importCommands(command), feedbackCommands(command), apiCommand(command))
+	root.AddCommand(recordCommands(command), roleCommands(command), workflowCommands(command), oauthClientCommands(command), appIdentityCommands(command), deployerCommands(command), importCommands(command), feedbackCommands(command), apiCommand(command))
 
 	root.SetArgs(args)
 	root.SetOut(env.stdout)
@@ -362,6 +362,13 @@ type cliError struct {
 	Path          string         `json:"path,omitempty"`
 	Missing       []string       `json:"missing,omitempty"`
 	Mismatched    []string       `json:"mismatched,omitempty"`
+	Problems      []problem      `json:"problems,omitempty"`
+}
+
+// problem is one thing a WORKFLOW_INVALID refusal found wrong in a definition, at the path it names.
+type problem struct {
+	Path    string `json:"path"`
+	Message string `json:"message"`
 }
 
 // previousOwner is the app or environment a URL_NAME_TAKEOVER_UNCONFIRMED refusal names as the name's last holder.
@@ -395,12 +402,22 @@ func report(env environment, asJSON bool, err error) int {
 	if asJSON {
 		_ = writeJSON(env.stdout, map[string]*cliError{"error": failure})
 	} else {
-		fmt.Fprintf(env.stderr, "multipaas: %s (%s)\n", failure.Message, failure.Code)
+		fmt.Fprintf(env.stderr, "multipaas: %s (%s)\n", failure.headline(), failure.Code)
 		for _, hint := range failure.hints() {
 			fmt.Fprintln(env.stderr, hint)
 		}
 	}
 	return failure.exit
+}
+
+// headline is the message a human-mode refusal prints first. A WORKFLOW_INVALID message ends with the problems its
+// hints list, so only what comes before them is printed here.
+func (e *cliError) headline() string {
+	if e.Code == "WORKFLOW_INVALID" && len(e.Problems) > 0 {
+		head, _, _ := strings.Cut(e.Message, ": ")
+		return head
+	}
+	return e.Message
 }
 
 // hints are the lines a human-mode refusal adds after its message: what the refusal's details say to do next.
@@ -421,6 +438,12 @@ func (e *cliError) hints() []string {
 		}
 	case "URL_NAME_TAKEOVER_UNCONFIRMED":
 		return []string{"Run the command again with --confirm-takeover to take the name."}
+	case "WORKFLOW_INVALID":
+		lines := make([]string, 0, len(e.Problems))
+		for _, p := range e.Problems {
+			lines = append(lines, p.Path+": "+p.Message)
+		}
+		return lines
 	}
 	return nil
 }

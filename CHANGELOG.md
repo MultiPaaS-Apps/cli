@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.22.0](https://github.com/MultiPaaS-Apps/cli/compare/v1.21.1...v1.22.0) (2026-11-28)
+
+
+### Features
+
+* [MP-369] name Codex as a client for an app's MCP server ([#160](https://github.com/MultiPaaS-Apps/cli/issues/160)) ([09b14e7](https://github.com/MultiPaaS-Apps/cli/commit/09b14e70edf6d23083908629a63eed77297a9d1c))
+
 ## [1.21.1](https://github.com/MultiPaaS-Apps/cli/compare/v1.21.0...v1.21.1) (2026-11-28)
 
 

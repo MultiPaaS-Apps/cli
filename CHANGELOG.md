@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.21.0](https://github.com/MultiPaaS-Apps/cli/compare/v1.20.0...v1.21.0) (2026-11-28)
+
+
+### Features
+
+* [MP-388] print the userinfo endpoint from init --json ([#154](https://github.com/MultiPaaS-Apps/cli/issues/154)) ([6cd2cfd](https://github.com/MultiPaaS-Apps/cli/commit/6cd2cfd07b51000540c87f5cc66a136d3f346ad9))
+
+
+### Bug Fixes
+
+* update the webapp-api schema ([#155](https://github.com/MultiPaaS-Apps/cli/issues/155)) ([536c500](https://github.com/MultiPaaS-Apps/cli/commit/536c5001f7f7a9f2dfb29edd045e416d7b011760))
+
 ## [1.20.0](https://github.com/MultiPaaS-Apps/cli/compare/v1.19.0...v1.20.0) (2026-11-28)
 
 

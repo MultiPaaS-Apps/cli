@@ -38,6 +38,7 @@ type AccountPlanAssignment {
 	startsAt: DateTime!
 }
 type AccountUsage {
+	aiSeries: [UsagePoint!]!
 	measures: [MeasureUsage!]!
 	series: [UsagePoint!]!
 	unlimited: Boolean!
@@ -1701,6 +1702,8 @@ enum UsageGranularity {
 	hour
 }
 enum UsageMeasure {
+	ai_units_day
+	ai_units_month
 	api_requests_day
 	api_requests_minute
 	api_requests_month

@@ -653,6 +653,7 @@ type FeedbackSetting {
 }
 enum FeedbackSource {
 	cli
+	mcp
 	plugin
 	web
 }

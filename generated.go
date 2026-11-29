@@ -4886,12 +4886,14 @@ type FeedbackSource string
 
 const (
 	FeedbackSourceCli    FeedbackSource = "cli"
+	FeedbackSourceMcp    FeedbackSource = "mcp"
 	FeedbackSourcePlugin FeedbackSource = "plugin"
 	FeedbackSourceWeb    FeedbackSource = "web"
 )
 
 var AllFeedbackSource = []FeedbackSource{
 	FeedbackSourceCli,
+	FeedbackSourceMcp,
 	FeedbackSourcePlugin,
 	FeedbackSourceWeb,
 }

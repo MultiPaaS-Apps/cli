@@ -146,6 +146,10 @@ func TestWorkflowsRunsListsEveryPageInTheEnvironmentWithTheFailedStepAndError(t 
 			t.Fatalf("runs lacks %q: %s", want, got.stdout)
 		}
 	}
+	rows := strings.Split(strings.TrimSpace(got.stdout), "\n")
+	if header := strings.Fields(rows[0]); header[0] != "WHEN" || header[1] != "TRIGGER" || header[2] != "STATUS" || strings.Fields(rows[1])[1] != "onDemand" {
+		t.Fatalf("runs header %q, first row %q", rows[0], rows[1])
+	}
 	if last := fake.scopes[len(fake.scopes)-1]; last != "env:env-two" {
 		t.Fatalf("scope %q", last)
 	}
@@ -192,6 +196,26 @@ func TestWorkflowsRunsShowsUnknownUserForARunWhoseUserIsGoneAndPassesTheNullThro
 	}
 }
 
+func TestWorkflowsRunsReadsTheFailureOfTheGreatestAttemptWhateverOrderTheyComeIn(t *testing.T) {
+	fake := projectFake(t)
+	fake.run(t, "workflows", "create", "--app", "app-a-000", "--file", definitionFile(t, workflowDefinition), "--json")
+	attempt := func(n int, step, message string) map[string]any {
+		return map[string]any{"attempt": n, "outcome": "failed_terminal", "failedStepKey": step, "error": map[string]any{"code": "WORKFLOW_STOPPED", "message": message},
+			"startedAt": "2026-11-26T10:00:00Z", "finishedAt": "2026-11-26T10:00:01Z"}
+	}
+	fake.workflowRuns = []map[string]any{
+		{"workflowId": "workflow-1", "id": "run-retried", "status": "FAILED", "triggerKind": "onDemand", "trigger": map[string]any{"inputs": map[string]any{}},
+			"runAs": map[string]any{"id": "user-1", "email": "dev@example.com", "name": nil}, "recordsChanged": 0, "createdAt": "2026-11-26T10:00:00Z", "finishedAt": "2026-11-26T10:00:01Z",
+			"attempts": []map[string]any{attempt(2, "close", "second attempt"), attempt(3, "find", "third attempt"), attempt(1, "ticket", "first attempt")}},
+	}
+
+	var parsed struct{ Runs []workflowRun }
+	decode(t, fake.run(t, "workflows", "runs", "closeTicket", "--app", "app-a-000", "--json").stdout, &parsed)
+	if len(parsed.Runs) != 1 || parsed.Runs[0].FailedStep != "find" || parsed.Runs[0].Error != "third attempt" {
+		t.Fatalf("runs %+v", parsed.Runs)
+	}
+}
+
 func TestWorkflowsRunsShowsAQueuedRunAndPassesItsNullFinishTimeThrough(t *testing.T) {
 	fake := projectFake(t)
 	fake.run(t, "workflows", "create", "--app", "app-a-000", "--file", definitionFile(t, workflowDefinition), "--json")
@@ -204,7 +228,7 @@ func TestWorkflowsRunsShowsAQueuedRunAndPassesItsNullFinishTimeThrough(t *testin
 
 	human := fake.run(t, "workflows", "runs", "closeTicket", "--app", "app-a-000")
 	lines := strings.Split(strings.TrimSpace(human.stdout), "\n")
-	if human.exit != exitOK || len(lines) != 3 || strings.Fields(lines[1])[1] != "QUEUED" || strings.Fields(lines[2])[1] != "SUCCEEDED" ||
+	if human.exit != exitOK || len(lines) != 3 || strings.Fields(lines[1])[1] != "onDemand" || strings.Fields(lines[1])[2] != "QUEUED" || strings.Fields(lines[2])[2] != "SUCCEEDED" ||
 		strings.Index(lines[1], "QUEUED") != strings.Index(lines[2], "SUCCEEDED") || strings.Index(lines[1], "dev@example.com") != strings.Index(lines[2], "dev@example.com") {
 		t.Fatalf("exit %d: %s", human.exit, human.stdout)
 	}

@@ -1,6 +1,7 @@
 package main
 
 import (
+	"cmp"
 	"context"
 	"encoding/json"
 	"fmt"
@@ -169,22 +170,27 @@ func runOf(item any) workflowRun {
 		RecordsChanged                     int
 		FinishedAt                         *string
 		RunAs                              *runUser
-		Attempts                           []struct {
-			FailedStepKey string
-			Error         json.RawMessage
-		}
+		Attempts                           []runAttempt
 	}
 	data, _ := json.Marshal(item)
 	_ = json.Unmarshal(data, &read)
 	run := workflowRun{ID: read.ID, Status: read.Status, TriggerKind: read.TriggerKind, Trigger: read.Trigger,
 		RunAs: read.RunAs, RecordsChanged: read.RecordsChanged, CreatedAt: read.CreatedAt, FinishedAt: read.FinishedAt}
-	if last := len(read.Attempts) - 1; last >= 0 {
-		run.FailedStep = read.Attempts[last].FailedStepKey
+	if len(read.Attempts) > 0 {
+		latest := slices.MaxFunc(read.Attempts, func(a, b runAttempt) int { return cmp.Compare(a.Attempt, b.Attempt) })
+		run.FailedStep = latest.FailedStepKey
 		var failure struct{ Message string }
-		_ = json.Unmarshal(read.Attempts[last].Error, &failure)
+		_ = json.Unmarshal(latest.Error, &failure)
 		run.Error = failure.Message
 	}
 	return run
+}
+
+// runAttempt is one attempt of a run; the one with the greatest number is the latest, whatever order they are listed in.
+type runAttempt struct {
+	Attempt       int
+	FailedStepKey string
+	Error         json.RawMessage
 }
 
 func workflowRuns(command commandFunc) *cobra.Command {
@@ -210,8 +216,8 @@ func workflowRuns(command commandFunc) *cobra.Command {
 			return err
 		})
 		return map[string]any{"runs": runs}, func(out io.Writer) {
-			table(out, "WHEN\tSTATUS\tRAN AS\tRECORDS\tFAILED STEP\tERROR", runs, func(r workflowRun) string {
-				return fmt.Sprintf("%s\t%s\t%s\t%d\t%s\t%s", r.CreatedAt, r.Status, r.ranAs(), r.RecordsChanged, r.FailedStep, r.Error)
+			table(out, "WHEN\tTRIGGER\tSTATUS\tRAN AS\tRECORDS\tFAILED STEP\tERROR", runs, func(r workflowRun) string {
+				return fmt.Sprintf("%s\t%s\t%s\t%s\t%d\t%s\t%s", r.CreatedAt, r.TriggerKind, r.Status, r.ranAs(), r.RecordsChanged, r.FailedStep, r.Error)
 			})
 		}, err
 	})

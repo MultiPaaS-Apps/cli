@@ -42,6 +42,7 @@ type AccountUsage {
 	measures: [MeasureUsage!]!
 	series: [UsagePoint!]!
 	unlimited: Boolean!
+	workflowRuns: WorkflowRunUsage!
 }
 input AddDataImportFileInput {
 	contentType: String!
@@ -1105,6 +1106,7 @@ enum PlanMeasure {
 	file_download_bytes
 	file_storage_bytes
 	import_bytes
+	workflow_runs_month
 }
 type PlanPage {
 	items: [Plan!]!
@@ -1785,6 +1787,13 @@ enum WorkflowRunStatus {
 	QUEUED
 	RUNNING
 	SUCCEEDED
+}
+type WorkflowRunUsage {
+	limit: Float
+	percent: Float
+	periodStart: DateTime!
+	resetsAt: DateTime!
+	used: Float!
 }
 type WorkflowStep {
 	description: String!

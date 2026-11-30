@@ -397,6 +397,11 @@ input CreateRoleInput {
 	name: String!
 	permissions: [RolePermissionInput!]!
 }
+type CreateSiteArchiveDeploymentPayload implements Receipt {
+	_receipt: Boolean!
+	deploymentId: ID!
+	upload: SiteArchiveUpload!
+}
 input CreateUserInput {
 	email: String!
 	name: String
@@ -834,6 +839,7 @@ type Mutation {
 	createPlatformRole(input: CreatePlatformRoleInput!): PlatformRole!
 	createRecord(input: CreateRecordInput!): Record!
 	createRole(input: CreateRoleInput!): Role!
+	createSiteArchiveDeployment(applicationId: ID!, archive: SiteArchiveInput!, environmentId: ID, spaFallback: Boolean = true): CreateSiteArchiveDeploymentPayload!
 	createSiteDeployment(applicationId: ID!, environmentId: ID, files: [SiteFileInput!]!, spaFallback: Boolean = true): SiteDeploymentUpload!
 	createUser(input: CreateUserInput!): User!
 	createWorkflow(definition: JSON!): Workflow!
@@ -1264,6 +1270,7 @@ type Query {
 	referencingFields(entityId: ID!): [Field!]!
 	roleAssignments(userId: ID): [RoleAssignment!]!
 	roles: [Role!]!
+	siteDeployment(id: ID!): SiteDeployment!
 	user(id: ID!): User
 	users(page: PageInput! = {page:0,pageSize:20}): UserPage!
 	workflow(id: ID!): Workflow
@@ -1533,12 +1540,26 @@ type Site {
 	disabled: Boolean!
 	id: ID!
 }
+input SiteArchiveInput {
+	sha256: String!
+	sizeBytes: Int!
+}
+type SiteArchiveUpload {
+	expiresAt: DateTime!
+	headers: [Header!]!
+	url: String!
+}
 type SiteDeployment {
 	fileCount: Int!
 	id: ID!
 	publishedAt: DateTime
+	source: String!
 	status: String!
 	totalBytes: Float!
+	"""
+	Why the unpack refused the archive, once it has: { code, message, ...details }; null otherwise.
+	"""
+	unpackError: JSON
 }
 type SiteDeploymentUpload implements Receipt {
 	_receipt: Boolean!

@@ -39,6 +39,8 @@ type AccountPlanAssignment {
 }
 type AccountUsage {
 	aiSeries: [UsagePoint!]!
+	dbStorageSeries: [UsagePoint!]!
+	fileStorageSeries: [UsagePoint!]!
 	measures: [MeasureUsage!]!
 	series: [UsagePoint!]!
 	unlimited: Boolean!
@@ -761,9 +763,10 @@ type MeasureUsage {
 	byTenantTruncated: Boolean!
 	limit: Float
 	measure: UsageMeasure!
+	measuredAt: DateTime
 	percent: Float
 	periodStart: DateTime!
-	resetsAt: DateTime!
+	resetsAt: DateTime
 	total: Float!
 }
 type Model {
@@ -1717,6 +1720,8 @@ enum UsageMeasure {
 	api_requests_day
 	api_requests_minute
 	api_requests_month
+	db_storage_bytes
+	file_storage_bytes
 }
 type UsagePoint {
 	at: DateTime!

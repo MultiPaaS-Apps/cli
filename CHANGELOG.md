@@ -1,5 +1,24 @@
 # Changelog
 
+## [1.23.0](https://github.com/MultiPaaS-Apps/cli/compare/v1.22.0...v1.23.0) (2026-12-01)
+
+
+### Features
+
+* [MP-407] multipaas workflows commands ([#149](https://github.com/MultiPaaS-Apps/cli/issues/149)) ([8f9cd21](https://github.com/MultiPaaS-Apps/cli/commit/8f9cd213062d58695674b19706132764d6c142f7))
+* [MP-455] oauth-client create and update take --always-allow-changes ([#171](https://github.com/MultiPaaS-Apps/cli/issues/171)) ([0a8c1d4](https://github.com/MultiPaaS-Apps/cli/commit/0a8c1d472827d0e4791b4931b86088ad6ab7225c))
+
+
+### Bug Fixes
+
+* update the webapp-api schema ([#163](https://github.com/MultiPaaS-Apps/cli/issues/163)) ([9e329b0](https://github.com/MultiPaaS-Apps/cli/commit/9e329b09eacdcb90764808c93e7331ab87874f65))
+* update the webapp-api schema ([#164](https://github.com/MultiPaaS-Apps/cli/issues/164)) ([f47b5aa](https://github.com/MultiPaaS-Apps/cli/commit/f47b5aaf0d6f241fe7fbd02d8df9fa0d3ffd6275))
+* update the webapp-api schema ([#165](https://github.com/MultiPaaS-Apps/cli/issues/165)) ([5d1e91d](https://github.com/MultiPaaS-Apps/cli/commit/5d1e91d082f4c4228c069605d2bed5684e855982))
+* update the webapp-api schema ([#166](https://github.com/MultiPaaS-Apps/cli/issues/166)) ([d188f88](https://github.com/MultiPaaS-Apps/cli/commit/d188f8852765c767c506c11eaaf6a36959f30207))
+* update the webapp-api schema ([#167](https://github.com/MultiPaaS-Apps/cli/issues/167)) ([15efb42](https://github.com/MultiPaaS-Apps/cli/commit/15efb42a494164af849ac1ec306f0856d366c493))
+* update the webapp-api schema ([#168](https://github.com/MultiPaaS-Apps/cli/issues/168)) ([fab951c](https://github.com/MultiPaaS-Apps/cli/commit/fab951ca2832de4e40549f48e0c5320d6e3d7794))
+* update the webapp-api schema ([#170](https://github.com/MultiPaaS-Apps/cli/issues/170)) ([70e1e23](https://github.com/MultiPaaS-Apps/cli/commit/70e1e23e66a9e82adc690be2a91374b34287d806))
+
 ## [1.22.0](https://github.com/MultiPaaS-Apps/cli/compare/v1.21.1...v1.22.0) (2026-11-28)
 
 

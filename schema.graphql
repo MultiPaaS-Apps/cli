@@ -1778,6 +1778,10 @@ type User {
 enum UserKind {
 	APP
 	PERSON
+	"""
+	An internal identity an own-role workflow runs as; it never signs in.
+	"""
+	WORKFLOW
 }
 type UserPage {
 	items: [User!]!
@@ -1801,6 +1805,7 @@ type WorkflowRun {
 	id: ID!
 	recordsChanged: Int!
 	runAs: User
+	scopes: [WorkflowRunScope!]!
 	status: WorkflowRunStatus!
 	trigger: JSON!
 	triggerKind: String!
@@ -1816,6 +1821,12 @@ type WorkflowRunAttempt {
 type WorkflowRunPage {
 	items: [WorkflowRun!]!
 	pageInfo: PageInfo!
+}
+type WorkflowRunScope {
+	appTenantId: ID
+	error: String
+	failedStep: String
+	recordsChanged: Int!
 }
 enum WorkflowRunStatus {
 	FAILED

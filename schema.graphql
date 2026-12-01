@@ -40,7 +40,9 @@ type AccountPlanAssignment {
 type AccountUsage {
 	aiSeries: [UsagePoint!]!
 	dbStorageSeries: [UsagePoint!]!
+	downloadSeries: [UsagePoint!]!
 	fileStorageSeries: [UsagePoint!]!
+	importSeries: [UsagePoint!]!
 	measures: [MeasureUsage!]!
 	series: [UsagePoint!]!
 	unlimited: Boolean!
@@ -1742,7 +1744,9 @@ enum UsageMeasure {
 	api_requests_minute
 	api_requests_month
 	db_storage_bytes
+	file_download_bytes
 	file_storage_bytes
+	import_bytes
 }
 type UsagePoint {
 	at: DateTime!

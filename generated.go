@@ -2157,6 +2157,11 @@ func (v *CreateOAuthClientCreateOAuthClient) GetRedirectUris() []string {
 	return v.OAuthClientParts.RedirectUris
 }
 
+// GetAlwaysAllowChanges returns CreateOAuthClientCreateOAuthClient.AlwaysAllowChanges, and is useful for accessing the field via an interface.
+func (v *CreateOAuthClientCreateOAuthClient) GetAlwaysAllowChanges() bool {
+	return v.OAuthClientParts.AlwaysAllowChanges
+}
+
 // GetCreatedAt returns CreateOAuthClientCreateOAuthClient.CreatedAt, and is useful for accessing the field via an interface.
 func (v *CreateOAuthClientCreateOAuthClient) GetCreatedAt() string {
 	return v.OAuthClientParts.CreatedAt
@@ -2194,6 +2199,8 @@ type __premarshalCreateOAuthClientCreateOAuthClient struct {
 
 	RedirectUris []string `json:"redirectUris"`
 
+	AlwaysAllowChanges bool `json:"alwaysAllowChanges"`
+
 	CreatedAt string `json:"createdAt"`
 }
 
@@ -2211,6 +2218,7 @@ func (v *CreateOAuthClientCreateOAuthClient) __premarshalJSON() (*__premarshalCr
 	retval.Id = v.OAuthClientParts.Id
 	retval.Name = v.OAuthClientParts.Name
 	retval.RedirectUris = v.OAuthClientParts.RedirectUris
+	retval.AlwaysAllowChanges = v.OAuthClientParts.AlwaysAllowChanges
 	retval.CreatedAt = v.OAuthClientParts.CreatedAt
 	return &retval, nil
 }
@@ -6250,10 +6258,11 @@ func (v *MyTenantsResponse) GetMyTenants() []MyTenantsMyTenantsTenantOption { re
 
 // OAuthClientParts includes the GraphQL fields of OAuthClient requested by the fragment OAuthClientParts.
 type OAuthClientParts struct {
-	Id           string   `json:"id"`
-	Name         string   `json:"name"`
-	RedirectUris []string `json:"redirectUris"`
-	CreatedAt    string   `json:"createdAt"`
+	Id                 string   `json:"id"`
+	Name               string   `json:"name"`
+	RedirectUris       []string `json:"redirectUris"`
+	AlwaysAllowChanges bool     `json:"alwaysAllowChanges"`
+	CreatedAt          string   `json:"createdAt"`
 }
 
 // GetId returns OAuthClientParts.Id, and is useful for accessing the field via an interface.
@@ -6264,6 +6273,9 @@ func (v *OAuthClientParts) GetName() string { return v.Name }
 
 // GetRedirectUris returns OAuthClientParts.RedirectUris, and is useful for accessing the field via an interface.
 func (v *OAuthClientParts) GetRedirectUris() []string { return v.RedirectUris }
+
+// GetAlwaysAllowChanges returns OAuthClientParts.AlwaysAllowChanges, and is useful for accessing the field via an interface.
+func (v *OAuthClientParts) GetAlwaysAllowChanges() bool { return v.AlwaysAllowChanges }
 
 // GetCreatedAt returns OAuthClientParts.CreatedAt, and is useful for accessing the field via an interface.
 func (v *OAuthClientParts) GetCreatedAt() string { return v.CreatedAt }
@@ -6282,6 +6294,11 @@ func (v *OAuthClientsOauthClientsOAuthClient) GetName() string { return v.OAuthC
 // GetRedirectUris returns OAuthClientsOauthClientsOAuthClient.RedirectUris, and is useful for accessing the field via an interface.
 func (v *OAuthClientsOauthClientsOAuthClient) GetRedirectUris() []string {
 	return v.OAuthClientParts.RedirectUris
+}
+
+// GetAlwaysAllowChanges returns OAuthClientsOauthClientsOAuthClient.AlwaysAllowChanges, and is useful for accessing the field via an interface.
+func (v *OAuthClientsOauthClientsOAuthClient) GetAlwaysAllowChanges() bool {
+	return v.OAuthClientParts.AlwaysAllowChanges
 }
 
 // GetCreatedAt returns OAuthClientsOauthClientsOAuthClient.CreatedAt, and is useful for accessing the field via an interface.
@@ -6321,6 +6338,8 @@ type __premarshalOAuthClientsOauthClientsOAuthClient struct {
 
 	RedirectUris []string `json:"redirectUris"`
 
+	AlwaysAllowChanges bool `json:"alwaysAllowChanges"`
+
 	CreatedAt string `json:"createdAt"`
 }
 
@@ -6338,6 +6357,7 @@ func (v *OAuthClientsOauthClientsOAuthClient) __premarshalJSON() (*__premarshalO
 	retval.Id = v.OAuthClientParts.Id
 	retval.Name = v.OAuthClientParts.Name
 	retval.RedirectUris = v.OAuthClientParts.RedirectUris
+	retval.AlwaysAllowChanges = v.OAuthClientParts.AlwaysAllowChanges
 	retval.CreatedAt = v.OAuthClientParts.CreatedAt
 	return &retval, nil
 }
@@ -9932,6 +9952,11 @@ func (v *UpdateOAuthClientUpdateOAuthClient) GetRedirectUris() []string {
 	return v.OAuthClientParts.RedirectUris
 }
 
+// GetAlwaysAllowChanges returns UpdateOAuthClientUpdateOAuthClient.AlwaysAllowChanges, and is useful for accessing the field via an interface.
+func (v *UpdateOAuthClientUpdateOAuthClient) GetAlwaysAllowChanges() bool {
+	return v.OAuthClientParts.AlwaysAllowChanges
+}
+
 // GetCreatedAt returns UpdateOAuthClientUpdateOAuthClient.CreatedAt, and is useful for accessing the field via an interface.
 func (v *UpdateOAuthClientUpdateOAuthClient) GetCreatedAt() string {
 	return v.OAuthClientParts.CreatedAt
@@ -9969,6 +9994,8 @@ type __premarshalUpdateOAuthClientUpdateOAuthClient struct {
 
 	RedirectUris []string `json:"redirectUris"`
 
+	AlwaysAllowChanges bool `json:"alwaysAllowChanges"`
+
 	CreatedAt string `json:"createdAt"`
 }
 
@@ -9986,6 +10013,7 @@ func (v *UpdateOAuthClientUpdateOAuthClient) __premarshalJSON() (*__premarshalUp
 	retval.Id = v.OAuthClientParts.Id
 	retval.Name = v.OAuthClientParts.Name
 	retval.RedirectUris = v.OAuthClientParts.RedirectUris
+	retval.AlwaysAllowChanges = v.OAuthClientParts.AlwaysAllowChanges
 	retval.CreatedAt = v.OAuthClientParts.CreatedAt
 	return &retval, nil
 }
@@ -12732,6 +12760,7 @@ fragment OAuthClientParts on OAuthClient {
 	id
 	name
 	redirectUris
+	alwaysAllowChanges
 	createdAt
 }
 `
@@ -14498,6 +14527,7 @@ fragment OAuthClientParts on OAuthClient {
 	id
 	name
 	redirectUris
+	alwaysAllowChanges
 	createdAt
 }
 `
@@ -16369,6 +16399,7 @@ fragment OAuthClientParts on OAuthClient {
 	id
 	name
 	redirectUris
+	alwaysAllowChanges
 	createdAt
 }
 `

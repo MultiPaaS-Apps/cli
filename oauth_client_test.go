@@ -71,3 +71,45 @@ func TestWithoutManageOAuthTheClientCommandsAreRefusedUnauthorized(t *testing.T)
 	got := fake.run(t, "oauth-client", "create", "--app", "app-a-000", "--name", "Web", "--redirect-uri", "https://app.example.com/callback", "--json")
 	assertFailure(t, got, exitRefused, "UNAUTHORIZED")
 }
+
+func TestOAuthClientCreateAlwaysAllowChangesSendsTrueAndShowsIt(t *testing.T) {
+	fake := projectFake(t)
+	got := fake.run(t, "oauth-client", "create", "--app", "app-a-000", "--name", "Web", "--redirect-uri", "https://app.example.com/callback",
+		"--always-allow-changes", "--json")
+	if got.exit != exitOK {
+		t.Fatalf("exit %d: %s", got.exit, got.stdout)
+	}
+	want := map[string]any{"input": map[string]any{"name": "Web", "redirectUris": []any{"https://app.example.com/callback"}, "alwaysAllowChanges": true}}
+	if !reflect.DeepEqual(fake.mutations[0], want) {
+		t.Fatalf("sent %v, want %v", fake.mutations[0], want)
+	}
+	if !strings.Contains(got.stdout, `"alwaysAllowChanges": true`) {
+		t.Fatalf("--json output does not carry the setting: %s", got.stdout)
+	}
+}
+
+func TestOAuthClientUpdateAlwaysAllowChangesFalseTurnsItOffAndKeepsTheRest(t *testing.T) {
+	fake := projectFake(t)
+	fake.oauthClients = []map[string]any{{"id": "oauth-client-1", "name": "Web", "redirectUris": []any{"https://app.example.com/callback"}, "alwaysAllowChanges": true, "createdAt": "x"}}
+	got := fake.run(t, "oauth-client", "update", "--app", "app-a-000", "--id", "oauth-client-1", "--always-allow-changes=false", "--json")
+	if got.exit != exitOK {
+		t.Fatalf("exit %d: %s", got.exit, got.stdout)
+	}
+	want := map[string]any{"input": map[string]any{"id": "oauth-client-1", "name": "Web", "redirectUris": []any{"https://app.example.com/callback"}, "alwaysAllowChanges": false}}
+	if !reflect.DeepEqual(fake.mutations[0], want) {
+		t.Fatalf("sent %v, want %v", fake.mutations[0], want)
+	}
+}
+
+func TestOAuthClientHumanOutputShowsAlwaysAllowChanges(t *testing.T) {
+	fake := projectFake(t)
+	fake.oauthClients = []map[string]any{{"id": "oauth-client-1", "name": "Web", "redirectUris": []any{"https://app.example.com/callback"}, "alwaysAllowChanges": true, "createdAt": "x"}}
+	listed := fake.run(t, "oauth-client", "list", "--app", "app-a-000")
+	if listed.exit != exitOK || !strings.Contains(listed.stdout, "ALWAYS ALLOW CHANGES") || !strings.Contains(listed.stdout, "true") {
+		t.Fatalf("list exit %d: %s", listed.exit, listed.stdout)
+	}
+	updated := fake.run(t, "oauth-client", "update", "--app", "app-a-000", "--id", "oauth-client-1", "--name", "Web app")
+	if updated.exit != exitOK || !strings.Contains(updated.stdout, "always allows changes") {
+		t.Fatalf("update exit %d: %s", updated.exit, updated.stdout)
+	}
+}

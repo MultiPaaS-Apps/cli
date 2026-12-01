@@ -506,6 +506,7 @@ fragment OAuthClientParts on OAuthClient {
   id
   name
   redirectUris
+  alwaysAllowChanges
   createdAt
 }
 

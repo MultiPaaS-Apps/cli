@@ -1184,7 +1184,7 @@ func (f *fakeMultiPaaS) manageOAuth(w http.ResponseWriter, operation string, par
 	case "OAuthClients":
 		writeData(w, map[string]any{"oauthClients": append([]map[string]any{}, f.oauthClients...)})
 	case "CreateOAuthClient":
-		created := map[string]any{"id": fmt.Sprintf("oauth-client-%d", len(f.oauthClients)+1), "name": input["name"], "redirectUris": input["redirectUris"], "createdAt": "2026-10-11T00:00:00.000Z"}
+		created := map[string]any{"id": fmt.Sprintf("oauth-client-%d", len(f.oauthClients)+1), "name": input["name"], "redirectUris": input["redirectUris"], "alwaysAllowChanges": input["alwaysAllowChanges"] == true, "createdAt": "2026-10-11T00:00:00.000Z"}
 		f.oauthClients = append(f.oauthClients, created)
 		writeData(w, map[string]any{"createOAuthClient": created})
 	case "UpdateOAuthClient":
@@ -1195,6 +1195,9 @@ func (f *fakeMultiPaaS) manageOAuth(w http.ResponseWriter, operation string, par
 		}
 		updated := maps.Clone(f.oauthClients[i])
 		updated["name"], updated["redirectUris"] = input["name"], input["redirectUris"]
+		if v, ok := input["alwaysAllowChanges"]; ok {
+			updated["alwaysAllowChanges"] = v
+		}
 		f.oauthClients[i] = updated
 		writeData(w, map[string]any{"updateOAuthClient": updated})
 	}

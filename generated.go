@@ -2216,9 +2216,13 @@ func (v *CreateOAuthClientCreateOAuthClient) __premarshalJSON() (*__premarshalCr
 }
 
 type CreateOAuthClientInput struct {
-	Name         string   `json:"name"`
-	RedirectUris []string `json:"redirectUris"`
+	AlwaysAllowChanges *bool    `json:"alwaysAllowChanges,omitempty"`
+	Name               string   `json:"name"`
+	RedirectUris       []string `json:"redirectUris"`
 }
+
+// GetAlwaysAllowChanges returns CreateOAuthClientInput.AlwaysAllowChanges, and is useful for accessing the field via an interface.
+func (v *CreateOAuthClientInput) GetAlwaysAllowChanges() *bool { return v.AlwaysAllowChanges }
 
 // GetName returns CreateOAuthClientInput.Name, and is useful for accessing the field via an interface.
 func (v *CreateOAuthClientInput) GetName() string { return v.Name }
@@ -9884,10 +9888,14 @@ func (v *UpdateInvitationUpdateInvitationApplicationInvitation) __premarshalJSON
 }
 
 type UpdateOAuthClientInput struct {
-	Id           string   `json:"id"`
-	Name         string   `json:"name"`
-	RedirectUris []string `json:"redirectUris"`
+	AlwaysAllowChanges *bool    `json:"alwaysAllowChanges,omitempty"`
+	Id                 string   `json:"id"`
+	Name               string   `json:"name"`
+	RedirectUris       []string `json:"redirectUris"`
 }
+
+// GetAlwaysAllowChanges returns UpdateOAuthClientInput.AlwaysAllowChanges, and is useful for accessing the field via an interface.
+func (v *UpdateOAuthClientInput) GetAlwaysAllowChanges() *bool { return v.AlwaysAllowChanges }
 
 // GetId returns UpdateOAuthClientInput.Id, and is useful for accessing the field via an interface.
 func (v *UpdateOAuthClientInput) GetId() string { return v.Id }

@@ -383,6 +383,7 @@ input CreateFieldInput {
 	type: String!
 }
 input CreateOAuthClientInput {
+	alwaysAllowChanges: Boolean
 	name: String!
 	redirectUris: [String!]!
 }
@@ -994,6 +995,7 @@ type OAuthAppTenantOption {
 	name: String!
 }
 type OAuthAuthorizationRequest {
+	alwaysAllowChanges: Boolean!
 	appTenants: [OAuthAppTenantOption!]!
 	applicationName: String
 	clientHost: String
@@ -1001,6 +1003,7 @@ type OAuthAuthorizationRequest {
 	environmentName: String
 }
 type OAuthClient {
+	alwaysAllowChanges: Boolean!
 	createdAt: DateTime!
 	id: ID!
 	name: String!
@@ -1693,6 +1696,7 @@ input UpdateInvitationInput {
 	roleIds: [ID!]!
 }
 input UpdateOAuthClientInput {
+	alwaysAllowChanges: Boolean
 	id: ID!
 	name: String!
 	redirectUris: [String!]!

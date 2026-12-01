@@ -515,13 +515,19 @@ query OAuthClients {
   }
 }
 
-mutation CreateOAuthClient($input: CreateOAuthClientInput!) {
+# @genqlient(for: "CreateOAuthClientInput.alwaysAllowChanges", omitempty: true, pointer: true)
+mutation CreateOAuthClient(
+  $input: CreateOAuthClientInput!
+) {
   createOAuthClient(input: $input) {
     ...OAuthClientParts
   }
 }
 
-mutation UpdateOAuthClient($input: UpdateOAuthClientInput!) {
+# @genqlient(for: "UpdateOAuthClientInput.alwaysAllowChanges", omitempty: true, pointer: true)
+mutation UpdateOAuthClient(
+  $input: UpdateOAuthClientInput!
+) {
   updateOAuthClient(input: $input) {
     ...OAuthClientParts
   }

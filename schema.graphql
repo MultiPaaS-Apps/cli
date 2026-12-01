@@ -187,6 +187,10 @@ type ApplicationInvitation {
 	groups: [AccessGroup!]!
 	id: ID!
 	kind: InvitationKind!
+	"""
+	Why an open import invitation has not been accepted: awaiting_sign_in (the person joins at their next sign-in to the app, an account already signed in included) or lapsed (reissueImportInvitations renews it, unless its role is one you do not hold, which a re-issue skips). Null for an email invitation. An invitation whose role, app-tenant, application or client is deleted is never listed.
+	"""
+	pendingReason: ImportInvitationPendingReason
 	roles: [Role!]!
 	scope: InvitationScope!
 	status: ApplicationInvitationStatus!
@@ -726,6 +730,10 @@ type Header {
 type HeldPermission {
 	entityId: ID
 	permission: String!
+}
+enum ImportInvitationPendingReason {
+	awaiting_sign_in
+	lapsed
 }
 type ImportProblem {
 	code: String!

@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.24.0](https://github.com/MultiPaaS-Apps/cli/compare/v1.23.0...v1.24.0) (2026-12-02)
+
+
+### Features
+
+* [MP-353] multipaas origins list, add and remove ([#175](https://github.com/MultiPaaS-Apps/cli/issues/175)) ([f0ea720](https://github.com/MultiPaaS-Apps/cli/commit/f0ea720adbb0f31842da2b518c293d897c273dbe))
+
+
+### Bug Fixes
+
+* update the webapp-api schema ([#172](https://github.com/MultiPaaS-Apps/cli/issues/172)) ([3dfa795](https://github.com/MultiPaaS-Apps/cli/commit/3dfa79559797b512ad53c79b8686491e46cfd70a))
+* update the webapp-api schema ([#174](https://github.com/MultiPaaS-Apps/cli/issues/174)) ([831da17](https://github.com/MultiPaaS-Apps/cli/commit/831da17d7218b16e18d4c5a7bc7a52f3d5ebd4a6))
+
 ## [1.23.0](https://github.com/MultiPaaS-Apps/cli/compare/v1.22.0...v1.23.0) (2026-12-01)
 
 

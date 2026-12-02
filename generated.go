@@ -9142,6 +9142,215 @@ type SetFeedbackSettingSetFeedbackSetting struct {
 // GetAutoSend returns SetFeedbackSettingSetFeedbackSetting.AutoSend, and is useful for accessing the field via an interface.
 func (v *SetFeedbackSettingSetFeedbackSetting) GetAutoSend() bool { return v.AutoSend }
 
+type SignInEndReason string
+
+const (
+	SignInEndReasonCodeReplayed    SignInEndReason = "code_replayed"
+	SignInEndReasonDeviceSignedOut SignInEndReason = "device_signed_out"
+	SignInEndReasonGrantRefused    SignInEndReason = "grant_refused"
+	SignInEndReasonIdentityRetired SignInEndReason = "identity_retired"
+	SignInEndReasonRetryReplaced   SignInEndReason = "retry_replaced"
+	SignInEndReasonReuseDetected   SignInEndReason = "reuse_detected"
+	SignInEndReasonRotated         SignInEndReason = "rotated"
+	SignInEndReasonSignedOut       SignInEndReason = "signed_out"
+	SignInEndReasonUserDeactivated SignInEndReason = "user_deactivated"
+)
+
+var AllSignInEndReason = []SignInEndReason{
+	SignInEndReasonCodeReplayed,
+	SignInEndReasonDeviceSignedOut,
+	SignInEndReasonGrantRefused,
+	SignInEndReasonIdentityRetired,
+	SignInEndReasonRetryReplaced,
+	SignInEndReasonReuseDetected,
+	SignInEndReasonRotated,
+	SignInEndReasonSignedOut,
+	SignInEndReasonUserDeactivated,
+}
+
+// SignInParts includes the GraphQL fields of SignIn requested by the fragment SignInParts.
+type SignInParts struct {
+	Id          string                            `json:"id"`
+	Status      SignInStatus                      `json:"status"`
+	StartedAt   string                            `json:"startedAt"`
+	EndedAt     *string                           `json:"endedAt"`
+	EndReason   *SignInEndReason                  `json:"endReason"`
+	OauthClient SignInPartsOauthClientOAuthClient `json:"oauthClient"`
+	Tokens      []SignInPartsTokensSignInToken    `json:"tokens"`
+}
+
+// GetId returns SignInParts.Id, and is useful for accessing the field via an interface.
+func (v *SignInParts) GetId() string { return v.Id }
+
+// GetStatus returns SignInParts.Status, and is useful for accessing the field via an interface.
+func (v *SignInParts) GetStatus() SignInStatus { return v.Status }
+
+// GetStartedAt returns SignInParts.StartedAt, and is useful for accessing the field via an interface.
+func (v *SignInParts) GetStartedAt() string { return v.StartedAt }
+
+// GetEndedAt returns SignInParts.EndedAt, and is useful for accessing the field via an interface.
+func (v *SignInParts) GetEndedAt() *string { return v.EndedAt }
+
+// GetEndReason returns SignInParts.EndReason, and is useful for accessing the field via an interface.
+func (v *SignInParts) GetEndReason() *SignInEndReason { return v.EndReason }
+
+// GetOauthClient returns SignInParts.OauthClient, and is useful for accessing the field via an interface.
+func (v *SignInParts) GetOauthClient() SignInPartsOauthClientOAuthClient { return v.OauthClient }
+
+// GetTokens returns SignInParts.Tokens, and is useful for accessing the field via an interface.
+func (v *SignInParts) GetTokens() []SignInPartsTokensSignInToken { return v.Tokens }
+
+// SignInPartsOauthClientOAuthClient includes the requested fields of the GraphQL type OAuthClient.
+type SignInPartsOauthClientOAuthClient struct {
+	Id   string `json:"id"`
+	Name string `json:"name"`
+}
+
+// GetId returns SignInPartsOauthClientOAuthClient.Id, and is useful for accessing the field via an interface.
+func (v *SignInPartsOauthClientOAuthClient) GetId() string { return v.Id }
+
+// GetName returns SignInPartsOauthClientOAuthClient.Name, and is useful for accessing the field via an interface.
+func (v *SignInPartsOauthClientOAuthClient) GetName() string { return v.Name }
+
+// SignInPartsTokensSignInToken includes the requested fields of the GraphQL type SignInToken.
+type SignInPartsTokensSignInToken struct {
+	Id            string           `json:"id"`
+	IssuedAt      string           `json:"issuedAt"`
+	ExpiresAt     string           `json:"expiresAt"`
+	RevokedAt     *string          `json:"revokedAt"`
+	RevokedReason *SignInEndReason `json:"revokedReason"`
+}
+
+// GetId returns SignInPartsTokensSignInToken.Id, and is useful for accessing the field via an interface.
+func (v *SignInPartsTokensSignInToken) GetId() string { return v.Id }
+
+// GetIssuedAt returns SignInPartsTokensSignInToken.IssuedAt, and is useful for accessing the field via an interface.
+func (v *SignInPartsTokensSignInToken) GetIssuedAt() string { return v.IssuedAt }
+
+// GetExpiresAt returns SignInPartsTokensSignInToken.ExpiresAt, and is useful for accessing the field via an interface.
+func (v *SignInPartsTokensSignInToken) GetExpiresAt() string { return v.ExpiresAt }
+
+// GetRevokedAt returns SignInPartsTokensSignInToken.RevokedAt, and is useful for accessing the field via an interface.
+func (v *SignInPartsTokensSignInToken) GetRevokedAt() *string { return v.RevokedAt }
+
+// GetRevokedReason returns SignInPartsTokensSignInToken.RevokedReason, and is useful for accessing the field via an interface.
+func (v *SignInPartsTokensSignInToken) GetRevokedReason() *SignInEndReason { return v.RevokedReason }
+
+type SignInStatus string
+
+const (
+	SignInStatusActive  SignInStatus = "active"
+	SignInStatusExpired SignInStatus = "expired"
+	SignInStatusRevoked SignInStatus = "revoked"
+)
+
+var AllSignInStatus = []SignInStatus{
+	SignInStatusActive,
+	SignInStatusExpired,
+	SignInStatusRevoked,
+}
+
+// SignInsResponse is returned by SignIns on success.
+type SignInsResponse struct {
+	// One end user's sign-ins in an app-tenant of the application, newest first: each is a refresh-token chain with its tokens, oldest first, and when and why it ended. Name the user by exactly one of userId and email. Needs application.manage_oauth.
+	SignIns []SignInsSignInsSignIn `json:"signIns"`
+}
+
+// GetSignIns returns SignInsResponse.SignIns, and is useful for accessing the field via an interface.
+func (v *SignInsResponse) GetSignIns() []SignInsSignInsSignIn { return v.SignIns }
+
+// SignInsSignInsSignIn includes the requested fields of the GraphQL type SignIn.
+type SignInsSignInsSignIn struct {
+	SignInParts `json:"-"`
+}
+
+// GetId returns SignInsSignInsSignIn.Id, and is useful for accessing the field via an interface.
+func (v *SignInsSignInsSignIn) GetId() string { return v.SignInParts.Id }
+
+// GetStatus returns SignInsSignInsSignIn.Status, and is useful for accessing the field via an interface.
+func (v *SignInsSignInsSignIn) GetStatus() SignInStatus { return v.SignInParts.Status }
+
+// GetStartedAt returns SignInsSignInsSignIn.StartedAt, and is useful for accessing the field via an interface.
+func (v *SignInsSignInsSignIn) GetStartedAt() string { return v.SignInParts.StartedAt }
+
+// GetEndedAt returns SignInsSignInsSignIn.EndedAt, and is useful for accessing the field via an interface.
+func (v *SignInsSignInsSignIn) GetEndedAt() *string { return v.SignInParts.EndedAt }
+
+// GetEndReason returns SignInsSignInsSignIn.EndReason, and is useful for accessing the field via an interface.
+func (v *SignInsSignInsSignIn) GetEndReason() *SignInEndReason { return v.SignInParts.EndReason }
+
+// GetOauthClient returns SignInsSignInsSignIn.OauthClient, and is useful for accessing the field via an interface.
+func (v *SignInsSignInsSignIn) GetOauthClient() SignInPartsOauthClientOAuthClient {
+	return v.SignInParts.OauthClient
+}
+
+// GetTokens returns SignInsSignInsSignIn.Tokens, and is useful for accessing the field via an interface.
+func (v *SignInsSignInsSignIn) GetTokens() []SignInPartsTokensSignInToken {
+	return v.SignInParts.Tokens
+}
+
+func (v *SignInsSignInsSignIn) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*SignInsSignInsSignIn
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.SignInsSignInsSignIn = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	err = json.Unmarshal(
+		b, &v.SignInParts)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+type __premarshalSignInsSignInsSignIn struct {
+	Id string `json:"id"`
+
+	Status SignInStatus `json:"status"`
+
+	StartedAt string `json:"startedAt"`
+
+	EndedAt *string `json:"endedAt"`
+
+	EndReason *SignInEndReason `json:"endReason"`
+
+	OauthClient SignInPartsOauthClientOAuthClient `json:"oauthClient"`
+
+	Tokens []SignInPartsTokensSignInToken `json:"tokens"`
+}
+
+func (v *SignInsSignInsSignIn) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *SignInsSignInsSignIn) __premarshalJSON() (*__premarshalSignInsSignInsSignIn, error) {
+	var retval __premarshalSignInsSignInsSignIn
+
+	retval.Id = v.SignInParts.Id
+	retval.Status = v.SignInParts.Status
+	retval.StartedAt = v.SignInParts.StartedAt
+	retval.EndedAt = v.SignInParts.EndedAt
+	retval.EndReason = v.SignInParts.EndReason
+	retval.OauthClient = v.SignInParts.OauthClient
+	retval.Tokens = v.SignInParts.Tokens
+	return &retval, nil
+}
+
 type SiteFileInput struct {
 	Path      string `json:"path"`
 	Sha256    string `json:"sha256"`
@@ -11741,6 +11950,18 @@ type __SetFeedbackSettingInput struct {
 
 // GetAutoSend returns __SetFeedbackSettingInput.AutoSend, and is useful for accessing the field via an interface.
 func (v *__SetFeedbackSettingInput) GetAutoSend() bool { return v.AutoSend }
+
+// __SignInsInput is used internally by genqlient
+type __SignInsInput struct {
+	AppTenantId string `json:"appTenantId"`
+	Email       string `json:"email"`
+}
+
+// GetAppTenantId returns __SignInsInput.AppTenantId, and is useful for accessing the field via an interface.
+func (v *__SignInsInput) GetAppTenantId() string { return v.AppTenantId }
+
+// GetEmail returns __SignInsInput.Email, and is useful for accessing the field via an interface.
+func (v *__SignInsInput) GetEmail() string { return v.Email }
 
 // __SubmitFeedbackInput is used internally by genqlient
 type __SubmitFeedbackInput struct {
@@ -16304,6 +16525,60 @@ func SetFeedbackSetting(
 	}
 
 	data_ = &SetFeedbackSettingResponse{}
+	resp_ := &graphql.Response{Data: data_}
+
+	err_ = client_.MakeRequest(
+		ctx_,
+		req_,
+		resp_,
+	)
+
+	return data_, err_
+}
+
+// The query executed by SignIns.
+const SignIns_Operation = `
+query SignIns ($appTenantId: ID!, $email: String!) {
+	signIns(appTenantId: $appTenantId, email: $email) {
+		... SignInParts
+	}
+}
+fragment SignInParts on SignIn {
+	id
+	status
+	startedAt
+	endedAt
+	endReason
+	oauthClient {
+		id
+		name
+	}
+	tokens {
+		id
+		issuedAt
+		expiresAt
+		revokedAt
+		revokedReason
+	}
+}
+`
+
+func SignIns(
+	ctx_ context.Context,
+	client_ graphql.Client,
+	appTenantId string,
+	email string,
+) (data_ *SignInsResponse, err_ error) {
+	req_ := &graphql.Request{
+		OpName: "SignIns",
+		Query:  SignIns_Operation,
+		Variables: &__SignInsInput{
+			AppTenantId: appTenantId,
+			Email:       email,
+		},
+	}
+
+	data_ = &SignInsResponse{}
 	resp_ := &graphql.Response{Data: data_}
 
 	err_ = client_.MakeRequest(

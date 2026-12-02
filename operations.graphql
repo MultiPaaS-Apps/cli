@@ -534,6 +534,35 @@ mutation UpdateOAuthClient(
   }
 }
 
+fragment SignInParts on SignIn {
+  id
+  status
+  startedAt
+  # @genqlient(pointer: true)
+  endedAt
+  # @genqlient(pointer: true)
+  endReason
+  oauthClient {
+    id
+    name
+  }
+  tokens {
+    id
+    issuedAt
+    expiresAt
+    # @genqlient(pointer: true)
+    revokedAt
+    # @genqlient(pointer: true)
+    revokedReason
+  }
+}
+
+query SignIns($appTenantId: ID!, $email: String!) {
+  signIns(appTenantId: $appTenantId, email: $email) {
+    ...SignInParts
+  }
+}
+
 fragment AppIdentityParts on AppIdentity {
   id
   name

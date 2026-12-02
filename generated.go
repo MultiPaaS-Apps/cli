@@ -119,6 +119,22 @@ func (v *AddDataImportFileResponse) GetAddDataImportFile() AddDataImportFileAddD
 	return v.AddDataImportFile
 }
 
+type AllowedOriginSource string
+
+const (
+	AllowedOriginSourceCustom                 AllowedOriginSource = "CUSTOM"
+	AllowedOriginSourceEnvironmentRedirectUri AllowedOriginSource = "ENVIRONMENT_REDIRECT_URI"
+	AllowedOriginSourceHostedSite             AllowedOriginSource = "HOSTED_SITE"
+	AllowedOriginSourceOauthClientRedirectUri AllowedOriginSource = "OAUTH_CLIENT_REDIRECT_URI"
+)
+
+var AllAllowedOriginSource = []AllowedOriginSource{
+	AllowedOriginSourceCustom,
+	AllowedOriginSourceEnvironmentRedirectUri,
+	AllowedOriginSourceHostedSite,
+	AllowedOriginSourceOauthClientRedirectUri,
+}
+
 // ApiSchemaDiffResponse is returned by ApiSchemaDiff on success.
 type ApiSchemaDiffResponse struct {
 	ApiSchemaDiff versionDiff `json:"apiSchemaDiff"`
@@ -4465,6 +4481,182 @@ type EnumTypesResponse struct {
 // GetEnumTypes returns EnumTypesResponse.EnumTypes, and is useful for accessing the field via an interface.
 func (v *EnumTypesResponse) GetEnumTypes() EnumTypesEnumTypesEnumTypePage { return v.EnumTypes }
 
+// EnvironmentAllowedOriginsMeUser includes the requested fields of the GraphQL type User.
+type EnvironmentAllowedOriginsMeUser struct {
+	Application EnvironmentAllowedOriginsMeUserApplication `json:"application"`
+}
+
+// GetApplication returns EnvironmentAllowedOriginsMeUser.Application, and is useful for accessing the field via an interface.
+func (v *EnvironmentAllowedOriginsMeUser) GetApplication() EnvironmentAllowedOriginsMeUserApplication {
+	return v.Application
+}
+
+// EnvironmentAllowedOriginsMeUserApplication includes the requested fields of the GraphQL type Application.
+type EnvironmentAllowedOriginsMeUserApplication struct {
+	Environments []EnvironmentAllowedOriginsMeUserApplicationEnvironmentsEnvironment `json:"environments"`
+}
+
+// GetEnvironments returns EnvironmentAllowedOriginsMeUserApplication.Environments, and is useful for accessing the field via an interface.
+func (v *EnvironmentAllowedOriginsMeUserApplication) GetEnvironments() []EnvironmentAllowedOriginsMeUserApplicationEnvironmentsEnvironment {
+	return v.Environments
+}
+
+// EnvironmentAllowedOriginsMeUserApplicationEnvironmentsEnvironment includes the requested fields of the GraphQL type Environment.
+type EnvironmentAllowedOriginsMeUserApplicationEnvironmentsEnvironment struct {
+	EnvironmentOriginsParts `json:"-"`
+}
+
+// GetId returns EnvironmentAllowedOriginsMeUserApplicationEnvironmentsEnvironment.Id, and is useful for accessing the field via an interface.
+func (v *EnvironmentAllowedOriginsMeUserApplicationEnvironmentsEnvironment) GetId() string {
+	return v.EnvironmentOriginsParts.Id
+}
+
+// GetAllowedOrigins returns EnvironmentAllowedOriginsMeUserApplicationEnvironmentsEnvironment.AllowedOrigins, and is useful for accessing the field via an interface.
+func (v *EnvironmentAllowedOriginsMeUserApplicationEnvironmentsEnvironment) GetAllowedOrigins() []string {
+	return v.EnvironmentOriginsParts.AllowedOrigins
+}
+
+// GetEffectiveAllowedOrigins returns EnvironmentAllowedOriginsMeUserApplicationEnvironmentsEnvironment.EffectiveAllowedOrigins, and is useful for accessing the field via an interface.
+func (v *EnvironmentAllowedOriginsMeUserApplicationEnvironmentsEnvironment) GetEffectiveAllowedOrigins() []EnvironmentOriginsPartsEffectiveAllowedOriginsAllowedOrigin {
+	return v.EnvironmentOriginsParts.EffectiveAllowedOrigins
+}
+
+// GetObservedOrigins returns EnvironmentAllowedOriginsMeUserApplicationEnvironmentsEnvironment.ObservedOrigins, and is useful for accessing the field via an interface.
+func (v *EnvironmentAllowedOriginsMeUserApplicationEnvironmentsEnvironment) GetObservedOrigins() []EnvironmentOriginsPartsObservedOriginsObservedOrigin {
+	return v.EnvironmentOriginsParts.ObservedOrigins
+}
+
+func (v *EnvironmentAllowedOriginsMeUserApplicationEnvironmentsEnvironment) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*EnvironmentAllowedOriginsMeUserApplicationEnvironmentsEnvironment
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.EnvironmentAllowedOriginsMeUserApplicationEnvironmentsEnvironment = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	err = json.Unmarshal(
+		b, &v.EnvironmentOriginsParts)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+type __premarshalEnvironmentAllowedOriginsMeUserApplicationEnvironmentsEnvironment struct {
+	Id string `json:"id"`
+
+	AllowedOrigins []string `json:"allowedOrigins"`
+
+	EffectiveAllowedOrigins []EnvironmentOriginsPartsEffectiveAllowedOriginsAllowedOrigin `json:"effectiveAllowedOrigins"`
+
+	ObservedOrigins []EnvironmentOriginsPartsObservedOriginsObservedOrigin `json:"observedOrigins"`
+}
+
+func (v *EnvironmentAllowedOriginsMeUserApplicationEnvironmentsEnvironment) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *EnvironmentAllowedOriginsMeUserApplicationEnvironmentsEnvironment) __premarshalJSON() (*__premarshalEnvironmentAllowedOriginsMeUserApplicationEnvironmentsEnvironment, error) {
+	var retval __premarshalEnvironmentAllowedOriginsMeUserApplicationEnvironmentsEnvironment
+
+	retval.Id = v.EnvironmentOriginsParts.Id
+	retval.AllowedOrigins = v.EnvironmentOriginsParts.AllowedOrigins
+	retval.EffectiveAllowedOrigins = v.EnvironmentOriginsParts.EffectiveAllowedOrigins
+	retval.ObservedOrigins = v.EnvironmentOriginsParts.ObservedOrigins
+	return &retval, nil
+}
+
+// EnvironmentAllowedOriginsResponse is returned by EnvironmentAllowedOrigins on success.
+type EnvironmentAllowedOriginsResponse struct {
+	Me EnvironmentAllowedOriginsMeUser `json:"me"`
+}
+
+// GetMe returns EnvironmentAllowedOriginsResponse.Me, and is useful for accessing the field via an interface.
+func (v *EnvironmentAllowedOriginsResponse) GetMe() EnvironmentAllowedOriginsMeUser { return v.Me }
+
+// EnvironmentOriginsParts includes the GraphQL fields of Environment requested by the fragment EnvironmentOriginsParts.
+type EnvironmentOriginsParts struct {
+	Id                      string                                                        `json:"id"`
+	AllowedOrigins          []string                                                      `json:"allowedOrigins"`
+	EffectiveAllowedOrigins []EnvironmentOriginsPartsEffectiveAllowedOriginsAllowedOrigin `json:"effectiveAllowedOrigins"`
+	ObservedOrigins         []EnvironmentOriginsPartsObservedOriginsObservedOrigin        `json:"observedOrigins"`
+}
+
+// GetId returns EnvironmentOriginsParts.Id, and is useful for accessing the field via an interface.
+func (v *EnvironmentOriginsParts) GetId() string { return v.Id }
+
+// GetAllowedOrigins returns EnvironmentOriginsParts.AllowedOrigins, and is useful for accessing the field via an interface.
+func (v *EnvironmentOriginsParts) GetAllowedOrigins() []string { return v.AllowedOrigins }
+
+// GetEffectiveAllowedOrigins returns EnvironmentOriginsParts.EffectiveAllowedOrigins, and is useful for accessing the field via an interface.
+func (v *EnvironmentOriginsParts) GetEffectiveAllowedOrigins() []EnvironmentOriginsPartsEffectiveAllowedOriginsAllowedOrigin {
+	return v.EffectiveAllowedOrigins
+}
+
+// GetObservedOrigins returns EnvironmentOriginsParts.ObservedOrigins, and is useful for accessing the field via an interface.
+func (v *EnvironmentOriginsParts) GetObservedOrigins() []EnvironmentOriginsPartsObservedOriginsObservedOrigin {
+	return v.ObservedOrigins
+}
+
+// EnvironmentOriginsPartsEffectiveAllowedOriginsAllowedOrigin includes the requested fields of the GraphQL type AllowedOrigin.
+type EnvironmentOriginsPartsEffectiveAllowedOriginsAllowedOrigin struct {
+	Origin string              `json:"origin"`
+	Source AllowedOriginSource `json:"source"`
+}
+
+// GetOrigin returns EnvironmentOriginsPartsEffectiveAllowedOriginsAllowedOrigin.Origin, and is useful for accessing the field via an interface.
+func (v *EnvironmentOriginsPartsEffectiveAllowedOriginsAllowedOrigin) GetOrigin() string {
+	return v.Origin
+}
+
+// GetSource returns EnvironmentOriginsPartsEffectiveAllowedOriginsAllowedOrigin.Source, and is useful for accessing the field via an interface.
+func (v *EnvironmentOriginsPartsEffectiveAllowedOriginsAllowedOrigin) GetSource() AllowedOriginSource {
+	return v.Source
+}
+
+// EnvironmentOriginsPartsObservedOriginsObservedOrigin includes the requested fields of the GraphQL type ObservedOrigin.
+type EnvironmentOriginsPartsObservedOriginsObservedOrigin struct {
+	Origin          string `json:"origin"`
+	Allowed         bool   `json:"allowed"`
+	CannotAddReason string `json:"cannotAddReason"`
+	LastSeenAt      string `json:"lastSeenAt"`
+	RequestCount    int    `json:"requestCount"`
+}
+
+// GetOrigin returns EnvironmentOriginsPartsObservedOriginsObservedOrigin.Origin, and is useful for accessing the field via an interface.
+func (v *EnvironmentOriginsPartsObservedOriginsObservedOrigin) GetOrigin() string { return v.Origin }
+
+// GetAllowed returns EnvironmentOriginsPartsObservedOriginsObservedOrigin.Allowed, and is useful for accessing the field via an interface.
+func (v *EnvironmentOriginsPartsObservedOriginsObservedOrigin) GetAllowed() bool { return v.Allowed }
+
+// GetCannotAddReason returns EnvironmentOriginsPartsObservedOriginsObservedOrigin.CannotAddReason, and is useful for accessing the field via an interface.
+func (v *EnvironmentOriginsPartsObservedOriginsObservedOrigin) GetCannotAddReason() string {
+	return v.CannotAddReason
+}
+
+// GetLastSeenAt returns EnvironmentOriginsPartsObservedOriginsObservedOrigin.LastSeenAt, and is useful for accessing the field via an interface.
+func (v *EnvironmentOriginsPartsObservedOriginsObservedOrigin) GetLastSeenAt() string {
+	return v.LastSeenAt
+}
+
+// GetRequestCount returns EnvironmentOriginsPartsObservedOriginsObservedOrigin.RequestCount, and is useful for accessing the field via an interface.
+func (v *EnvironmentOriginsPartsObservedOriginsObservedOrigin) GetRequestCount() int {
+	return v.RequestCount
+}
+
 // EnvironmentParts includes the GraphQL fields of Environment requested by the fragment EnvironmentParts.
 type EnvironmentParts struct {
 	Id                string `json:"id"`
@@ -8606,6 +8798,105 @@ type ScopedAppTenantResponse struct {
 // GetMe returns ScopedAppTenantResponse.Me, and is useful for accessing the field via an interface.
 func (v *ScopedAppTenantResponse) GetMe() ScopedAppTenantMeUser { return v.Me }
 
+type SetEnvironmentAllowedOriginsInput struct {
+	Id      string   `json:"id"`
+	Origins []string `json:"origins"`
+}
+
+// GetId returns SetEnvironmentAllowedOriginsInput.Id, and is useful for accessing the field via an interface.
+func (v *SetEnvironmentAllowedOriginsInput) GetId() string { return v.Id }
+
+// GetOrigins returns SetEnvironmentAllowedOriginsInput.Origins, and is useful for accessing the field via an interface.
+func (v *SetEnvironmentAllowedOriginsInput) GetOrigins() []string { return v.Origins }
+
+// SetEnvironmentAllowedOriginsResponse is returned by SetEnvironmentAllowedOrigins on success.
+type SetEnvironmentAllowedOriginsResponse struct {
+	SetEnvironmentAllowedOrigins SetEnvironmentAllowedOriginsSetEnvironmentAllowedOriginsEnvironment `json:"setEnvironmentAllowedOrigins"`
+}
+
+// GetSetEnvironmentAllowedOrigins returns SetEnvironmentAllowedOriginsResponse.SetEnvironmentAllowedOrigins, and is useful for accessing the field via an interface.
+func (v *SetEnvironmentAllowedOriginsResponse) GetSetEnvironmentAllowedOrigins() SetEnvironmentAllowedOriginsSetEnvironmentAllowedOriginsEnvironment {
+	return v.SetEnvironmentAllowedOrigins
+}
+
+// SetEnvironmentAllowedOriginsSetEnvironmentAllowedOriginsEnvironment includes the requested fields of the GraphQL type Environment.
+type SetEnvironmentAllowedOriginsSetEnvironmentAllowedOriginsEnvironment struct {
+	EnvironmentOriginsParts `json:"-"`
+}
+
+// GetId returns SetEnvironmentAllowedOriginsSetEnvironmentAllowedOriginsEnvironment.Id, and is useful for accessing the field via an interface.
+func (v *SetEnvironmentAllowedOriginsSetEnvironmentAllowedOriginsEnvironment) GetId() string {
+	return v.EnvironmentOriginsParts.Id
+}
+
+// GetAllowedOrigins returns SetEnvironmentAllowedOriginsSetEnvironmentAllowedOriginsEnvironment.AllowedOrigins, and is useful for accessing the field via an interface.
+func (v *SetEnvironmentAllowedOriginsSetEnvironmentAllowedOriginsEnvironment) GetAllowedOrigins() []string {
+	return v.EnvironmentOriginsParts.AllowedOrigins
+}
+
+// GetEffectiveAllowedOrigins returns SetEnvironmentAllowedOriginsSetEnvironmentAllowedOriginsEnvironment.EffectiveAllowedOrigins, and is useful for accessing the field via an interface.
+func (v *SetEnvironmentAllowedOriginsSetEnvironmentAllowedOriginsEnvironment) GetEffectiveAllowedOrigins() []EnvironmentOriginsPartsEffectiveAllowedOriginsAllowedOrigin {
+	return v.EnvironmentOriginsParts.EffectiveAllowedOrigins
+}
+
+// GetObservedOrigins returns SetEnvironmentAllowedOriginsSetEnvironmentAllowedOriginsEnvironment.ObservedOrigins, and is useful for accessing the field via an interface.
+func (v *SetEnvironmentAllowedOriginsSetEnvironmentAllowedOriginsEnvironment) GetObservedOrigins() []EnvironmentOriginsPartsObservedOriginsObservedOrigin {
+	return v.EnvironmentOriginsParts.ObservedOrigins
+}
+
+func (v *SetEnvironmentAllowedOriginsSetEnvironmentAllowedOriginsEnvironment) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*SetEnvironmentAllowedOriginsSetEnvironmentAllowedOriginsEnvironment
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.SetEnvironmentAllowedOriginsSetEnvironmentAllowedOriginsEnvironment = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	err = json.Unmarshal(
+		b, &v.EnvironmentOriginsParts)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+type __premarshalSetEnvironmentAllowedOriginsSetEnvironmentAllowedOriginsEnvironment struct {
+	Id string `json:"id"`
+
+	AllowedOrigins []string `json:"allowedOrigins"`
+
+	EffectiveAllowedOrigins []EnvironmentOriginsPartsEffectiveAllowedOriginsAllowedOrigin `json:"effectiveAllowedOrigins"`
+
+	ObservedOrigins []EnvironmentOriginsPartsObservedOriginsObservedOrigin `json:"observedOrigins"`
+}
+
+func (v *SetEnvironmentAllowedOriginsSetEnvironmentAllowedOriginsEnvironment) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *SetEnvironmentAllowedOriginsSetEnvironmentAllowedOriginsEnvironment) __premarshalJSON() (*__premarshalSetEnvironmentAllowedOriginsSetEnvironmentAllowedOriginsEnvironment, error) {
+	var retval __premarshalSetEnvironmentAllowedOriginsSetEnvironmentAllowedOriginsEnvironment
+
+	retval.Id = v.EnvironmentOriginsParts.Id
+	retval.AllowedOrigins = v.EnvironmentOriginsParts.AllowedOrigins
+	retval.EffectiveAllowedOrigins = v.EnvironmentOriginsParts.EffectiveAllowedOrigins
+	retval.ObservedOrigins = v.EnvironmentOriginsParts.ObservedOrigins
+	return &retval, nil
+}
+
 type SetEnvironmentDeletionProtectionInput struct {
 	Id        string `json:"id"`
 	Protected bool   `json:"protected"`
@@ -11413,6 +11704,16 @@ type __RunDataImportInput struct {
 // GetImportId returns __RunDataImportInput.ImportId, and is useful for accessing the field via an interface.
 func (v *__RunDataImportInput) GetImportId() string { return v.ImportId }
 
+// __SetEnvironmentAllowedOriginsInput is used internally by genqlient
+type __SetEnvironmentAllowedOriginsInput struct {
+	Input SetEnvironmentAllowedOriginsInput `json:"input"`
+}
+
+// GetInput returns __SetEnvironmentAllowedOriginsInput.Input, and is useful for accessing the field via an interface.
+func (v *__SetEnvironmentAllowedOriginsInput) GetInput() SetEnvironmentAllowedOriginsInput {
+	return v.Input
+}
+
 // __SetEnvironmentDeletionProtectionInput is used internally by genqlient
 type __SetEnvironmentDeletionProtectionInput struct {
 	Input SetEnvironmentDeletionProtectionInput `json:"input"`
@@ -13838,6 +14139,55 @@ func EnumTypes(
 	return data_, err_
 }
 
+// The query executed by EnvironmentAllowedOrigins.
+const EnvironmentAllowedOrigins_Operation = `
+query EnvironmentAllowedOrigins {
+	me {
+		application {
+			environments {
+				... EnvironmentOriginsParts
+			}
+		}
+	}
+}
+fragment EnvironmentOriginsParts on Environment {
+	id
+	allowedOrigins
+	effectiveAllowedOrigins {
+		origin
+		source
+	}
+	observedOrigins {
+		origin
+		allowed
+		cannotAddReason
+		lastSeenAt
+		requestCount
+	}
+}
+`
+
+func EnvironmentAllowedOrigins(
+	ctx_ context.Context,
+	client_ graphql.Client,
+) (data_ *EnvironmentAllowedOriginsResponse, err_ error) {
+	req_ := &graphql.Request{
+		OpName: "EnvironmentAllowedOrigins",
+		Query:  EnvironmentAllowedOrigins_Operation,
+	}
+
+	data_ = &EnvironmentAllowedOriginsResponse{}
+	resp_ := &graphql.Response{Data: data_}
+
+	err_ = client_.MakeRequest(
+		ctx_,
+		req_,
+		resp_,
+	)
+
+	return data_, err_
+}
+
 // The query executed by EnvironmentRedirectUriSets.
 const EnvironmentRedirectUriSets_Operation = `
 query EnvironmentRedirectUriSets {
@@ -15787,6 +16137,55 @@ func ScopedAppTenant(
 	}
 
 	data_ = &ScopedAppTenantResponse{}
+	resp_ := &graphql.Response{Data: data_}
+
+	err_ = client_.MakeRequest(
+		ctx_,
+		req_,
+		resp_,
+	)
+
+	return data_, err_
+}
+
+// The mutation executed by SetEnvironmentAllowedOrigins.
+const SetEnvironmentAllowedOrigins_Operation = `
+mutation SetEnvironmentAllowedOrigins ($input: SetEnvironmentAllowedOriginsInput!) {
+	setEnvironmentAllowedOrigins(input: $input) {
+		... EnvironmentOriginsParts
+	}
+}
+fragment EnvironmentOriginsParts on Environment {
+	id
+	allowedOrigins
+	effectiveAllowedOrigins {
+		origin
+		source
+	}
+	observedOrigins {
+		origin
+		allowed
+		cannotAddReason
+		lastSeenAt
+		requestCount
+	}
+}
+`
+
+func SetEnvironmentAllowedOrigins(
+	ctx_ context.Context,
+	client_ graphql.Client,
+	input SetEnvironmentAllowedOriginsInput,
+) (data_ *SetEnvironmentAllowedOriginsResponse, err_ error) {
+	req_ := &graphql.Request{
+		OpName: "SetEnvironmentAllowedOrigins",
+		Query:  SetEnvironmentAllowedOrigins_Operation,
+		Variables: &__SetEnvironmentAllowedOriginsInput{
+			Input: input,
+		},
+	}
+
+	data_ = &SetEnvironmentAllowedOriginsResponse{}
 	resp_ := &graphql.Response{Data: data_}
 
 	err_ = client_.MakeRequest(

@@ -166,7 +166,7 @@ func run(args []string, env environment) int {
 	}
 	tenants.AddCommand(tenantsList, tenantsCreate(command), tenantsDelete(command), tenantsRetire(command), tenantsInvite(command), tenantsMembers(command),
 		group("invitation", "Change an app-tenant invitation that hasn't been accepted", tenantsInvitationUpdate(command)))
-	root.AddCommand(apps, tenants, envsCommands(command), urlNameCommands(command), siteCommands(command))
+	root.AddCommand(apps, tenants, envsCommands(command), urlNameCommands(command), siteCommands(command), originsCommands(command))
 	root.AddCommand(modelCommands(command)...)
 	root.AddCommand(projectCommands(command)...)
 	root.AddCommand(recordCommands(command), roleCommands(command), workflowCommands(command), oauthClientCommands(command), appIdentityCommands(command), deployerCommands(command), importCommands(command), feedbackCommands(command), apiCommand(command))
@@ -354,6 +354,7 @@ type cliError struct {
 	FieldErrors   []fieldError   `json:"fieldErrors,omitempty"`
 	Reason        string         `json:"reason,omitempty"`
 	Rules         []string       `json:"rules,omitempty"`
+	Origins       []string       `json:"origins,omitempty"`
 	ChangeableAt  string         `json:"changeableAt,omitempty"`
 	PreviousOwner *previousOwner `json:"previousOwner,omitempty"`
 	Limit         string         `json:"limit,omitempty"`
@@ -435,6 +436,12 @@ func (e *cliError) hints() []string {
 	case "URL_NAME_INVALID":
 		if len(e.Rules) > 0 {
 			return []string{"Rules the name breaks: " + strings.Join(e.Rules, ", ") + "."}
+		}
+	case "ORIGIN_INVALID":
+		return []string{"An origin is https://host or https://host:port, or http on localhost or 127.0.0.1, with no path, query or fragment."}
+	case "ORIGINS_TOO_MANY":
+		if e.Max > 0 {
+			return []string{fmt.Sprintf("An environment takes at most %d custom origins: remove one first.", e.Max)}
 		}
 	case "URL_NAME_TAKEOVER_UNCONFIRMED":
 		return []string{"Run the command again with --confirm-takeover to take the name."}

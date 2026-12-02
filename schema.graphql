@@ -88,6 +88,16 @@ enum AiTurnStatus {
 	running
 	succeeded
 }
+type AllowedOrigin {
+	origin: String!
+	source: AllowedOriginSource!
+}
+enum AllowedOriginSource {
+	CUSTOM
+	ENVIRONMENT_REDIRECT_URI
+	HOSTED_SITE
+	OAUTH_CLIENT_REDIRECT_URI
+}
 type ApiSchemaDiff {
 	added: [SchemaChange!]!
 	breaking: [SchemaChange!]!
@@ -611,14 +621,17 @@ input EnumValueInput {
 	value: String!
 }
 type Environment implements Deletable {
+	allowedOrigins: [String!]!
 	createdAt: DateTime!
 	deletedAt: DateTime
 	deletionProtected: Boolean!
 	destroysAt: DateTime
+	effectiveAllowedOrigins: [AllowedOrigin!]!
 	id: ID!
 	isDefault: Boolean!
 	mcpUrl: String!
 	name: String!
+	observedOrigins: [ObservedOrigin!]!
 	redirectUriSets: [EnvironmentRedirectUris!]!
 	redirectUris(oauthClientId: ID!): [String!]!
 	servedSite: Site
@@ -953,6 +966,7 @@ type Mutation {
 	revokeAppIdentitySecret(id: ID!): AppIdentity!
 	runDataImport(importId: ID!): DataImport!
 	sendPrompt(input: SendPromptInput!): AiTurn!
+	setEnvironmentAllowedOrigins(input: SetEnvironmentAllowedOriginsInput!): Environment!
 	setEnvironmentDeletionProtection(input: SetEnvironmentDeletionProtectionInput!): Environment!
 	setEnvironmentRedirectUris(input: SetEnvironmentRedirectUrisInput!): Environment!
 	setFeedbackSetting(autoSend: Boolean!): FeedbackSetting!
@@ -1020,6 +1034,13 @@ type OAuthClient {
 type OAuthRedirect implements Receipt {
 	_receipt: Boolean!
 	redirectUrl: String!
+}
+type ObservedOrigin {
+	allowed: Boolean!
+	cannotAddReason: String
+	lastSeenAt: DateTime!
+	origin: String!
+	requestCount: Int!
 }
 type OperatorFeedback {
 	feedback: Feedback!
@@ -1513,6 +1534,10 @@ input SendPromptInput {
 	conversationId: ID!
 	pageContext: PageContextInput
 	text: String!
+}
+input SetEnvironmentAllowedOriginsInput {
+	id: ID!
+	origins: [String!]!
 }
 input SetEnvironmentDeletionProtectionInput {
 	id: ID!

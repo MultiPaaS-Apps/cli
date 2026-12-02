@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.25.0](https://github.com/MultiPaaS-Apps/cli/compare/v1.24.0...v1.25.0) (2026-12-02)
+
+
+### Features
+
+* [MP-441] multipaas sign-ins lists an end user's sign-ins and why each ended ([#181](https://github.com/MultiPaaS-Apps/cli/issues/181)) ([e81a416](https://github.com/MultiPaaS-Apps/cli/commit/e81a416ee2453764d93bc8e09320d32cc6c4b949))
+
+
+### Bug Fixes
+
+* update the webapp-api schema ([#177](https://github.com/MultiPaaS-Apps/cli/issues/177)) ([da201ac](https://github.com/MultiPaaS-Apps/cli/commit/da201acc3a5abe3229c064982f4a22895e9aa5ab))
+* update the webapp-api schema ([#179](https://github.com/MultiPaaS-Apps/cli/issues/179)) ([7cf1e45](https://github.com/MultiPaaS-Apps/cli/commit/7cf1e457e474615e05d760d979dddb794a57f92e))
+
 ## [1.24.0](https://github.com/MultiPaaS-Apps/cli/compare/v1.23.0...v1.24.0) (2026-12-02)
 
 

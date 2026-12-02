@@ -158,10 +158,13 @@ func printOrigins(view EnvironmentOriginsParts) func(io.Writer) {
 }
 
 // normalizeOrigin lowercases origin's scheme and host and drops a default port and a trailing /. A value that is not
-// a URL with a host comes back as given, so it matches no stored origin.
+// a URL with a host, or that has user info, a path other than /, a query or a fragment, comes back as given, so it
+// matches no stored origin.
 func normalizeOrigin(origin string) string {
-	parsed, err := url.Parse(strings.TrimSpace(origin))
-	if err != nil || parsed.Host == "" {
+	trimmed := strings.TrimSpace(origin)
+	parsed, err := url.Parse(trimmed)
+	if err != nil || parsed.Host == "" || parsed.User != nil || (parsed.Path != "" && parsed.Path != "/") ||
+		strings.ContainsAny(trimmed, "?#") {
 		return origin
 	}
 	scheme, host, port := strings.ToLower(parsed.Scheme), strings.ToLower(parsed.Hostname()), parsed.Port()

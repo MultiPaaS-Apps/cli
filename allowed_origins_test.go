@@ -111,6 +111,21 @@ func TestOriginsRemovingAnOriginThatIsntCustomIsRefusedAndSendsNothing(t *testin
 	}
 }
 
+func TestOriginsRemoveRefusesAnOriginWithMoreThanAnOrigin(t *testing.T) {
+	fake := signedInFake(t, fresh)
+	fake.run(t, "envs", "create", "--app", "app-a-000", "--name", "test", "--json")
+	fake.run(t, "origins", "add", "--app", "app-a-000", "--env", "env-new-2", "--origin", "https://a.example.com")
+	sent := len(fake.mutations)
+
+	for _, origin := range []string{"https://a.example.com/app", "https://a.example.com/?x=1", "https://a.example.com/#top", "https://user@a.example.com", "https://a.example.com#", "HTTPS://A.Example.com:443/#"} {
+		got := fake.run(t, "origins", "remove", "--app", "app-a-000", "--env", "env-new-2", "--origin", origin, "--json")
+		assertFailure(t, got, exitRefused, "NOT_FOUND")
+	}
+	if len(fake.mutations) != sent {
+		t.Fatalf("sent %v", fake.mutations[sent:])
+	}
+}
+
 func TestOriginsNeedAnEnvironment(t *testing.T) {
 	fake := signedInFake(t, fresh)
 

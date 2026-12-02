@@ -1353,6 +1353,10 @@ type Query {
 	referencingFields(entityId: ID!): [Field!]!
 	roleAssignments(userId: ID): [RoleAssignment!]!
 	roles: [Role!]!
+	"""
+	One end user's sign-ins in an app-tenant of the application, newest first: each is a refresh-token chain with its tokens, oldest first, and when and why it ended. Name the user by exactly one of userId and email. Needs application.manage_oauth.
+	"""
+	signIns(appTenantId: ID!, email: String, userId: ID): [SignIn!]!
 	siteDeployment(id: ID!): SiteDeployment!
 	user(id: ID!): User
 	users(page: PageInput! = {page:0,pageSize:20}): UserPage!
@@ -1614,6 +1618,26 @@ type ShareTarget {
 	principalId: ID!
 	principalType: SharePrincipalType!
 }
+type SignIn {
+	endReason: SignInEndReason
+	endedAt: DateTime
+	id: ID!
+	oauthClient: OAuthClient!
+	startedAt: DateTime!
+	status: SignInStatus!
+	tokens: [SignInToken!]!
+}
+enum SignInEndReason {
+	code_replayed
+	device_signed_out
+	grant_refused
+	identity_retired
+	retry_replaced
+	reuse_detected
+	rotated
+	signed_out
+	user_deactivated
+}
 input SignInInput {
 	token: String!
 }
@@ -1621,6 +1645,18 @@ type SignInResult implements Receipt {
 	_receipt: Boolean!
 	accountId: ID!
 	ok: Boolean!
+}
+enum SignInStatus {
+	active
+	expired
+	revoked
+}
+type SignInToken {
+	expiresAt: DateTime!
+	id: ID!
+	issuedAt: DateTime!
+	revokedAt: DateTime
+	revokedReason: SignInEndReason
 }
 type Site {
 	activeDeployment: SiteDeployment

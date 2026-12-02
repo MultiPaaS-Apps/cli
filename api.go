@@ -308,6 +308,7 @@ func fromGraphQL(err error) error {
 	failure.Reason, _ = refusals[0].Extensions["reason"].(string)
 	failure.Problems = problemsOf(refusals[0].Extensions["problems"])
 	failure.Rules = stringsOf(refusals[0].Extensions["rules"])
+	failure.Origins = stringsOf(refusals[0].Extensions["origins"])
 	failure.ChangeableAt, _ = refusals[0].Extensions["changeableAt"].(string)
 	failure.PreviousOwner = previousOwnerOf(refusals[0].Extensions["previousOwner"])
 	failure.Limit, _ = refusals[0].Extensions["limit"].(string)

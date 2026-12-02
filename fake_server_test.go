@@ -40,6 +40,8 @@ type fakeMultiPaaS struct {
 	tenants         map[string][]fakeRow        // app id -> its app-tenants
 	scopedApps      map[string]fakeRow          // app-tenant id -> its app
 	environments    map[string][]fakeEnv        // app id -> its environments, the default first
+	observedOrigins map[string][]map[string]any // environment id -> the origins calls came from that it didn't allow
+	originsRefusal  *fakeRefusal                // the refusal the next allowed-origins set gets, as the API words it
 	envTenants      map[string][]fakeRow        // environment id -> its app-tenants
 	envsMinted      map[string]int              // app id -> environment ids handed out, so a removal never frees one
 	urlNames        map[string][]map[string]any // "client:<id>", "app:<id>" or "env:<id>" -> its URL names, newest first
@@ -158,6 +160,8 @@ type fakeEnv struct {
 	protectionSet, protected bool
 	// redirects is each sign-in client's callback URLs in this environment, by oauth client id.
 	redirects map[string][]any
+	// origins is the environment's custom allowed origins, as last set.
+	origins []any
 }
 
 // redirectSets lists the non-empty callback sets, as the API does.
@@ -460,6 +464,8 @@ func (f *fakeMultiPaaS) answer(w http.ResponseWriter, operation, scope string, v
 		f.manageEnvironments(w, operation, parts[0], appOf(parts), variables)
 	case "ClientUrlName", "RenameClientUrlName", "ApplicationUrlName", "RenameApplicationUrlName", "EnvironmentUrlNames", "RenameEnvironmentUrlName":
 		f.manageURLNames(w, operation, parts, variables)
+	case "EnvironmentAllowedOrigins", "SetEnvironmentAllowedOrigins":
+		f.manageOrigins(w, operation, parts[0], appOf(parts), variables)
 	case "Sites", "CreateSiteDeployment", "PublishSiteDeployment", "RemoveEnvironmentSite", "DeleteApplicationSite":
 		f.manageSites(w, operation, parts, variables)
 	case "ScopedAppTenant":

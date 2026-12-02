@@ -32,6 +32,12 @@ type AccessGroupMember implements AccessGrant {
 	id: ID!
 	user: User
 }
+type AccountMeasureUsage {
+	limit: Float
+	measure: AccountUsageMeasure!
+	percent: Float
+	used: Float!
+}
 type AccountPlanAssignment {
 	clientId: ID!
 	plan: Plan!
@@ -39,6 +45,7 @@ type AccountPlanAssignment {
 }
 type AccountUsage {
 	aiSeries: [UsagePoint!]!
+	counts: [CountedUsage!]!
 	dbStorageSeries: [UsagePoint!]!
 	downloadSeries: [UsagePoint!]!
 	fileStorageSeries: [UsagePoint!]!
@@ -47,6 +54,26 @@ type AccountUsage {
 	series: [UsagePoint!]!
 	unlimited: Boolean!
 	workflowRuns: WorkflowRunUsage!
+}
+enum AccountUsageMeasure {
+	ai_units_month
+	api_requests_month
+	db_storage_bytes
+	file_download_bytes
+	file_storage_bytes
+	import_bytes
+	workflow_runs_month
+}
+type AccountUsageSummary {
+	clientId: ID!
+	clientName: String!
+	estimatedCostDollars: Float!
+	maxPercent: Float
+	measures: [AccountMeasureUsage!]!
+	planId: ID!
+	planName: String!
+	priceCents: Int!
+	unlimited: Boolean!
 }
 input AddDataImportFileInput {
 	contentType: String!
@@ -319,6 +346,24 @@ type Conversation {
 type ConversationPage {
 	items: [Conversation!]!
 	pageInfo: PageInfo!
+}
+enum CountedMeasure {
+	app_tenants
+	apps
+	emails_sent
+	end_users
+	monthly_active_tenants
+	monthly_active_users
+}
+"""
+A count with no plan limit. end_users, app_tenants and apps are read now; monthly_active_tenants and emails_sent cover the requested range; monthly_active_users counts the people active in any UTC month the range overlaps.
+"""
+type CountedUsage {
+	byApp: [UsageAppLine!]!
+	byTenant: [UsageTenantLine!]!
+	byTenantTruncated: Boolean!
+	measure: CountedMeasure!
+	total: Float!
 }
 input CreateAppIdentityInput {
 	name: String!
@@ -1207,6 +1252,10 @@ type Query {
 	accessGroupMembers(userId: ID): [AccessGroupMember!]!
 	accessGroups: [AccessGroup!]!
 	accountUsage(from: DateTime!, granularity: UsageGranularity!, to: DateTime!): AccountUsage!
+	"""
+	Every live account's plan, its usage this UTC month of each monthly and storage measure against its limits, and the month's estimated AWS cost, closest to a limit first.
+	"""
+	accountsUsage: [AccountUsageSummary!]!
 	aiTurn(id: ID!): AiTurn
 	allApplications(clientId: ID, page: PageInput! = {page:0,pageSize:20}): ClientApplicationPage!
 	apiSchema(revisionId: ID!): String!

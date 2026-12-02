@@ -82,6 +82,8 @@ type fakeMultiPaaS struct {
 	cursorCycle                  []string                    // when set, the nth Records page's nextCursor is cursorCycle[n mod len] and the sixth page ends the list
 	lastQuery                    string                      // the query text of the GraphQL request being answered
 	oauthClients                 []map[string]any            // the application's sign-in clients
+	signIns                      []map[string]any            // the sign-ins SignIns answers
+	signInVariables              []map[string]any            // the variables of every SignIns query, in order
 	appIdentities                []map[string]any            // the application's app identities
 	identitySeq                  int                         // app identities created so far; ids are never reused
 	appsMinted                   map[string]int              // client id -> application ids handed out, so a delete never frees one
@@ -612,6 +614,13 @@ func (f *fakeMultiPaaS) answer(w http.ResponseWriter, operation, scope string, v
 		f.requestRecordFileUpload(w, variables)
 	case "OAuthClients", "CreateOAuthClient", "UpdateOAuthClient":
 		f.manageOAuth(w, operation, parts, variables)
+	case "SignIns":
+		f.signInVariables = append(f.signInVariables, variables)
+		if appOf(parts) == "" || f.noManageOAuth {
+			graphQLRefusal(w, "UNAUTHORIZED", "unauthorized")
+			return
+		}
+		writeData(w, map[string]any{"signIns": append([]map[string]any{}, f.signIns...)})
 	case "AppIdentities", "CreateAppIdentity", "CreateAppIdentitySecret", "RevokeAppIdentitySecret", "RetireAppIdentity", "DeleteAppIdentity":
 		f.manageAppIdentity(w, operation, parts, variables)
 	case "Deployers", "CreateDeployer", "RetireDeployer", "DeleteDeployer":

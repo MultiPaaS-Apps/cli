@@ -1,6 +1,7 @@
 package main
 
 import (
+	"fmt"
 	"net/http"
 	"slices"
 )
@@ -12,8 +13,10 @@ type fakeRefusal struct {
 	extensions    map[string]any
 }
 
-// manageOrigins answers the allowed-origin operations with canned bodies. It keeps the origins a set sends, as sent,
-// and applies none of the API's origin rules: a test that wants a refusal sets originsRefusal.
+// manageOrigins answers the allowed-origin operations with canned bodies. It keeps the origins a set sends, as sent.
+// Of the API's origin rules it applies only the precondition: a set whose expectedOrigins differs from the stored list
+// is refused with ORIGINS_CHANGED, after originsWriter, when set, has changed that list. A test that wants any other
+// refusal sets originsRefusal.
 func (f *fakeMultiPaaS) manageOrigins(w http.ResponseWriter, operation, client, app string, variables map[string]any) {
 	shown := func(e fakeEnv) map[string]any {
 		effective := []map[string]any{{"origin": f.siteURL(client, app, e), "source": "HOSTED_SITE"}}
@@ -26,7 +29,7 @@ func (f *fakeMultiPaaS) manageOrigins(w http.ResponseWriter, operation, client, 
 		if observed == nil {
 			observed = []map[string]any{}
 		}
-		return map[string]any{"id": e.id, "allowedOrigins": custom, "effectiveAllowedOrigins": effective, "observedOrigins": observed}
+		return map[string]any{"id": e.id, "allowedOrigins": custom, "allowedOriginsEnforced": f.originsEnforced, "effectiveAllowedOrigins": effective, "observedOrigins": observed}
 	}
 	switch operation {
 	case "EnvironmentAllowedOrigins":
@@ -45,6 +48,13 @@ func (f *fakeMultiPaaS) manageOrigins(w http.ResponseWriter, operation, client, 
 		i := slices.IndexFunc(f.environments[app], func(e fakeEnv) bool { return e.id == input["id"] })
 		if i < 0 {
 			graphQLRefusal(w, "NOT_FOUND", "environment not found")
+			return
+		}
+		if f.originsWriter != nil {
+			f.environments[app][i].origins = f.originsWriter(f.environments[app][i].origins)
+		}
+		if expected, given := input["expectedOrigins"].([]any); given && fmt.Sprint(expected) != fmt.Sprint(f.environments[app][i].origins) {
+			graphQLRefusal(w, "ORIGINS_CHANGED", "This environment's custom origins changed since they were read. Read them again and resend the whole list.")
 			return
 		}
 		f.environments[app][i].origins, _ = input["origins"].([]any)

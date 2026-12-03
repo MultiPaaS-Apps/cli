@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"io"
 	"net"
@@ -42,11 +43,20 @@ func originsList(command commandFunc) *cobra.Command {
 	cmd.Long = "Lists every origin the environment allows, with its source: its site's address (HOSTED_SITE), its own " +
 		"sign-in callbacks (ENVIRONMENT_REDIRECT_URI), the sign-in clients' callbacks (OAUTH_CLIENT_REDIRECT_URI) and " +
 		"the ones added with origins add (CUSTOM). Then lists the origins calls came from that it doesn't allow. " +
-		"MultiPaaS refuses no origin yet: it records the ones it will refuse once allowlists are enforced, at most 100 " +
-		"per environment. Recording is best effort: a full environment, an origin over 300 characters, an origin past " +
-		"an environment's first 20 new ones in a minute and some counts when a server is recycled are skipped, so an " +
-		"origin missing from the list may still have called. A recorded origin with a reason can't be added, for " +
-		"example http on a host other than localhost."
+		"Where MultiPaaS enforces the list (allowedOriginsEnforced in --json), the app's generated API and " +
+		"/oauth/userinfo refuse a browser calling from an origin off it, and an origin added is allowed within a " +
+		"minute; calls with no Origin, such as this CLI's, never are, and neither are calls from the MultiPaaS " +
+		"console's own origin. Where it doesn't yet, nothing is refused. Either way it records origins calls came " +
+		"from that the list didn't hold, with these exceptions: the MultiPaaS console's own origin is never listed; " +
+		"where MultiPaaS enforces the list, a browser asks the generated API before each call, and an origin no " +
+		"environment of the app allows is refused at that question, so its generated-API calls aren't recorded (its " +
+		"/oauth/userinfo calls still are); and recording is best effort, as below. Recorded origins are kept; list " +
+		"prints those not allowed among the 100 seen most recently, each with the count of its calls MultiPaaS " +
+		"recorded. An environment records a new origin only while fewer than 100 of its recorded origins hold a " +
+		"place; one that is allowed now, deleted, or not seen for 30 days holds none. Recording is best effort: an " +
+		"origin over 300 characters, an origin past an environment's first 20 new ones in a minute and some counts " +
+		"when a server is recycled are skipped, so an origin missing from what list prints may still have called. A " +
+		"recorded origin with a reason can't be added, for example http on a host other than localhost."
 	target.flags(cmd)
 	return cmd
 }
@@ -64,7 +74,7 @@ func originsAdd(command commandFunc) *cobra.Command {
 		"granted in every environment, or a deployer's credential on an environment that deployer created. " +
 		"Refused with UNAUTHORIZED: ask an admin for environment.manage in every environment, or act as someone who " +
 		"holds it. Refused with NOT_FOUND: check the id with multipaas envs list; a deployer can change only an " +
-		"environment it created."
+		"environment it created. " + changeRetryNote
 	target.flags(cmd)
 	cmd.Flags().StringArrayVar(&origins, "origin", nil, "an origin to allow (repeatable)")
 	_ = cmd.MarkFlagRequired("origin")
@@ -94,7 +104,7 @@ func originsRemove(command commandFunc) *cobra.Command {
 		"stores it that way. Needs environment.manage from a role granted in every environment, or a " +
 		"deployer's credential on an environment that deployer created. Refused with UNAUTHORIZED: ask an admin for " +
 		"environment.manage in every environment, or act as someone who holds it. Refused with NOT_FOUND: check the " +
-		"id with multipaas envs list; a deployer can change only an environment it created."
+		"id with multipaas envs list; a deployer can change only an environment it created. " + changeRetryNote
 	target.flags(cmd)
 	cmd.Flags().StringArrayVar(&origins, "origin", nil, "a custom origin to remove (repeatable)")
 	_ = cmd.MarkFlagRequired("origin")
@@ -114,25 +124,44 @@ func (t originsTarget) read(ctx context.Context, client graphql.Client) (Environ
 	return EnvironmentOriginsParts{}, &cliError{exit: exitRefused, Code: "NOT_FOUND", Message: "environment not found"}
 }
 
-// change reads the environment's custom origins, and sets them to what edit makes of them.
+// changeAttempts is how many times change reads and sets before giving up on a list that keeps changing.
+const changeAttempts = 3
+
+const changeRetryNote = "If someone else changes the list at the same time, the change is reapplied to theirs; it " +
+	"tries up to 3 times in all, then is refused with ORIGINS_CHANGED: run it again."
+
+// change reads the environment's custom origins and sets them to what edit makes of them, naming the list it read, so
+// a change another writer made in between is never overwritten: it reads again and reapplies edit.
 func (t originsTarget) change(ctx context.Context, s *session, edit func([]string) ([]string, error)) (any, func(io.Writer), error) {
 	var view EnvironmentOriginsParts
-	err := s.inApp(ctx, t.appID, func(client graphql.Client) error {
-		current, err := t.read(ctx, client)
-		if err != nil {
-			return err
+	scope, err := s.appScope(ctx, t.appID, "")
+	if err != nil {
+		return map[string]EnvironmentOriginsParts{"origins": view}, printOrigins(view), err
+	}
+	for attempt := 1; ; attempt++ {
+		err = s.call(ctx, scope, func(client graphql.Client) error {
+			current, err := t.read(ctx, client)
+			if err != nil {
+				return err
+			}
+			origins, err := edit(current.AllowedOrigins)
+			if err != nil {
+				return err
+			}
+			read := append([]string{}, current.AllowedOrigins...)
+			response, err := SetEnvironmentAllowedOrigins(ctx, client, SetEnvironmentAllowedOriginsInput{Id: current.Id, Origins: origins, ExpectedOrigins: read})
+			if err != nil {
+				return err
+			}
+			view = response.SetEnvironmentAllowedOrigins.EnvironmentOriginsParts
+			return nil
+		})
+		// call maps the refusal to a *cliError only after the callback returns.
+		var refusal *cliError
+		if !errors.As(err, &refusal) || refusal.Code != "ORIGINS_CHANGED" || attempt == changeAttempts {
+			break
 		}
-		origins, err := edit(current.AllowedOrigins)
-		if err != nil {
-			return err
-		}
-		response, err := SetEnvironmentAllowedOrigins(ctx, client, SetEnvironmentAllowedOriginsInput{Id: current.Id, Origins: origins})
-		if err != nil {
-			return err
-		}
-		view = response.SetEnvironmentAllowedOrigins.EnvironmentOriginsParts
-		return nil
-	})
+	}
 	return map[string]EnvironmentOriginsParts{"origins": view}, printOrigins(view), err
 }
 
@@ -150,7 +179,11 @@ func printOrigins(view EnvironmentOriginsParts) func(io.Writer) {
 		if len(refused) == 0 {
 			return
 		}
-		fmt.Fprintln(out, "\nCalls from origins not on the list (not refused yet):")
+		if view.AllowedOriginsEnforced {
+			fmt.Fprintln(out, "\nOrigins not on the list, refused now:")
+		} else {
+			fmt.Fprintln(out, "\nCalls from origins not on the list (not refused yet):")
+		}
 		table(out, "ORIGIN\tCALLS\tLAST SEEN\tCAN'T ADD BECAUSE", refused, func(o EnvironmentOriginsPartsObservedOriginsObservedOrigin) string {
 			return o.Origin + "\t" + strconv.Itoa(o.RequestCount) + "\t" + o.LastSeenAt + "\t" + o.CannotAddReason
 		})

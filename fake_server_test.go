@@ -42,6 +42,8 @@ type fakeMultiPaaS struct {
 	environments    map[string][]fakeEnv        // app id -> its environments, the default first
 	observedOrigins map[string][]map[string]any // environment id -> the origins calls came from that it didn't allow
 	originsRefusal  *fakeRefusal                // the refusal the next allowed-origins set gets, as the API words it
+	originsWriter   func(origins []any) []any   // another writer's change, applied to an environment's stored origins just before each set lands
+	originsEnforced bool                        // whether the stage refuses origins off an environment's list
 	envTenants      map[string][]fakeRow        // environment id -> its app-tenants
 	envsMinted      map[string]int              // app id -> environment ids handed out, so a removal never frees one
 	urlNames        map[string][]map[string]any // "client:<id>", "app:<id>" or "env:<id>" -> its URL names, newest first

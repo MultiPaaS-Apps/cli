@@ -1323,6 +1323,7 @@ mutation DeleteApplicationSite($applicationId: ID!) {
 fragment EnvironmentOriginsParts on Environment {
   id
   allowedOrigins
+  allowedOriginsEnforced
   effectiveAllowedOrigins {
     origin
     source

@@ -4516,6 +4516,11 @@ func (v *EnvironmentAllowedOriginsMeUserApplicationEnvironmentsEnvironment) GetA
 	return v.EnvironmentOriginsParts.AllowedOrigins
 }
 
+// GetAllowedOriginsEnforced returns EnvironmentAllowedOriginsMeUserApplicationEnvironmentsEnvironment.AllowedOriginsEnforced, and is useful for accessing the field via an interface.
+func (v *EnvironmentAllowedOriginsMeUserApplicationEnvironmentsEnvironment) GetAllowedOriginsEnforced() bool {
+	return v.EnvironmentOriginsParts.AllowedOriginsEnforced
+}
+
 // GetEffectiveAllowedOrigins returns EnvironmentAllowedOriginsMeUserApplicationEnvironmentsEnvironment.EffectiveAllowedOrigins, and is useful for accessing the field via an interface.
 func (v *EnvironmentAllowedOriginsMeUserApplicationEnvironmentsEnvironment) GetEffectiveAllowedOrigins() []EnvironmentOriginsPartsEffectiveAllowedOriginsAllowedOrigin {
 	return v.EnvironmentOriginsParts.EffectiveAllowedOrigins
@@ -4556,6 +4561,8 @@ type __premarshalEnvironmentAllowedOriginsMeUserApplicationEnvironmentsEnvironme
 
 	AllowedOrigins []string `json:"allowedOrigins"`
 
+	AllowedOriginsEnforced bool `json:"allowedOriginsEnforced"`
+
 	EffectiveAllowedOrigins []EnvironmentOriginsPartsEffectiveAllowedOriginsAllowedOrigin `json:"effectiveAllowedOrigins"`
 
 	ObservedOrigins []EnvironmentOriginsPartsObservedOriginsObservedOrigin `json:"observedOrigins"`
@@ -4574,6 +4581,7 @@ func (v *EnvironmentAllowedOriginsMeUserApplicationEnvironmentsEnvironment) __pr
 
 	retval.Id = v.EnvironmentOriginsParts.Id
 	retval.AllowedOrigins = v.EnvironmentOriginsParts.AllowedOrigins
+	retval.AllowedOriginsEnforced = v.EnvironmentOriginsParts.AllowedOriginsEnforced
 	retval.EffectiveAllowedOrigins = v.EnvironmentOriginsParts.EffectiveAllowedOrigins
 	retval.ObservedOrigins = v.EnvironmentOriginsParts.ObservedOrigins
 	return &retval, nil
@@ -4589,8 +4597,10 @@ func (v *EnvironmentAllowedOriginsResponse) GetMe() EnvironmentAllowedOriginsMeU
 
 // EnvironmentOriginsParts includes the GraphQL fields of Environment requested by the fragment EnvironmentOriginsParts.
 type EnvironmentOriginsParts struct {
-	Id                      string                                                        `json:"id"`
-	AllowedOrigins          []string                                                      `json:"allowedOrigins"`
+	Id             string   `json:"id"`
+	AllowedOrigins []string `json:"allowedOrigins"`
+	// Whether this environment's generated API and /oauth/userinfo refuse a browser calling from an origin off effectiveAllowedOrigins, except the MultiPaaS console's own origin, which is always answered and never listed in observedOrigins. /oauth/token and the MCP server routes answer any origin either way. When false, nothing is refused, and calls from such origins are recorded in observedOrigins, best effort, the console's own origin excepted.
+	AllowedOriginsEnforced  bool                                                          `json:"allowedOriginsEnforced"`
 	EffectiveAllowedOrigins []EnvironmentOriginsPartsEffectiveAllowedOriginsAllowedOrigin `json:"effectiveAllowedOrigins"`
 	ObservedOrigins         []EnvironmentOriginsPartsObservedOriginsObservedOrigin        `json:"observedOrigins"`
 }
@@ -4600,6 +4610,9 @@ func (v *EnvironmentOriginsParts) GetId() string { return v.Id }
 
 // GetAllowedOrigins returns EnvironmentOriginsParts.AllowedOrigins, and is useful for accessing the field via an interface.
 func (v *EnvironmentOriginsParts) GetAllowedOrigins() []string { return v.AllowedOrigins }
+
+// GetAllowedOriginsEnforced returns EnvironmentOriginsParts.AllowedOriginsEnforced, and is useful for accessing the field via an interface.
+func (v *EnvironmentOriginsParts) GetAllowedOriginsEnforced() bool { return v.AllowedOriginsEnforced }
 
 // GetEffectiveAllowedOrigins returns EnvironmentOriginsParts.EffectiveAllowedOrigins, and is useful for accessing the field via an interface.
 func (v *EnvironmentOriginsParts) GetEffectiveAllowedOrigins() []EnvironmentOriginsPartsEffectiveAllowedOriginsAllowedOrigin {
@@ -8799,9 +8812,14 @@ type ScopedAppTenantResponse struct {
 func (v *ScopedAppTenantResponse) GetMe() ScopedAppTenantMeUser { return v.Me }
 
 type SetEnvironmentAllowedOriginsInput struct {
-	Id      string   `json:"id"`
-	Origins []string `json:"origins"`
+	// The custom origins (allowedOrigins) this list was made from. When given, nothing is stored unless the environment's are still exactly these, and the refusal's code is ORIGINS_CHANGED.
+	ExpectedOrigins []string `json:"expectedOrigins"`
+	Id              string   `json:"id"`
+	Origins         []string `json:"origins"`
 }
+
+// GetExpectedOrigins returns SetEnvironmentAllowedOriginsInput.ExpectedOrigins, and is useful for accessing the field via an interface.
+func (v *SetEnvironmentAllowedOriginsInput) GetExpectedOrigins() []string { return v.ExpectedOrigins }
 
 // GetId returns SetEnvironmentAllowedOriginsInput.Id, and is useful for accessing the field via an interface.
 func (v *SetEnvironmentAllowedOriginsInput) GetId() string { return v.Id }
@@ -8832,6 +8850,11 @@ func (v *SetEnvironmentAllowedOriginsSetEnvironmentAllowedOriginsEnvironment) Ge
 // GetAllowedOrigins returns SetEnvironmentAllowedOriginsSetEnvironmentAllowedOriginsEnvironment.AllowedOrigins, and is useful for accessing the field via an interface.
 func (v *SetEnvironmentAllowedOriginsSetEnvironmentAllowedOriginsEnvironment) GetAllowedOrigins() []string {
 	return v.EnvironmentOriginsParts.AllowedOrigins
+}
+
+// GetAllowedOriginsEnforced returns SetEnvironmentAllowedOriginsSetEnvironmentAllowedOriginsEnvironment.AllowedOriginsEnforced, and is useful for accessing the field via an interface.
+func (v *SetEnvironmentAllowedOriginsSetEnvironmentAllowedOriginsEnvironment) GetAllowedOriginsEnforced() bool {
+	return v.EnvironmentOriginsParts.AllowedOriginsEnforced
 }
 
 // GetEffectiveAllowedOrigins returns SetEnvironmentAllowedOriginsSetEnvironmentAllowedOriginsEnvironment.EffectiveAllowedOrigins, and is useful for accessing the field via an interface.
@@ -8874,6 +8897,8 @@ type __premarshalSetEnvironmentAllowedOriginsSetEnvironmentAllowedOriginsEnviron
 
 	AllowedOrigins []string `json:"allowedOrigins"`
 
+	AllowedOriginsEnforced bool `json:"allowedOriginsEnforced"`
+
 	EffectiveAllowedOrigins []EnvironmentOriginsPartsEffectiveAllowedOriginsAllowedOrigin `json:"effectiveAllowedOrigins"`
 
 	ObservedOrigins []EnvironmentOriginsPartsObservedOriginsObservedOrigin `json:"observedOrigins"`
@@ -8892,6 +8917,7 @@ func (v *SetEnvironmentAllowedOriginsSetEnvironmentAllowedOriginsEnvironment) __
 
 	retval.Id = v.EnvironmentOriginsParts.Id
 	retval.AllowedOrigins = v.EnvironmentOriginsParts.AllowedOrigins
+	retval.AllowedOriginsEnforced = v.EnvironmentOriginsParts.AllowedOriginsEnforced
 	retval.EffectiveAllowedOrigins = v.EnvironmentOriginsParts.EffectiveAllowedOrigins
 	retval.ObservedOrigins = v.EnvironmentOriginsParts.ObservedOrigins
 	return &retval, nil
@@ -14374,6 +14400,7 @@ query EnvironmentAllowedOrigins {
 fragment EnvironmentOriginsParts on Environment {
 	id
 	allowedOrigins
+	allowedOriginsEnforced
 	effectiveAllowedOrigins {
 		origin
 		source
@@ -16379,6 +16406,7 @@ mutation SetEnvironmentAllowedOrigins ($input: SetEnvironmentAllowedOriginsInput
 fragment EnvironmentOriginsParts on Environment {
 	id
 	allowedOrigins
+	allowedOriginsEnforced
 	effectiveAllowedOrigins {
 		origin
 		source

@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.27.0](https://github.com/MultiPaaS-Apps/cli/compare/v1.26.0...v1.27.0) (2026-12-03)
+
+
+### Features
+
+* [MP-409] workflows runs shows every attempt of a run ([#176](https://github.com/MultiPaaS-Apps/cli/issues/176)) ([f0d0721](https://github.com/MultiPaaS-Apps/cli/commit/f0d07215309d911b1365a774a2b15886b812ed76))
+
 ## [1.26.0](https://github.com/MultiPaaS-Apps/cli/compare/v1.25.0...v1.26.0) (2026-12-03)
 
 

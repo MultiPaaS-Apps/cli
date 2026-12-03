@@ -51,6 +51,10 @@ type AccountUsage {
 	fileStorageSeries: [UsagePoint!]!
 	importSeries: [UsagePoint!]!
 	measures: [MeasureUsage!]!
+	"""
+	Whether the account can turn pay as you go on, on this deployment.
+	"""
+	payAsYouGoAvailable: Boolean!
 	series: [UsagePoint!]!
 	unlimited: Boolean!
 	workflowRuns: WorkflowRunUsage!
@@ -1020,6 +1024,7 @@ type Mutation {
 	setEnvironmentRedirectUris(input: SetEnvironmentRedirectUrisInput!): Environment!
 	setFeedbackSetting(autoSend: Boolean!): FeedbackSetting!
 	setFeedbackStatus(id: ID!, note: String, status: FeedbackStatus!): OperatorFeedback!
+	setPayAsYouGo(enabled: Boolean!, minimumBalanceCents: Int!, topUpCents: Int!): PayAsYouGo!
 	setPlanEndDate(endsAt: DateTime!, id: ID!): Plan!
 	"""
 	Takes a site down or brings it back. On SITE_ROUTES_PENDING the change is recorded but the edge may not reflect it yet. Calling this again with the same arguments, or the daily reconcile, finishes the route write.
@@ -1100,6 +1105,15 @@ type OperatorFeedbackPage {
 	items: [OperatorFeedback!]!
 	pageInfo: PageInfo!
 }
+enum OverageMeasure {
+	ai_units_month
+	api_requests_month
+	db_storage_bytes
+	file_download_bytes
+	file_storage_bytes
+	import_bytes
+	workflow_runs_month
+}
 input PageContextInput {
 	appTenantId: ID
 	applicationId: ID
@@ -1123,6 +1137,31 @@ type PageInfo {
 input PageInput {
 	page: Int! = 0
 	pageSize: Int! = 20
+}
+"""
+The account's pay as you go. While it is on and the balance is above zero, monthly and storage limits with an overage price don't refuse; the usage past them is charged from the balance each hour. Per-minute and daily limits always apply.
+"""
+type PayAsYouGo {
+	available: Boolean!
+	balanceMicros: Float!
+	enabled: Boolean!
+	id: ID!
+	minimumBalanceCents: Int
+	overage: [PayAsYouGoOverage!]!
+	topUpCents: Int
+	topUps: [PayAsYouGoTopUp!]!
+}
+type PayAsYouGoOverage {
+	amountMicros: Float!
+	measure: OverageMeasure!
+	"""
+	How far past the limit the charges this month went: a monthly measure's usage past its limit, in its own unit; a storage measure's excess bytes summed over each hour charged, in byte-hours.
+	"""
+	quantity: Float!
+}
+type PayAsYouGoTopUp {
+	amountMicros: Float!
+	at: DateTime!
 }
 type PermissionInfo {
 	entityTargeted: Boolean!
@@ -1317,6 +1356,7 @@ type Query {
 	myTenants: [TenantOption!]!
 	oauthAuthorizationRequest(application: ID, clientId: ID!, environment: ID, redirectUri: String!): OAuthAuthorizationRequest!
 	oauthClients: [OAuthClient!]!
+	payAsYouGo: PayAsYouGo!
 	permissionCatalog: [PermissionInfo!]!
 	plan(id: ID!): Plan
 	planCostAssumptions: PlanCostAssumptions!

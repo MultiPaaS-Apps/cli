@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.26.0](https://github.com/MultiPaaS-Apps/cli/compare/v1.25.0...v1.26.0) (2026-12-03)
+
+
+### Features
+
+* [MP-355] multipaas origins sends the list it read and retries a changed one ([#183](https://github.com/MultiPaaS-Apps/cli/issues/183)) ([f79d982](https://github.com/MultiPaaS-Apps/cli/commit/f79d982f9112aeb4aac1ef9bbbe1b56553fad535))
+
 ## [1.25.0](https://github.com/MultiPaaS-Apps/cli/compare/v1.24.0...v1.25.0) (2026-12-02)
 
 

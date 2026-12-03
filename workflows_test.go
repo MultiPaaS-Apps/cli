@@ -216,6 +216,37 @@ func TestWorkflowsRunsReadsTheFailureOfTheGreatestAttemptWhateverOrderTheyComeIn
 	}
 }
 
+func TestWorkflowsRunsListsEveryAttemptInOrderInJSON(t *testing.T) {
+	fake := projectFake(t)
+	fake.run(t, "workflows", "create", "--app", "app-a-000", "--file", definitionFile(t, workflowDefinition), "--json")
+	attempt := func(n int, outcome, message string) map[string]any {
+		return map[string]any{"attempt": n, "outcome": outcome, "failedStepKey": "find", "error": map[string]any{"code": "WORKFLOW_FAILED", "message": message},
+			"startedAt": "2026-11-26T10:00:00Z", "finishedAt": "2026-11-26T10:00:01Z"}
+	}
+	fake.workflowRuns = []map[string]any{
+		{"workflowId": "workflow-1", "id": "run-retried", "status": "FAILED", "triggerKind": "schedule", "trigger": map[string]any{"slot": "2026-11-26T10:00:00Z"},
+			"runAs": map[string]any{"id": "user-1", "email": "dev@example.com", "name": nil}, "recordsChanged": 0, "createdAt": "2026-11-26T10:00:00Z", "finishedAt": "2026-11-26T10:00:01Z",
+			"attempts": []map[string]any{attempt(2, "failed_terminal", "second message"), attempt(1, "failed_retryable", "first message")}},
+	}
+
+	var parsed struct{ Runs []workflowRun }
+	decode(t, fake.run(t, "workflows", "runs", "closeTicket", "--app", "app-a-000", "--json").stdout, &parsed)
+	finished := "2026-11-26T10:00:01Z"
+	want := []runAttemptView{
+		{Attempt: 1, Outcome: "failed_retryable", FailedStep: "find", Error: "first message", StartedAt: "2026-11-26T10:00:00Z", FinishedAt: &finished},
+		{Attempt: 2, Outcome: "failed_terminal", FailedStep: "find", Error: "second message", StartedAt: "2026-11-26T10:00:00Z", FinishedAt: &finished},
+	}
+	if len(parsed.Runs) != 1 || !reflect.DeepEqual(parsed.Runs[0].Attempts, want) {
+		t.Fatalf("runs %+v", parsed.Runs)
+	}
+
+	human := fake.run(t, "workflows", "runs", "closeTicket", "--app", "app-a-000")
+	lines := strings.Split(strings.TrimSpace(human.stdout), "\n")
+	if len(lines) != 2 || strings.Fields(lines[0])[3] != "ATTEMPTS" || strings.Fields(lines[1])[3] != "2" {
+		t.Fatalf("table %s", human.stdout)
+	}
+}
+
 func TestWorkflowsRunsShowsAQueuedRunAndPassesItsNullFinishTimeThrough(t *testing.T) {
 	fake := projectFake(t)
 	fake.run(t, "workflows", "create", "--app", "app-a-000", "--file", definitionFile(t, workflowDefinition), "--json")

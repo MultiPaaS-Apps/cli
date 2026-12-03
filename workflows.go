@@ -130,16 +130,27 @@ func workflowDelete(command commandFunc) *cobra.Command {
 
 // workflowRun is one run as workflows runs prints it.
 type workflowRun struct {
-	ID             string          `json:"id"`
-	Status         string          `json:"status"`
-	TriggerKind    string          `json:"triggerKind"`
-	Trigger        json.RawMessage `json:"trigger"`
-	RunAs          *runUser        `json:"runAs"`
-	RecordsChanged int             `json:"recordsChanged"`
-	CreatedAt      string          `json:"createdAt"`
-	FinishedAt     *string         `json:"finishedAt"`
-	FailedStep     string          `json:"failedStep"`
-	Error          string          `json:"error"`
+	ID             string           `json:"id"`
+	Status         string           `json:"status"`
+	TriggerKind    string           `json:"triggerKind"`
+	Trigger        json.RawMessage  `json:"trigger"`
+	RunAs          *runUser         `json:"runAs"`
+	RecordsChanged int              `json:"recordsChanged"`
+	CreatedAt      string           `json:"createdAt"`
+	FinishedAt     *string          `json:"finishedAt"`
+	FailedStep     string           `json:"failedStep"`
+	Error          string           `json:"error"`
+	Attempts       []runAttemptView `json:"attempts"`
+}
+
+// runAttemptView is one attempt of a run as workflows runs prints it.
+type runAttemptView struct {
+	Attempt    int     `json:"attempt"`
+	Outcome    string  `json:"outcome"`
+	FailedStep string  `json:"failedStep"`
+	Error      string  `json:"error"`
+	StartedAt  string  `json:"startedAt"`
+	FinishedAt *string `json:"finishedAt"`
 }
 
 // runUser is who a run ran as; a run's runAs is null once that user can no longer be resolved.
@@ -176,12 +187,17 @@ func runOf(item any) workflowRun {
 	_ = json.Unmarshal(data, &read)
 	run := workflowRun{ID: read.ID, Status: read.Status, TriggerKind: read.TriggerKind, Trigger: read.Trigger,
 		RunAs: read.RunAs, RecordsChanged: read.RecordsChanged, CreatedAt: read.CreatedAt, FinishedAt: read.FinishedAt}
-	if len(read.Attempts) > 0 {
-		latest := slices.MaxFunc(read.Attempts, func(a, b runAttempt) int { return cmp.Compare(a.Attempt, b.Attempt) })
-		run.FailedStep = latest.FailedStepKey
+	sorted := slices.SortedFunc(slices.Values(read.Attempts), func(a, b runAttempt) int { return cmp.Compare(a.Attempt, b.Attempt) })
+	run.Attempts = make([]runAttemptView, 0, len(sorted))
+	for _, attempt := range sorted {
 		var failure struct{ Message string }
-		_ = json.Unmarshal(latest.Error, &failure)
-		run.Error = failure.Message
+		_ = json.Unmarshal(attempt.Error, &failure)
+		run.Attempts = append(run.Attempts, runAttemptView{Attempt: attempt.Attempt, Outcome: attempt.Outcome,
+			FailedStep: attempt.FailedStepKey, Error: failure.Message, StartedAt: attempt.StartedAt, FinishedAt: attempt.FinishedAt})
+	}
+	if latest := len(run.Attempts) - 1; latest >= 0 {
+		run.FailedStep = run.Attempts[latest].FailedStep
+		run.Error = run.Attempts[latest].Error
 	}
 	return run
 }
@@ -189,8 +205,11 @@ func runOf(item any) workflowRun {
 // runAttempt is one attempt of a run; the one with the greatest number is the latest, whatever order they are listed in.
 type runAttempt struct {
 	Attempt       int
+	Outcome       string
 	FailedStepKey string
 	Error         json.RawMessage
+	StartedAt     string
+	FinishedAt    *string
 }
 
 func workflowRuns(command commandFunc) *cobra.Command {
@@ -216,8 +235,8 @@ func workflowRuns(command commandFunc) *cobra.Command {
 			return err
 		})
 		return map[string]any{"runs": runs}, func(out io.Writer) {
-			table(out, "WHEN\tTRIGGER\tSTATUS\tRAN AS\tRECORDS\tFAILED STEP\tERROR", runs, func(r workflowRun) string {
-				return fmt.Sprintf("%s\t%s\t%s\t%s\t%d\t%s\t%s", r.CreatedAt, r.TriggerKind, r.Status, r.ranAs(), r.RecordsChanged, r.FailedStep, r.Error)
+			table(out, "WHEN\tTRIGGER\tSTATUS\tATTEMPTS\tRAN AS\tRECORDS\tFAILED STEP\tERROR", runs, func(r workflowRun) string {
+				return fmt.Sprintf("%s\t%s\t%s\t%d\t%s\t%d\t%s\t%s", r.CreatedAt, r.TriggerKind, r.Status, len(r.Attempts), r.ranAs(), r.RecordsChanged, r.FailedStep, r.Error)
 			})
 		}, err
 	})

@@ -53,9 +53,9 @@ func TestOriginsAddSendsTheWholeListAndRemoveMatchesTheStoredSpelling(t *testing
 	for _, mutation := range fake.mutations[len(fake.mutations)-3:] {
 		sent = append(sent, fmt.Sprint(mutation["input"]))
 	}
-	if strings.Join(sent, "\n") != "map[id:env-new-2 origins:[https://a.example.com]]\n"+
-		"map[id:env-new-2 origins:[https://a.example.com https://b.example.com]]\n"+
-		"map[id:env-new-2 origins:[https://b.example.com]]" {
+	if strings.Join(sent, "\n") != "map[expectedOrigins:[] id:env-new-2 origins:[https://a.example.com]]\n"+
+		"map[expectedOrigins:[https://a.example.com] id:env-new-2 origins:[https://a.example.com https://b.example.com]]\n"+
+		"map[expectedOrigins:[https://a.example.com https://b.example.com] id:env-new-2 origins:[https://b.example.com]]" {
 		t.Fatalf("sent\n%s", strings.Join(sent, "\n"))
 	}
 	if !strings.Contains(compact(removed.stdout), `"allowedOrigins":["https://b.example.com"]`) {
@@ -133,5 +133,64 @@ func TestOriginsNeedAnEnvironment(t *testing.T) {
 
 	if got.exit == exitOK || !strings.Contains(got.stdout+got.stderr, `"env" not set`) {
 		t.Fatalf("exit %d: %s %s", got.exit, got.stdout, got.stderr)
+	}
+}
+
+func TestOriginsAddKeepsAnOriginAnotherWriterAddedFirst(t *testing.T) {
+	fake := signedInFake(t, fresh)
+	fake.run(t, "envs", "create", "--app", "app-a-000", "--name", "test", "--json")
+	sent := len(fake.mutations)
+	raced := false
+	fake.originsWriter = func(origins []any) []any {
+		if raced {
+			return origins
+		}
+		raced = true
+		return append(origins, "https://other.example.com")
+	}
+
+	got := fake.run(t, "origins", "add", "--app", "app-a-000", "--env", "env-new-2", "--origin", "https://a.example.com", "--json")
+
+	if got.exit != exitOK || !strings.Contains(compact(got.stdout), `"allowedOrigins":["https://other.example.com","https://a.example.com"]`) {
+		t.Fatalf("exit %d: %s %s", got.exit, got.stdout, got.stderr)
+	}
+	if sets := fake.mutations[sent:]; len(sets) != 2 {
+		t.Fatalf("sent %d sets, want 2: %v", len(sets), sets)
+	}
+}
+
+func TestOriginsGivesUpWhenTheListKeepsChanging(t *testing.T) {
+	fake := signedInFake(t, fresh)
+	fake.run(t, "envs", "create", "--app", "app-a-000", "--name", "test", "--json")
+	sent := len(fake.mutations)
+	writes := 0
+	fake.originsWriter = func(origins []any) []any {
+		writes++
+		return append(origins, fmt.Sprintf("https://w%d.example.com", writes))
+	}
+
+	got := fake.run(t, "origins", "add", "--app", "app-a-000", "--env", "env-new-2", "--origin", "https://a.example.com", "--json")
+
+	assertFailure(t, got, exitRefused, "ORIGINS_CHANGED")
+	if sets := fake.mutations[sent:]; len(sets) != 3 {
+		t.Fatalf("sent %d sets, want 3: %v", len(sets), sets)
+	}
+}
+
+func TestOriginsListHeadsTheCallsByWhetherTheyAreRefused(t *testing.T) {
+	for _, enforced := range []bool{false, true} {
+		fake := signedInFake(t, fresh)
+		fake.run(t, "envs", "create", "--app", "app-a-000", "--name", "test", "--json")
+		fake.observedOrigins = map[string][]map[string]any{"env-new-2": {
+			{"origin": "https://shop.example.org", "allowed": false, "cannotAddReason": nil, "lastSeenAt": "2026-12-01T00:00:00.000Z", "requestCount": 2},
+		}}
+		fake.originsEnforced = enforced
+
+		got := fake.run(t, "origins", "list", "--app", "app-a-000", "--env", "env-new-2")
+
+		want := map[bool]string{false: "Calls from origins not on the list (not refused yet):", true: "Origins not on the list, refused now:"}[enforced]
+		if got.exit != exitOK || !strings.Contains(got.stdout, want) {
+			t.Fatalf("enforced %v, exit %d: %s", enforced, got.exit, got.stdout)
+		}
 	}
 }

@@ -1919,6 +1919,10 @@ type Workflow {
 	id: ID!
 	key: String!
 	name: String!
+	"""
+	The next scheduled time of this workflow in the scope's environment; a time can pass without a run, such as while the previous scheduled run is unfinished. null until the dispatcher arms it, within about a minute of a change, and for other triggers.
+	"""
+	nextRunAt: DateTime
 	runAs: JSON!
 	steps: [WorkflowStep!]!
 	trigger: JSON!
@@ -1929,6 +1933,10 @@ type WorkflowRun {
 	createdAt: DateTime!
 	finishedAt: DateTime
 	id: ID!
+	"""
+	The earliest time a queued run that is waiting to retry is sent again; null otherwise.
+	"""
+	nextAttemptAt: DateTime
 	recordsChanged: Int!
 	runAs: User
 	scopes: [WorkflowRunScope!]!

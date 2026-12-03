@@ -8799,9 +8799,14 @@ type ScopedAppTenantResponse struct {
 func (v *ScopedAppTenantResponse) GetMe() ScopedAppTenantMeUser { return v.Me }
 
 type SetEnvironmentAllowedOriginsInput struct {
-	Id      string   `json:"id"`
-	Origins []string `json:"origins"`
+	// The custom origins (allowedOrigins) this list was made from. When given, nothing is stored unless the environment's are still exactly these, and the refusal's code is ORIGINS_CHANGED.
+	ExpectedOrigins []string `json:"expectedOrigins"`
+	Id              string   `json:"id"`
+	Origins         []string `json:"origins"`
 }
+
+// GetExpectedOrigins returns SetEnvironmentAllowedOriginsInput.ExpectedOrigins, and is useful for accessing the field via an interface.
+func (v *SetEnvironmentAllowedOriginsInput) GetExpectedOrigins() []string { return v.ExpectedOrigins }
 
 // GetId returns SetEnvironmentAllowedOriginsInput.Id, and is useful for accessing the field via an interface.
 func (v *SetEnvironmentAllowedOriginsInput) GetId() string { return v.Id }

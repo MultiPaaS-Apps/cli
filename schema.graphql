@@ -667,6 +667,10 @@ input EnumValueInput {
 }
 type Environment implements Deletable {
 	allowedOrigins: [String!]!
+	"""
+	Whether this environment's generated API and /oauth/userinfo refuse a browser calling from an origin off effectiveAllowedOrigins, except the MultiPaaS console's own origin, which is always answered and never listed in observedOrigins. /oauth/token and the MCP server routes answer any origin either way. When false, nothing is refused, and calls from such origins are recorded in observedOrigins, best effort, the console's own origin excepted.
+	"""
+	allowedOriginsEnforced: Boolean!
 	createdAt: DateTime!
 	deletedAt: DateTime
 	deletionProtected: Boolean!
@@ -1589,6 +1593,10 @@ input SendPromptInput {
 	text: String!
 }
 input SetEnvironmentAllowedOriginsInput {
+	"""
+	The custom origins (allowedOrigins) this list was made from. When given, nothing is stored unless the environment's are still exactly these, and the refusal's code is ORIGINS_CHANGED.
+	"""
+	expectedOrigins: [String!]
 	id: ID!
 	origins: [String!]!
 }

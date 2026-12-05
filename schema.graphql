@@ -1038,6 +1038,10 @@ type Mutation {
 	"""
 	signOutEverywhere: AuthOkResult!
 	startConversation(input: StartConversationInput!): Conversation!
+	"""
+	Opens Stripe's page to add or replace the account's card, and returns its URL.
+	"""
+	startPayAsYouGoCardSetup: PayAsYouGoCardSetup!
 	submitFeedback(input: SubmitFeedbackInput!): Feedback!
 	"""
 	Makes a signed-in account on this browser the one a new tab opens as.
@@ -1144,12 +1148,42 @@ The account's pay as you go. While it is on and the balance is above zero, month
 type PayAsYouGo {
 	available: Boolean!
 	balanceMicros: Float!
+	card: PayAsYouGoCard
+	charges(first: Int! = 20): [PayAsYouGoCharge!]!
 	enabled: Boolean!
 	id: ID!
 	minimumBalanceCents: Int
 	overage: [PayAsYouGoOverage!]!
 	topUpCents: Int
-	topUps: [PayAsYouGoTopUp!]!
+}
+"""
+The card on file that pay-as-you-go top-ups charge.
+"""
+type PayAsYouGoCard {
+	brand: String!
+	expMonth: Int!
+	expYear: Int!
+	last4: String!
+}
+type PayAsYouGoCardSetup implements Receipt {
+	_receipt: Boolean!
+	url: String!
+}
+"""
+A top-up charged to the card: pending until Stripe confirms or refuses it.
+"""
+type PayAsYouGoCharge {
+	amountCents: Int!
+	createdAt: DateTime!
+	failureReason: String
+	id: ID!
+	settledAt: DateTime
+	status: PayAsYouGoChargeStatus!
+}
+enum PayAsYouGoChargeStatus {
+	failed
+	pending
+	succeeded
 }
 type PayAsYouGoOverage {
 	amountMicros: Float!
@@ -1158,10 +1192,6 @@ type PayAsYouGoOverage {
 	How far past the limit the charges this month went: a monthly measure's usage past its limit, in its own unit; a storage measure's excess bytes summed over each hour charged, in byte-hours.
 	"""
 	quantity: Float!
-}
-type PayAsYouGoTopUp {
-	amountMicros: Float!
-	at: DateTime!
 }
 type PermissionInfo {
 	entityTargeted: Boolean!

@@ -936,7 +936,12 @@ type Mutation {
 	createSiteArchiveDeployment(applicationId: ID!, archive: SiteArchiveInput!, environmentId: ID, spaFallback: Boolean = true): CreateSiteArchiveDeploymentPayload!
 	createSiteDeployment(applicationId: ID!, environmentId: ID, files: [SiteFileInput!]!, spaFallback: Boolean = true): SiteDeploymentUpload!
 	createUser(input: CreateUserInput!): User!
-	createWorkflow(definition: JSON!): Workflow!
+	createWorkflow(definition: JSON!,
+		"""
+		With dryRun true, runs every check and returns the workflow as it would be described, or the same refusal, but saves nothing and mints no API version. The id in the result belongs to no saved workflow, so do not use it in show_workflow or update_workflow.
+		"""
+		dryRun: Boolean = false
+	): Workflow!
 	deactivateAppTenant(input: DeactivateAppTenantInput!): AppTenant! @deprecated(reason: "Use deleteAppTenant.")
 	deactivateApplication(input: DeactivateApplicationInput!): Application! @deprecated(reason: "Use deleteApplication.")
 	deactivateClient(input: DeactivateClientInput!): Client! @deprecated(reason: "Use deleteClient.")
@@ -1089,7 +1094,12 @@ type Mutation {
 	updateRecord(input: UpdateRecordInput!): Record!
 	updateRole(input: UpdateRoleInput!): Role!
 	updateUser(input: UpdateUserInput!): User!
-	updateWorkflow(definition: JSON!, id: ID!): Workflow!
+	updateWorkflow(definition: JSON!,
+		"""
+		With dryRun true, runs every check and returns the workflow as it would be described, or the same refusal, but saves nothing and mints no API version. The id in the result is the id of the workflow being updated.
+		"""
+		dryRun: Boolean = false
+	id: ID!): Workflow!
 }
 type OAuthAppTenantOption {
 	id: ID!

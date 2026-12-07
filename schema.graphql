@@ -52,7 +52,7 @@ type AccountUsage {
 	importSeries: [UsagePoint!]!
 	measures: [MeasureUsage!]!
 	"""
-	Whether the account can turn pay as you go on, on this deployment.
+	Whether this stage can charge cards, so the usage page shows it.
 	"""
 	payAsYouGoAvailable: Boolean!
 	series: [UsagePoint!]!
@@ -702,6 +702,23 @@ type EnvironmentRedirectUris {
 	oauthClientId: ID!
 	uris: [String!]!
 }
+"""
+An erased account: its row and its pay-as-you-go charges and ledger entries are kept until a purge.
+"""
+type ErasedAccount {
+	deletedAt: DateTime!
+	erasedAt: DateTime!
+	id: ID!
+	name: String!
+	"""
+	When an operator asked for the purge; it stays set until the purge deletes the account.
+	"""
+	purgeRequestedAt: DateTime
+}
+type ErasedAccountPage {
+	items: [ErasedAccount!]!
+	pageInfo: PageInfo!
+}
 type Feedback {
 	apiVersion: String
 	application: Application
@@ -962,6 +979,10 @@ type Mutation {
 	issueRealtimeTicket: RealtimeTicket!
 	publishSiteDeployment(deploymentId: ID!): Site!
 	"""
+	Asks for an erased account's purge: the hourly erase scheduler queues it, and the erase worker then deletes its pay-as-you-go charges, its ledger entries and its row in batches, so it may take more than one run. It can't be undone.
+	"""
+	purgeErasedAccount(input: PurgeErasedAccountInput!): PurgeErasedAccountPayload!
+	"""
 	Re-issues an import's or a tenant's lapsed membership invitations. No email is sent.
 	"""
 	reissueImportInvitations(input: ReissueImportInvitationsInput!): ReissueImportInvitationsResult!
@@ -1165,6 +1186,17 @@ type PayAsYouGoCard {
 	expYear: Int!
 	last4: String!
 }
+"""
+An account whose most recent charge failed, or whose saved card has expired.
+"""
+type PayAsYouGoCardProblem {
+	accountName: String!
+	card: PayAsYouGoCard
+	cardExpired: Boolean!
+	cardSetAt: DateTime
+	clientId: ID!
+	lastFailedCharge: PayAsYouGoCharge
+}
 type PayAsYouGoCardSetup implements Receipt {
 	_receipt: Boolean!
 	url: String!
@@ -1321,6 +1353,12 @@ type PlatformRolePage {
 	items: [PlatformRole!]!
 	pageInfo: PageInfo!
 }
+input PurgeErasedAccountInput {
+	id: ID!
+}
+type PurgeErasedAccountPayload {
+	account: ErasedAccount!
+}
 type Query {
 	accessGroupMembers(userId: ID): [AccessGroupMember!]!
 	accessGroups: [AccessGroup!]!
@@ -1364,6 +1402,10 @@ type Query {
 	entity(id: ID!): Entity
 	enumType(id: ID!): EnumType
 	enumTypes(page: PageInput! = {page:0,pageSize:20}): EnumTypePage!
+	"""
+	A page of erased accounts, most recently erased first.
+	"""
+	erasedAccounts(page: PageInput! = {page:0,pageSize:20}): ErasedAccountPage!
 	feedbackReport(id: ID!): OperatorFeedback
 	feedbackReports(kind: [FeedbackKind!], page: PageInput! = {page:0,pageSize:20}, status: [FeedbackStatus!]): OperatorFeedbackPage!
 	feedbackSetting: FeedbackSetting!
@@ -1387,6 +1429,10 @@ type Query {
 	oauthAuthorizationRequest(application: ID, clientId: ID!, environment: ID, redirectUri: String!): OAuthAuthorizationRequest!
 	oauthClients: [OAuthClient!]!
 	payAsYouGo: PayAsYouGo!
+	"""
+	Accounts whose most recent charge failed, or whose saved card has expired, most recent failure first.
+	"""
+	payAsYouGoCardProblems: [PayAsYouGoCardProblem!]!
 	permissionCatalog: [PermissionInfo!]!
 	plan(id: ID!): Plan
 	planCostAssumptions: PlanCostAssumptions!

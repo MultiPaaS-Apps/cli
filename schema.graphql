@@ -1204,6 +1204,14 @@ type PayAsYouGo {
 	charges(first: Int! = 20): [PayAsYouGoCharge!]!
 	enabled: Boolean!
 	id: ID!
+	"""
+	Whether the previous UTC month's charges are final: two days after a month ends, the month's usage past the limits that no charge covered yet is charged, and a month pay as you go was off throughout has nothing more to charge.
+	"""
+	lastMonthClosed: Boolean!
+	"""
+	The previous UTC month's charges by measure, as `overage` gives this month's.
+	"""
+	lastMonthOverage: [PayAsYouGoOverage!]!
 	minimumBalanceCents: Int
 	overage: [PayAsYouGoOverage!]!
 	topUpCents: Int
@@ -1252,7 +1260,7 @@ type PayAsYouGoOverage {
 	amountMicros: Float!
 	measure: OverageMeasure!
 	"""
-	How far past the limit the charges this month went: a monthly measure's usage past its limit, in its own unit; a storage measure's excess bytes summed over each hour charged, in byte-hours.
+	How far past the limit the charges in the month went: a monthly measure's usage past its limit, in its own unit; a storage measure's excess bytes summed over each hour charged, in byte-hours.
 	"""
 	quantity: Float!
 }

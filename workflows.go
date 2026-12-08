@@ -57,6 +57,7 @@ func workflowShow(command commandFunc) *cobra.Command {
 
 func workflowCreate(command commandFunc) *cobra.Command {
 	var appID, file string
+	var dryRun bool
 	cmd := command("create", "Declare a workflow from a definition file", func(ctx context.Context, s *session) (any, func(io.Writer), error) {
 		definition, err := readDefinition(s, file)
 		if err != nil {
@@ -64,22 +65,24 @@ func workflowCreate(command commandFunc) *cobra.Command {
 		}
 		var created WorkflowParts
 		err = s.inApp(ctx, appID, func(client graphql.Client) error {
-			response, err := CreateWorkflow(ctx, client, definition)
+			response, err := CreateWorkflow(ctx, client, definition, dryRun)
 			if err == nil {
 				created = response.CreateWorkflow.WorkflowParts
 			}
 			return err
 		})
-		return map[string]any{"workflow": created}, func(out io.Writer) { fmt.Fprintf(out, "Created workflow %s (%s)\n", created.Key, created.Id) }, err
+		return workflowResult(created, dryRun), func(out io.Writer) { printSaved(out, "Created", created, dryRun) }, err
 	})
 	appFlag(cmd, &appID)
 	cmd.Flags().StringVar(&file, "file", "", "the definition file, or - for stdin")
+	cmd.Flags().BoolVar(&dryRun, "dry-run", false, "check the definition without saving it")
 	_ = cmd.MarkFlagRequired("file")
 	return cmd
 }
 
 func workflowUpdate(command commandFunc) *cobra.Command {
 	var appID, key, file string
+	var dryRun bool
 	cmd := command("update <key>", "Replace a workflow's definition from a file", func(ctx context.Context, s *session) (any, func(io.Writer), error) {
 		definition, err := readDefinition(s, file)
 		if err != nil {
@@ -91,17 +94,18 @@ func workflowUpdate(command commandFunc) *cobra.Command {
 			if err != nil {
 				return err
 			}
-			response, err := UpdateWorkflow(ctx, client, found.Id, definition)
+			response, err := UpdateWorkflow(ctx, client, found.Id, definition, dryRun)
 			if err == nil {
 				updated = response.UpdateWorkflow.WorkflowParts
 			}
 			return err
 		})
-		return map[string]any{"workflow": updated}, func(out io.Writer) { fmt.Fprintf(out, "Updated workflow %s (%s)\n", updated.Key, updated.Id) }, err
+		return workflowResult(updated, dryRun), func(out io.Writer) { printSaved(out, "Updated", updated, dryRun) }, err
 	})
 	cmd.Args = oneID(&key)
 	appFlag(cmd, &appID)
 	cmd.Flags().StringVar(&file, "file", "", "the definition file, or - for stdin")
+	cmd.Flags().BoolVar(&dryRun, "dry-run", false, "check the definition without saving it")
 	_ = cmd.MarkFlagRequired("file")
 	return cmd
 }
@@ -244,6 +248,23 @@ func workflowRuns(command commandFunc) *cobra.Command {
 	appFlag(cmd, &appID)
 	envFlagFromProject(cmd, &appID, &envID, nil)
 	return cmd
+}
+
+// workflowResult is what create and update print as JSON: the workflow, and dryRun when nothing was saved.
+func workflowResult(workflow WorkflowParts, dryRun bool) map[string]any {
+	result := map[string]any{"workflow": workflow}
+	if dryRun {
+		result["dryRun"] = true
+	}
+	return result
+}
+
+func printSaved(out io.Writer, verb string, workflow WorkflowParts, dryRun bool) {
+	if dryRun {
+		fmt.Fprintf(out, "Workflow %s is valid (nothing was saved)\n", workflow.Key)
+		return
+	}
+	fmt.Fprintf(out, "%s workflow %s (%s)\n", verb, workflow.Key, workflow.Id)
 }
 
 func workflows(ctx context.Context, client graphql.Client) ([]WorkflowParts, error) {

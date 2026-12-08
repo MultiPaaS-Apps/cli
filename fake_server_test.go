@@ -1447,6 +1447,12 @@ func (f *fakeMultiPaaS) manageWorkflows(w http.ResponseWriter, operation string,
 		}
 		writeData(w, map[string]any{"workflowRuns": map[string]any{"items": items, "pageInfo": map[string]any{"hasMore": to < len(mine)}}})
 	case "CreateWorkflow":
+		if variables["dryRun"] == true {
+			if row, ok := described("workflow-unsaved", definition); ok {
+				writeData(w, map[string]any{"createWorkflow": row})
+			}
+			return
+		}
 		f.workflowSeq++
 		row, ok := described(fmt.Sprintf("workflow-%d", f.workflowSeq), definition)
 		if !ok {
@@ -1462,6 +1468,10 @@ func (f *fakeMultiPaaS) manageWorkflows(w http.ResponseWriter, operation string,
 		}
 		row, ok := described(f.workflows[i]["id"].(string), definition)
 		if !ok {
+			return
+		}
+		if variables["dryRun"] == true {
+			writeData(w, map[string]any{"updateWorkflow": row})
 			return
 		}
 		f.workflows[i] = row

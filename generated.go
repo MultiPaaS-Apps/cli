@@ -11438,10 +11438,14 @@ func (v *__CreateSiteDeploymentInput) GetSpaFallback() bool { return v.SpaFallba
 // __CreateWorkflowInput is used internally by genqlient
 type __CreateWorkflowInput struct {
 	Definition json.RawMessage `json:"definition"`
+	DryRun     bool            `json:"dryRun,omitempty"`
 }
 
 // GetDefinition returns __CreateWorkflowInput.Definition, and is useful for accessing the field via an interface.
 func (v *__CreateWorkflowInput) GetDefinition() json.RawMessage { return v.Definition }
+
+// GetDryRun returns __CreateWorkflowInput.DryRun, and is useful for accessing the field via an interface.
+func (v *__CreateWorkflowInput) GetDryRun() bool { return v.DryRun }
 
 // __DataImportInput is used internally by genqlient
 type __DataImportInput struct {
@@ -12089,6 +12093,7 @@ func (v *__UpdateRoleInput) GetInput() UpdateRoleInput { return v.Input }
 type __UpdateWorkflowInput struct {
 	Id         string          `json:"id"`
 	Definition json.RawMessage `json:"definition"`
+	DryRun     bool            `json:"dryRun,omitempty"`
 }
 
 // GetId returns __UpdateWorkflowInput.Id, and is useful for accessing the field via an interface.
@@ -12096,6 +12101,9 @@ func (v *__UpdateWorkflowInput) GetId() string { return v.Id }
 
 // GetDefinition returns __UpdateWorkflowInput.Definition, and is useful for accessing the field via an interface.
 func (v *__UpdateWorkflowInput) GetDefinition() json.RawMessage { return v.Definition }
+
+// GetDryRun returns __UpdateWorkflowInput.DryRun, and is useful for accessing the field via an interface.
+func (v *__UpdateWorkflowInput) GetDryRun() bool { return v.DryRun }
 
 // __WorkflowRunsInput is used internally by genqlient
 type __WorkflowRunsInput struct {
@@ -13488,8 +13496,8 @@ func CreateSiteDeployment(
 
 // The mutation executed by CreateWorkflow.
 const CreateWorkflow_Operation = `
-mutation CreateWorkflow ($definition: JSON!) {
-	createWorkflow(definition: $definition) {
+mutation CreateWorkflow ($definition: JSON!, $dryRun: Boolean) {
+	createWorkflow(definition: $definition, dryRun: $dryRun) {
 		... WorkflowParts
 	}
 }
@@ -13514,12 +13522,14 @@ func CreateWorkflow(
 	ctx_ context.Context,
 	client_ graphql.Client,
 	definition json.RawMessage,
+	dryRun bool,
 ) (data_ *CreateWorkflowResponse, err_ error) {
 	req_ := &graphql.Request{
 		OpName: "CreateWorkflow",
 		Query:  CreateWorkflow_Operation,
 		Variables: &__CreateWorkflowInput{
 			Definition: definition,
+			DryRun:     dryRun,
 		},
 	}
 
@@ -17230,8 +17240,8 @@ func UpdateRole(
 
 // The mutation executed by UpdateWorkflow.
 const UpdateWorkflow_Operation = `
-mutation UpdateWorkflow ($id: ID!, $definition: JSON!) {
-	updateWorkflow(id: $id, definition: $definition) {
+mutation UpdateWorkflow ($id: ID!, $definition: JSON!, $dryRun: Boolean) {
+	updateWorkflow(id: $id, definition: $definition, dryRun: $dryRun) {
 		... WorkflowParts
 	}
 }
@@ -17257,6 +17267,7 @@ func UpdateWorkflow(
 	client_ graphql.Client,
 	id string,
 	definition json.RawMessage,
+	dryRun bool,
 ) (data_ *UpdateWorkflowResponse, err_ error) {
 	req_ := &graphql.Request{
 		OpName: "UpdateWorkflow",
@@ -17264,6 +17275,7 @@ func UpdateWorkflow(
 		Variables: &__UpdateWorkflowInput{
 			Id:         id,
 			Definition: definition,
+			DryRun:     dryRun,
 		},
 	}
 

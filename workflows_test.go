@@ -38,6 +38,9 @@ func TestWorkflowsCreateSendsTheDefinitionInTheApplicationScopeAndListShowsIt(t 
 	if !strings.Contains(compact(created.stdout), `"workflow":{"id":"workflow-1","key":"closeTicket","name":"Close ticket"`) {
 		t.Fatalf("printed %s", created.stdout)
 	}
+	if strings.Contains(created.stdout, "dryRun") {
+		t.Fatalf("a saved workflow's output names dryRun: %s", created.stdout)
+	}
 
 	listed := fake.run(t, "workflows", "list", "--app", "app-a-000")
 	for _, want := range []string{"KEY", "TRIGGER", "STEPS", "ID", "closeTicket", "Close ticket", "onDemand", "1", "workflow-1"} {
@@ -118,6 +121,61 @@ func TestWorkflowsUpdateReplacesTheDefinitionByTheStableId(t *testing.T) {
 	}
 	if !strings.Contains(compact(got.stdout), `"id":"workflow-1","key":"closeTicket","name":"Close a ticket"`) {
 		t.Fatalf("printed %s", got.stdout)
+	}
+	if strings.Contains(got.stdout, "dryRun") {
+		t.Fatalf("a saved workflow's output names dryRun: %s", got.stdout)
+	}
+}
+
+func TestWorkflowsCreateDryRunSendsDryRunSavesNothingAndSaysSo(t *testing.T) {
+	fake := projectFake(t)
+	got := fake.run(t, "workflows", "create", "--app", "app-a-000", "--file", definitionFile(t, workflowDefinition), "--dry-run")
+	if got.exit != exitOK {
+		t.Fatalf("exit %d: %s %s", got.exit, got.stdout, got.stderr)
+	}
+	if len(fake.mutations) != 1 || fake.mutations[0]["dryRun"] != true || fake.mutations[0]["definition"] == nil {
+		t.Fatalf("sent %v", fake.mutations)
+	}
+	if strings.TrimSpace(got.stdout) != "Workflow closeTicket is valid (nothing was saved)" {
+		t.Fatalf("printed %q", got.stdout)
+	}
+	if len(fake.workflows) != 0 {
+		t.Fatalf("saved %v", fake.workflows)
+	}
+
+	asJSON := fake.run(t, "workflows", "create", "--app", "app-a-000", "--file", definitionFile(t, workflowDefinition), "--dry-run", "--json")
+	if asJSON.exit != exitOK || !strings.Contains(compact(asJSON.stdout), `"dryRun":true`) || !strings.Contains(compact(asJSON.stdout), `"workflow":{"id":`) || !strings.Contains(compact(asJSON.stdout), `"key":"closeTicket"`) {
+		t.Fatalf("exit %d: %s", asJSON.exit, asJSON.stdout)
+	}
+
+	refused := fake.run(t, "workflows", "create", "--app", "app-a-000", "--file", definitionFile(t, `{"key":"empty","name":"Empty","description":"","trigger":{"kind":"onDemand","inputs":[]},"runAs":{"kind":"starter"},"steps":[]}`), "--dry-run")
+	if refused.exit == exitOK || !strings.Contains(refused.stderr, "WORKFLOW_INVALID") || strings.Contains(refused.stdout, "is valid") {
+		t.Fatalf("exit %d: %s %s", refused.exit, refused.stdout, refused.stderr)
+	}
+}
+
+func TestWorkflowsUpdateDryRunSendsDryRunKeepsTheSavedWorkflowAndSaysSo(t *testing.T) {
+	fake := projectFake(t)
+	fake.run(t, "workflows", "create", "--app", "app-a-000", "--file", definitionFile(t, workflowDefinition), "--json")
+	fake.mutations = nil
+	renamed := strings.Replace(workflowDefinition, `"name":"Close ticket"`, `"name":"Close a ticket"`, 1)
+	got := fake.run(t, "workflows", "update", "closeTicket", "--app", "app-a-000", "--file", definitionFile(t, renamed), "--dry-run")
+	if got.exit != exitOK {
+		t.Fatalf("exit %d: %s %s", got.exit, got.stdout, got.stderr)
+	}
+	if len(fake.mutations) != 1 || fake.mutations[0]["dryRun"] != true || fake.mutations[0]["id"] != "workflow-1" {
+		t.Fatalf("sent %v", fake.mutations)
+	}
+	if strings.TrimSpace(got.stdout) != "Workflow closeTicket is valid (nothing was saved)" {
+		t.Fatalf("printed %q", got.stdout)
+	}
+	if len(fake.workflows) != 1 || fake.workflows[0]["name"] != "Close ticket" {
+		t.Fatalf("saved %v", fake.workflows)
+	}
+
+	asJSON := fake.run(t, "workflows", "update", "closeTicket", "--app", "app-a-000", "--file", definitionFile(t, renamed), "--dry-run", "--json")
+	if asJSON.exit != exitOK || !strings.Contains(compact(asJSON.stdout), `"dryRun":true`) || !strings.Contains(compact(asJSON.stdout), `"id":"workflow-1","key":"closeTicket","name":"Close a ticket"`) {
+		t.Fatalf("exit %d: %s", asJSON.exit, asJSON.stdout)
 	}
 }
 

@@ -915,14 +915,23 @@ query Workflows {
   }
 }
 
-mutation CreateWorkflow($definition: JSON!) {
-  createWorkflow(definition: $definition) {
+mutation CreateWorkflow(
+  $definition: JSON!
+  # @genqlient(omitempty: true)
+  $dryRun: Boolean
+) {
+  createWorkflow(definition: $definition, dryRun: $dryRun) {
     ...WorkflowParts
   }
 }
 
-mutation UpdateWorkflow($id: ID!, $definition: JSON!) {
-  updateWorkflow(id: $id, definition: $definition) {
+mutation UpdateWorkflow(
+  $id: ID!
+  $definition: JSON!
+  # @genqlient(omitempty: true)
+  $dryRun: Boolean
+) {
+  updateWorkflow(id: $id, definition: $definition, dryRun: $dryRun) {
     ...WorkflowParts
   }
 }

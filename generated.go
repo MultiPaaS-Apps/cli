@@ -4597,12 +4597,15 @@ func (v *EnvironmentAllowedOriginsResponse) GetMe() EnvironmentAllowedOriginsMeU
 
 // EnvironmentOriginsParts includes the GraphQL fields of Environment requested by the fragment EnvironmentOriginsParts.
 type EnvironmentOriginsParts struct {
-	Id             string   `json:"id"`
+	Id string `json:"id"`
+	// Empty for a deployer in an environment it didn't create.
 	AllowedOrigins []string `json:"allowedOrigins"`
 	// Whether this environment's generated API and /oauth/userinfo refuse a browser calling from an origin off effectiveAllowedOrigins, except the MultiPaaS console's own origin, which is always answered and never listed in observedOrigins. /oauth/token and the MCP server routes answer any origin either way. When false, nothing is refused, and calls from such origins are recorded in observedOrigins, best effort, the console's own origin excepted.
-	AllowedOriginsEnforced  bool                                                          `json:"allowedOriginsEnforced"`
+	AllowedOriginsEnforced bool `json:"allowedOriginsEnforced"`
+	// Empty for a deployer in an environment it didn't create.
 	EffectiveAllowedOrigins []EnvironmentOriginsPartsEffectiveAllowedOriginsAllowedOrigin `json:"effectiveAllowedOrigins"`
-	ObservedOrigins         []EnvironmentOriginsPartsObservedOriginsObservedOrigin        `json:"observedOrigins"`
+	// Empty for a deployer in an environment it didn't create.
+	ObservedOrigins []EnvironmentOriginsPartsObservedOriginsObservedOrigin `json:"observedOrigins"`
 }
 
 // GetId returns EnvironmentOriginsParts.Id, and is useful for accessing the field via an interface.
@@ -4712,7 +4715,8 @@ func (v *EnvironmentRedirectUriSetsMeUserApplication) GetEnvironments() []Enviro
 
 // EnvironmentRedirectUriSetsMeUserApplicationEnvironmentsEnvironment includes the requested fields of the GraphQL type Environment.
 type EnvironmentRedirectUriSetsMeUserApplicationEnvironmentsEnvironment struct {
-	Id              string                                                                                                     `json:"id"`
+	Id string `json:"id"`
+	// Empty for a deployer in an environment it didn't create.
 	RedirectUriSets []EnvironmentRedirectUriSetsMeUserApplicationEnvironmentsEnvironmentRedirectUriSetsEnvironmentRedirectUris `json:"redirectUriSets"`
 }
 
@@ -9050,7 +9054,8 @@ func (v *SetEnvironmentRedirectUrisResponse) GetSetEnvironmentRedirectUris() Set
 // SetEnvironmentRedirectUrisSetEnvironmentRedirectUrisEnvironment includes the requested fields of the GraphQL type Environment.
 type SetEnvironmentRedirectUrisSetEnvironmentRedirectUrisEnvironment struct {
 	EnvironmentParts `json:"-"`
-	RedirectUriSets  []SetEnvironmentRedirectUrisSetEnvironmentRedirectUrisEnvironmentRedirectUriSetsEnvironmentRedirectUris `json:"redirectUriSets"`
+	// Empty for a deployer in an environment it didn't create.
+	RedirectUriSets []SetEnvironmentRedirectUrisSetEnvironmentRedirectUrisEnvironmentRedirectUriSetsEnvironmentRedirectUris `json:"redirectUriSets"`
 }
 
 // GetRedirectUriSets returns SetEnvironmentRedirectUrisSetEnvironmentRedirectUrisEnvironment.RedirectUriSets, and is useful for accessing the field via an interface.

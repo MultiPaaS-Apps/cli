@@ -670,6 +670,9 @@ input EnumValueInput {
 	value: String!
 }
 type Environment implements Deletable {
+	"""
+	Empty for a deployer in an environment it didn't create.
+	"""
 	allowedOrigins: [String!]!
 	"""
 	Whether this environment's generated API and /oauth/userinfo refuse a browser calling from an origin off effectiveAllowedOrigins, except the MultiPaaS console's own origin, which is always answered and never listed in observedOrigins. /oauth/token and the MCP server routes answer any origin either way. When false, nothing is refused, and calls from such origins are recorded in observedOrigins, best effort, the console's own origin excepted.
@@ -679,16 +682,32 @@ type Environment implements Deletable {
 	deletedAt: DateTime
 	deletionProtected: Boolean!
 	destroysAt: DateTime
+	"""
+	Empty for a deployer in an environment it didn't create.
+	"""
 	effectiveAllowedOrigins: [AllowedOrigin!]!
 	id: ID!
 	isDefault: Boolean!
 	mcpUrl: String!
 	name: String!
+	"""
+	Empty for a deployer in an environment it didn't create.
+	"""
 	observedOrigins: [ObservedOrigin!]!
+	"""
+	Empty for a deployer in an environment it didn't create.
+	"""
 	redirectUriSets: [EnvironmentRedirectUris!]!
+	"""
+	Empty for a deployer in an environment it didn't create.
+	"""
 	redirectUris(oauthClientId: ID!): [String!]!
 	servedSite: Site
 	site: Site
+	"""
+	Deployers allowed to publish and remove this environment's own site. A deployer that created the environment isn't listed: it may always publish there.
+	"""
+	sitePublishers: [SitePublisher!]!
 	siteUrl: String!
 	updatedAt: DateTime!
 	urlName: String!
@@ -890,6 +909,7 @@ type Mutation {
 	addDataImportFile(input: AddDataImportFileInput!): DataImportFileUpload!
 	addMember(input: AddMemberInput!): TenantMember!
 	addPlatformGroupMember(groupId: ID!, userId: ID!): PlatformGroupMember!
+	allowDeployerSitePublishing(applicationId: ID!, deployerId: ID!, environmentId: ID!): Environment!
 	approveOAuthAuthorization(input: ApproveOAuthAuthorizationInput!): OAuthRedirect!
 	assignClientGroupRole(groupId: ID!, roleId: ID!): ClientGroupRoleAssignment!
 	assignClientRole(input: AssignClientRoleInput!): ClientRoleAssignment!
@@ -1043,6 +1063,7 @@ type Mutation {
 	retireRecord(input: RetireRecordInput!): Record! @deprecated(reason: "Use deleteRecord.")
 	retireRole(id: ID!): Role! @deprecated(reason: "Use deleteRole.")
 	revokeAppIdentitySecret(id: ID!): AppIdentity!
+	revokeDeployerSitePublishing(applicationId: ID!, deployerId: ID!, environmentId: ID!): Environment!
 	runDataImport(importId: ID!): DataImport!
 	sendPrompt(input: SendPromptInput!): AiTurn!
 	setEnvironmentAllowedOrigins(input: SetEnvironmentAllowedOriginsInput!): Environment!
@@ -1828,6 +1849,14 @@ input SiteFileInput {
 	path: String!
 	sha256: String!
 	sizeBytes: Int!
+}
+type SitePublisher {
+	addedAt: DateTime!
+	"""
+	The deployer's client ID, as deployers list answers it.
+	"""
+	deployerId: ID!
+	deployerName: String!
 }
 type SiteUpload {
 	headers: [Header!]!

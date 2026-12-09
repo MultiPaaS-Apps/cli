@@ -107,7 +107,9 @@ func siteDeploy(command commandFunc) *cobra.Command {
 		"the application's whatever multipaas.json says. A deployment holds " +
 		"at most 2000 files and 100 MiB, and a file at most 25 MiB. With SPA fallback, on unless --no-spa, a path the site " +
 		"doesn't have serves the site's root index.html, which may then hold at most 4 MiB; without it, a 404 page.\n\n" +
-		"Publishing or removing either site needs environment.manage from a role granted in every environment. " +
+		"Publishing or removing the application's site needs environment.manage from a role granted in every environment, " +
+		"and an environment's own site needs it in that environment. A deployer may publish and remove an environment's own site " +
+		"only where it created the environment or was allowed to (deployers allow-site), and never the application's site. " +
 		"siteUrl is empty in --json output when every environment has a live or disabled site of its own, so none serves the application's."
 	cmd.Args = oneID(&dir)
 	appFlag(cmd, &appID)

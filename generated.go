@@ -119,6 +119,109 @@ func (v *AddDataImportFileResponse) GetAddDataImportFile() AddDataImportFileAddD
 	return v.AddDataImportFile
 }
 
+// AllowDeployerSitePublishingAllowDeployerSitePublishingEnvironment includes the requested fields of the GraphQL type Environment.
+type AllowDeployerSitePublishingAllowDeployerSitePublishingEnvironment struct {
+	Id   string `json:"id"`
+	Name string `json:"name"`
+	// Deployers allowed to publish and remove this environment's own site. A deployer that created the environment isn't listed: it may always publish there.
+	SitePublishers []AllowDeployerSitePublishingAllowDeployerSitePublishingEnvironmentSitePublishersSitePublisher `json:"sitePublishers"`
+}
+
+// GetId returns AllowDeployerSitePublishingAllowDeployerSitePublishingEnvironment.Id, and is useful for accessing the field via an interface.
+func (v *AllowDeployerSitePublishingAllowDeployerSitePublishingEnvironment) GetId() string {
+	return v.Id
+}
+
+// GetName returns AllowDeployerSitePublishingAllowDeployerSitePublishingEnvironment.Name, and is useful for accessing the field via an interface.
+func (v *AllowDeployerSitePublishingAllowDeployerSitePublishingEnvironment) GetName() string {
+	return v.Name
+}
+
+// GetSitePublishers returns AllowDeployerSitePublishingAllowDeployerSitePublishingEnvironment.SitePublishers, and is useful for accessing the field via an interface.
+func (v *AllowDeployerSitePublishingAllowDeployerSitePublishingEnvironment) GetSitePublishers() []AllowDeployerSitePublishingAllowDeployerSitePublishingEnvironmentSitePublishersSitePublisher {
+	return v.SitePublishers
+}
+
+// AllowDeployerSitePublishingAllowDeployerSitePublishingEnvironmentSitePublishersSitePublisher includes the requested fields of the GraphQL type SitePublisher.
+type AllowDeployerSitePublishingAllowDeployerSitePublishingEnvironmentSitePublishersSitePublisher struct {
+	SitePublisherParts `json:"-"`
+}
+
+// GetDeployerId returns AllowDeployerSitePublishingAllowDeployerSitePublishingEnvironmentSitePublishersSitePublisher.DeployerId, and is useful for accessing the field via an interface.
+func (v *AllowDeployerSitePublishingAllowDeployerSitePublishingEnvironmentSitePublishersSitePublisher) GetDeployerId() string {
+	return v.SitePublisherParts.DeployerId
+}
+
+// GetDeployerName returns AllowDeployerSitePublishingAllowDeployerSitePublishingEnvironmentSitePublishersSitePublisher.DeployerName, and is useful for accessing the field via an interface.
+func (v *AllowDeployerSitePublishingAllowDeployerSitePublishingEnvironmentSitePublishersSitePublisher) GetDeployerName() string {
+	return v.SitePublisherParts.DeployerName
+}
+
+// GetAddedAt returns AllowDeployerSitePublishingAllowDeployerSitePublishingEnvironmentSitePublishersSitePublisher.AddedAt, and is useful for accessing the field via an interface.
+func (v *AllowDeployerSitePublishingAllowDeployerSitePublishingEnvironmentSitePublishersSitePublisher) GetAddedAt() string {
+	return v.SitePublisherParts.AddedAt
+}
+
+func (v *AllowDeployerSitePublishingAllowDeployerSitePublishingEnvironmentSitePublishersSitePublisher) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*AllowDeployerSitePublishingAllowDeployerSitePublishingEnvironmentSitePublishersSitePublisher
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.AllowDeployerSitePublishingAllowDeployerSitePublishingEnvironmentSitePublishersSitePublisher = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	err = json.Unmarshal(
+		b, &v.SitePublisherParts)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+type __premarshalAllowDeployerSitePublishingAllowDeployerSitePublishingEnvironmentSitePublishersSitePublisher struct {
+	DeployerId string `json:"deployerId"`
+
+	DeployerName string `json:"deployerName"`
+
+	AddedAt string `json:"addedAt"`
+}
+
+func (v *AllowDeployerSitePublishingAllowDeployerSitePublishingEnvironmentSitePublishersSitePublisher) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *AllowDeployerSitePublishingAllowDeployerSitePublishingEnvironmentSitePublishersSitePublisher) __premarshalJSON() (*__premarshalAllowDeployerSitePublishingAllowDeployerSitePublishingEnvironmentSitePublishersSitePublisher, error) {
+	var retval __premarshalAllowDeployerSitePublishingAllowDeployerSitePublishingEnvironmentSitePublishersSitePublisher
+
+	retval.DeployerId = v.SitePublisherParts.DeployerId
+	retval.DeployerName = v.SitePublisherParts.DeployerName
+	retval.AddedAt = v.SitePublisherParts.AddedAt
+	return &retval, nil
+}
+
+// AllowDeployerSitePublishingResponse is returned by AllowDeployerSitePublishing on success.
+type AllowDeployerSitePublishingResponse struct {
+	AllowDeployerSitePublishing AllowDeployerSitePublishingAllowDeployerSitePublishingEnvironment `json:"allowDeployerSitePublishing"`
+}
+
+// GetAllowDeployerSitePublishing returns AllowDeployerSitePublishingResponse.AllowDeployerSitePublishing, and is useful for accessing the field via an interface.
+func (v *AllowDeployerSitePublishingResponse) GetAllowDeployerSitePublishing() AllowDeployerSitePublishingAllowDeployerSitePublishingEnvironment {
+	return v.AllowDeployerSitePublishing
+}
+
 type AllowedOriginSource string
 
 const (
@@ -4900,10 +5003,17 @@ func (v *EnvironmentsMeUserApplication) GetEnvironments() []EnvironmentsMeUserAp
 type EnvironmentsMeUserApplicationEnvironmentsEnvironment struct {
 	EnvironmentParts `json:"-"`
 	SiteUrl          string `json:"siteUrl"`
+	// Deployers allowed to publish and remove this environment's own site. A deployer that created the environment isn't listed: it may always publish there.
+	SitePublishers []EnvironmentsMeUserApplicationEnvironmentsEnvironmentSitePublishersSitePublisher `json:"sitePublishers"`
 }
 
 // GetSiteUrl returns EnvironmentsMeUserApplicationEnvironmentsEnvironment.SiteUrl, and is useful for accessing the field via an interface.
 func (v *EnvironmentsMeUserApplicationEnvironmentsEnvironment) GetSiteUrl() string { return v.SiteUrl }
+
+// GetSitePublishers returns EnvironmentsMeUserApplicationEnvironmentsEnvironment.SitePublishers, and is useful for accessing the field via an interface.
+func (v *EnvironmentsMeUserApplicationEnvironmentsEnvironment) GetSitePublishers() []EnvironmentsMeUserApplicationEnvironmentsEnvironmentSitePublishersSitePublisher {
+	return v.SitePublishers
+}
 
 // GetId returns EnvironmentsMeUserApplicationEnvironmentsEnvironment.Id, and is useful for accessing the field via an interface.
 func (v *EnvironmentsMeUserApplicationEnvironmentsEnvironment) GetId() string {
@@ -4953,6 +5063,8 @@ func (v *EnvironmentsMeUserApplicationEnvironmentsEnvironment) UnmarshalJSON(b [
 type __premarshalEnvironmentsMeUserApplicationEnvironmentsEnvironment struct {
 	SiteUrl string `json:"siteUrl"`
 
+	SitePublishers []EnvironmentsMeUserApplicationEnvironmentsEnvironmentSitePublishersSitePublisher `json:"sitePublishers"`
+
 	Id string `json:"id"`
 
 	Name string `json:"name"`
@@ -4974,10 +5086,81 @@ func (v *EnvironmentsMeUserApplicationEnvironmentsEnvironment) __premarshalJSON(
 	var retval __premarshalEnvironmentsMeUserApplicationEnvironmentsEnvironment
 
 	retval.SiteUrl = v.SiteUrl
+	retval.SitePublishers = v.SitePublishers
 	retval.Id = v.EnvironmentParts.Id
 	retval.Name = v.EnvironmentParts.Name
 	retval.IsDefault = v.EnvironmentParts.IsDefault
 	retval.DeletionProtected = v.EnvironmentParts.DeletionProtected
+	return &retval, nil
+}
+
+// EnvironmentsMeUserApplicationEnvironmentsEnvironmentSitePublishersSitePublisher includes the requested fields of the GraphQL type SitePublisher.
+type EnvironmentsMeUserApplicationEnvironmentsEnvironmentSitePublishersSitePublisher struct {
+	SitePublisherParts `json:"-"`
+}
+
+// GetDeployerId returns EnvironmentsMeUserApplicationEnvironmentsEnvironmentSitePublishersSitePublisher.DeployerId, and is useful for accessing the field via an interface.
+func (v *EnvironmentsMeUserApplicationEnvironmentsEnvironmentSitePublishersSitePublisher) GetDeployerId() string {
+	return v.SitePublisherParts.DeployerId
+}
+
+// GetDeployerName returns EnvironmentsMeUserApplicationEnvironmentsEnvironmentSitePublishersSitePublisher.DeployerName, and is useful for accessing the field via an interface.
+func (v *EnvironmentsMeUserApplicationEnvironmentsEnvironmentSitePublishersSitePublisher) GetDeployerName() string {
+	return v.SitePublisherParts.DeployerName
+}
+
+// GetAddedAt returns EnvironmentsMeUserApplicationEnvironmentsEnvironmentSitePublishersSitePublisher.AddedAt, and is useful for accessing the field via an interface.
+func (v *EnvironmentsMeUserApplicationEnvironmentsEnvironmentSitePublishersSitePublisher) GetAddedAt() string {
+	return v.SitePublisherParts.AddedAt
+}
+
+func (v *EnvironmentsMeUserApplicationEnvironmentsEnvironmentSitePublishersSitePublisher) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*EnvironmentsMeUserApplicationEnvironmentsEnvironmentSitePublishersSitePublisher
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.EnvironmentsMeUserApplicationEnvironmentsEnvironmentSitePublishersSitePublisher = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	err = json.Unmarshal(
+		b, &v.SitePublisherParts)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+type __premarshalEnvironmentsMeUserApplicationEnvironmentsEnvironmentSitePublishersSitePublisher struct {
+	DeployerId string `json:"deployerId"`
+
+	DeployerName string `json:"deployerName"`
+
+	AddedAt string `json:"addedAt"`
+}
+
+func (v *EnvironmentsMeUserApplicationEnvironmentsEnvironmentSitePublishersSitePublisher) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *EnvironmentsMeUserApplicationEnvironmentsEnvironmentSitePublishersSitePublisher) __premarshalJSON() (*__premarshalEnvironmentsMeUserApplicationEnvironmentsEnvironmentSitePublishersSitePublisher, error) {
+	var retval __premarshalEnvironmentsMeUserApplicationEnvironmentsEnvironmentSitePublishersSitePublisher
+
+	retval.DeployerId = v.SitePublisherParts.DeployerId
+	retval.DeployerName = v.SitePublisherParts.DeployerName
+	retval.AddedAt = v.SitePublisherParts.AddedAt
 	return &retval, nil
 }
 
@@ -8301,6 +8484,109 @@ func (v *RevokeAppIdentitySecretRevokeAppIdentitySecretAppIdentity) __premarshal
 	return &retval, nil
 }
 
+// RevokeDeployerSitePublishingResponse is returned by RevokeDeployerSitePublishing on success.
+type RevokeDeployerSitePublishingResponse struct {
+	RevokeDeployerSitePublishing RevokeDeployerSitePublishingRevokeDeployerSitePublishingEnvironment `json:"revokeDeployerSitePublishing"`
+}
+
+// GetRevokeDeployerSitePublishing returns RevokeDeployerSitePublishingResponse.RevokeDeployerSitePublishing, and is useful for accessing the field via an interface.
+func (v *RevokeDeployerSitePublishingResponse) GetRevokeDeployerSitePublishing() RevokeDeployerSitePublishingRevokeDeployerSitePublishingEnvironment {
+	return v.RevokeDeployerSitePublishing
+}
+
+// RevokeDeployerSitePublishingRevokeDeployerSitePublishingEnvironment includes the requested fields of the GraphQL type Environment.
+type RevokeDeployerSitePublishingRevokeDeployerSitePublishingEnvironment struct {
+	Id   string `json:"id"`
+	Name string `json:"name"`
+	// Deployers allowed to publish and remove this environment's own site. A deployer that created the environment isn't listed: it may always publish there.
+	SitePublishers []RevokeDeployerSitePublishingRevokeDeployerSitePublishingEnvironmentSitePublishersSitePublisher `json:"sitePublishers"`
+}
+
+// GetId returns RevokeDeployerSitePublishingRevokeDeployerSitePublishingEnvironment.Id, and is useful for accessing the field via an interface.
+func (v *RevokeDeployerSitePublishingRevokeDeployerSitePublishingEnvironment) GetId() string {
+	return v.Id
+}
+
+// GetName returns RevokeDeployerSitePublishingRevokeDeployerSitePublishingEnvironment.Name, and is useful for accessing the field via an interface.
+func (v *RevokeDeployerSitePublishingRevokeDeployerSitePublishingEnvironment) GetName() string {
+	return v.Name
+}
+
+// GetSitePublishers returns RevokeDeployerSitePublishingRevokeDeployerSitePublishingEnvironment.SitePublishers, and is useful for accessing the field via an interface.
+func (v *RevokeDeployerSitePublishingRevokeDeployerSitePublishingEnvironment) GetSitePublishers() []RevokeDeployerSitePublishingRevokeDeployerSitePublishingEnvironmentSitePublishersSitePublisher {
+	return v.SitePublishers
+}
+
+// RevokeDeployerSitePublishingRevokeDeployerSitePublishingEnvironmentSitePublishersSitePublisher includes the requested fields of the GraphQL type SitePublisher.
+type RevokeDeployerSitePublishingRevokeDeployerSitePublishingEnvironmentSitePublishersSitePublisher struct {
+	SitePublisherParts `json:"-"`
+}
+
+// GetDeployerId returns RevokeDeployerSitePublishingRevokeDeployerSitePublishingEnvironmentSitePublishersSitePublisher.DeployerId, and is useful for accessing the field via an interface.
+func (v *RevokeDeployerSitePublishingRevokeDeployerSitePublishingEnvironmentSitePublishersSitePublisher) GetDeployerId() string {
+	return v.SitePublisherParts.DeployerId
+}
+
+// GetDeployerName returns RevokeDeployerSitePublishingRevokeDeployerSitePublishingEnvironmentSitePublishersSitePublisher.DeployerName, and is useful for accessing the field via an interface.
+func (v *RevokeDeployerSitePublishingRevokeDeployerSitePublishingEnvironmentSitePublishersSitePublisher) GetDeployerName() string {
+	return v.SitePublisherParts.DeployerName
+}
+
+// GetAddedAt returns RevokeDeployerSitePublishingRevokeDeployerSitePublishingEnvironmentSitePublishersSitePublisher.AddedAt, and is useful for accessing the field via an interface.
+func (v *RevokeDeployerSitePublishingRevokeDeployerSitePublishingEnvironmentSitePublishersSitePublisher) GetAddedAt() string {
+	return v.SitePublisherParts.AddedAt
+}
+
+func (v *RevokeDeployerSitePublishingRevokeDeployerSitePublishingEnvironmentSitePublishersSitePublisher) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*RevokeDeployerSitePublishingRevokeDeployerSitePublishingEnvironmentSitePublishersSitePublisher
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.RevokeDeployerSitePublishingRevokeDeployerSitePublishingEnvironmentSitePublishersSitePublisher = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	err = json.Unmarshal(
+		b, &v.SitePublisherParts)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+type __premarshalRevokeDeployerSitePublishingRevokeDeployerSitePublishingEnvironmentSitePublishersSitePublisher struct {
+	DeployerId string `json:"deployerId"`
+
+	DeployerName string `json:"deployerName"`
+
+	AddedAt string `json:"addedAt"`
+}
+
+func (v *RevokeDeployerSitePublishingRevokeDeployerSitePublishingEnvironmentSitePublishersSitePublisher) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *RevokeDeployerSitePublishingRevokeDeployerSitePublishingEnvironmentSitePublishersSitePublisher) __premarshalJSON() (*__premarshalRevokeDeployerSitePublishingRevokeDeployerSitePublishingEnvironmentSitePublishersSitePublisher, error) {
+	var retval __premarshalRevokeDeployerSitePublishingRevokeDeployerSitePublishingEnvironmentSitePublishersSitePublisher
+
+	retval.DeployerId = v.SitePublisherParts.DeployerId
+	retval.DeployerName = v.SitePublisherParts.DeployerName
+	retval.AddedAt = v.SitePublisherParts.AddedAt
+	return &retval, nil
+}
+
 // RoleAssignmentParts includes the GraphQL fields of RoleAssignment requested by the fragment RoleAssignmentParts.
 type RoleAssignmentParts struct {
 	Id        string                        `json:"id"`
@@ -9438,6 +9724,23 @@ func (v *SitePartsActiveDeploymentSiteDeployment) GetTotalBytes() float64 { retu
 
 // GetPublishedAt returns SitePartsActiveDeploymentSiteDeployment.PublishedAt, and is useful for accessing the field via an interface.
 func (v *SitePartsActiveDeploymentSiteDeployment) GetPublishedAt() *string { return v.PublishedAt }
+
+// SitePublisherParts includes the GraphQL fields of SitePublisher requested by the fragment SitePublisherParts.
+type SitePublisherParts struct {
+	// The deployer's client ID, as deployers list answers it.
+	DeployerId   string `json:"deployerId"`
+	DeployerName string `json:"deployerName"`
+	AddedAt      string `json:"addedAt"`
+}
+
+// GetDeployerId returns SitePublisherParts.DeployerId, and is useful for accessing the field via an interface.
+func (v *SitePublisherParts) GetDeployerId() string { return v.DeployerId }
+
+// GetDeployerName returns SitePublisherParts.DeployerName, and is useful for accessing the field via an interface.
+func (v *SitePublisherParts) GetDeployerName() string { return v.DeployerName }
+
+// GetAddedAt returns SitePublisherParts.AddedAt, and is useful for accessing the field via an interface.
+func (v *SitePublisherParts) GetAddedAt() string { return v.AddedAt }
 
 // SiteUploadParts includes the GraphQL fields of SiteUpload requested by the fragment SiteUploadParts.
 type SiteUploadParts struct {
@@ -11232,6 +11535,22 @@ type __AddDataImportFileInput struct {
 // GetInput returns __AddDataImportFileInput.Input, and is useful for accessing the field via an interface.
 func (v *__AddDataImportFileInput) GetInput() map[string]any { return v.Input }
 
+// __AllowDeployerSitePublishingInput is used internally by genqlient
+type __AllowDeployerSitePublishingInput struct {
+	ApplicationId string `json:"applicationId"`
+	EnvironmentId string `json:"environmentId"`
+	DeployerId    string `json:"deployerId"`
+}
+
+// GetApplicationId returns __AllowDeployerSitePublishingInput.ApplicationId, and is useful for accessing the field via an interface.
+func (v *__AllowDeployerSitePublishingInput) GetApplicationId() string { return v.ApplicationId }
+
+// GetEnvironmentId returns __AllowDeployerSitePublishingInput.EnvironmentId, and is useful for accessing the field via an interface.
+func (v *__AllowDeployerSitePublishingInput) GetEnvironmentId() string { return v.EnvironmentId }
+
+// GetDeployerId returns __AllowDeployerSitePublishingInput.DeployerId, and is useful for accessing the field via an interface.
+func (v *__AllowDeployerSitePublishingInput) GetDeployerId() string { return v.DeployerId }
+
 // __ApiSchemaDiffInput is used internally by genqlient
 type __ApiSchemaDiffInput struct {
 	FromRevisionId string `json:"fromRevisionId"`
@@ -11932,6 +12251,22 @@ type __RevokeAppIdentitySecretInput struct {
 // GetId returns __RevokeAppIdentitySecretInput.Id, and is useful for accessing the field via an interface.
 func (v *__RevokeAppIdentitySecretInput) GetId() string { return v.Id }
 
+// __RevokeDeployerSitePublishingInput is used internally by genqlient
+type __RevokeDeployerSitePublishingInput struct {
+	ApplicationId string `json:"applicationId"`
+	EnvironmentId string `json:"environmentId"`
+	DeployerId    string `json:"deployerId"`
+}
+
+// GetApplicationId returns __RevokeDeployerSitePublishingInput.ApplicationId, and is useful for accessing the field via an interface.
+func (v *__RevokeDeployerSitePublishingInput) GetApplicationId() string { return v.ApplicationId }
+
+// GetEnvironmentId returns __RevokeDeployerSitePublishingInput.EnvironmentId, and is useful for accessing the field via an interface.
+func (v *__RevokeDeployerSitePublishingInput) GetEnvironmentId() string { return v.EnvironmentId }
+
+// GetDeployerId returns __RevokeDeployerSitePublishingInput.DeployerId, and is useful for accessing the field via an interface.
+func (v *__RevokeDeployerSitePublishingInput) GetDeployerId() string { return v.DeployerId }
+
 // __RoleAssignmentsInput is used internally by genqlient
 type __RoleAssignmentsInput struct {
 	UserId string `json:"userId"`
@@ -12242,6 +12577,53 @@ func AddDataImportFile(
 	}
 
 	data_ = &AddDataImportFileResponse{}
+	resp_ := &graphql.Response{Data: data_}
+
+	err_ = client_.MakeRequest(
+		ctx_,
+		req_,
+		resp_,
+	)
+
+	return data_, err_
+}
+
+// The mutation executed by AllowDeployerSitePublishing.
+const AllowDeployerSitePublishing_Operation = `
+mutation AllowDeployerSitePublishing ($applicationId: ID!, $environmentId: ID!, $deployerId: ID!) {
+	allowDeployerSitePublishing(applicationId: $applicationId, environmentId: $environmentId, deployerId: $deployerId) {
+		id
+		name
+		sitePublishers {
+			... SitePublisherParts
+		}
+	}
+}
+fragment SitePublisherParts on SitePublisher {
+	deployerId
+	deployerName
+	addedAt
+}
+`
+
+func AllowDeployerSitePublishing(
+	ctx_ context.Context,
+	client_ graphql.Client,
+	applicationId string,
+	environmentId string,
+	deployerId string,
+) (data_ *AllowDeployerSitePublishingResponse, err_ error) {
+	req_ := &graphql.Request{
+		OpName: "AllowDeployerSitePublishing",
+		Query:  AllowDeployerSitePublishing_Operation,
+		Variables: &__AllowDeployerSitePublishingInput{
+			ApplicationId: applicationId,
+			EnvironmentId: environmentId,
+			DeployerId:    deployerId,
+		},
+	}
+
+	data_ = &AllowDeployerSitePublishingResponse{}
 	resp_ := &graphql.Response{Data: data_}
 
 	err_ = client_.MakeRequest(
@@ -14541,6 +14923,9 @@ query Environments {
 			environments {
 				... EnvironmentParts
 				siteUrl
+				sitePublishers {
+					... SitePublisherParts
+				}
 			}
 		}
 	}
@@ -14550,6 +14935,11 @@ fragment EnvironmentParts on Environment {
 	name
 	isDefault
 	deletionProtected
+}
+fragment SitePublisherParts on SitePublisher {
+	deployerId
+	deployerName
+	addedAt
 }
 `
 
@@ -16186,6 +16576,53 @@ func RevokeAppIdentitySecret(
 	}
 
 	data_ = &RevokeAppIdentitySecretResponse{}
+	resp_ := &graphql.Response{Data: data_}
+
+	err_ = client_.MakeRequest(
+		ctx_,
+		req_,
+		resp_,
+	)
+
+	return data_, err_
+}
+
+// The mutation executed by RevokeDeployerSitePublishing.
+const RevokeDeployerSitePublishing_Operation = `
+mutation RevokeDeployerSitePublishing ($applicationId: ID!, $environmentId: ID!, $deployerId: ID!) {
+	revokeDeployerSitePublishing(applicationId: $applicationId, environmentId: $environmentId, deployerId: $deployerId) {
+		id
+		name
+		sitePublishers {
+			... SitePublisherParts
+		}
+	}
+}
+fragment SitePublisherParts on SitePublisher {
+	deployerId
+	deployerName
+	addedAt
+}
+`
+
+func RevokeDeployerSitePublishing(
+	ctx_ context.Context,
+	client_ graphql.Client,
+	applicationId string,
+	environmentId string,
+	deployerId string,
+) (data_ *RevokeDeployerSitePublishingResponse, err_ error) {
+	req_ := &graphql.Request{
+		OpName: "RevokeDeployerSitePublishing",
+		Query:  RevokeDeployerSitePublishing_Operation,
+		Variables: &__RevokeDeployerSitePublishingInput{
+			ApplicationId: applicationId,
+			EnvironmentId: environmentId,
+			DeployerId:    deployerId,
+		},
+	}
+
+	data_ = &RevokeDeployerSitePublishingResponse{}
 	resp_ := &graphql.Response{Data: data_}
 
 	err_ = client_.MakeRequest(

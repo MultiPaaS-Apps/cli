@@ -574,7 +574,7 @@ func TestSiteRefusalsGiveAHintThatFitsTheCommand(t *testing.T) {
 		{"a path", refuse("CreateSiteDeployment", map[string]any{"code": "SITE_PATH_INVALID", "path": "index.html"}), deploy,
 			"SITE_PATH_INVALID", `A site can't hold "index.html": .multipaas/ is reserved`},
 		{"a deleted application on deploy", deleteApp, deploy,
-			"UNAUTHORIZED", "your access to the application was removed, or it was deleted, while the command ran"},
+			"UNAUTHORIZED", "If you had access, it was removed, or the application was deleted, while the command ran"},
 		{"a deleted application on status", deleteApp, func(string) []string { return []string{"site", "status", "--app", siteApp} },
 			"UNAUTHORIZED", "Your access to the application was removed, or it was deleted, while the command ran. Check --app against apps list."},
 		{"a missing upload", func(_ *testing.T, fake *fakeMultiPaaS, _ string) { fake.sites.dropPut = "index.html" }, deploy,
@@ -601,13 +601,16 @@ func TestSiteRefusalsGiveAHintThatFitsTheCommand(t *testing.T) {
 		{"an unknown environment on deploy", nil, func(dir string) []string {
 			return []string{"site", "deploy", dir, "--app", siteApp, "--env", "env-gone"}
 		},
-			"NOT_FOUND", "Check --app against apps list, and --env against envs list --app APP_ID."},
+			"NOT_FOUND", "Check --app against apps list, and --env against envs list --app APP_ID. As a deployer, the environment must be one it created or was allowed to publish (deployers allow-site)."},
 		{"an unknown environment on status", nil, func(string) []string { return []string{"site", "status", "--app", siteApp, "--env", "env-gone"} },
 			"NOT_FOUND", "Check --app against apps list, and --env against envs list --app APP_ID."},
 		{"no site to remove", nil, removeOwn,
-			"NOT_FOUND", "There is no site to remove there, the environment isn't one of the application's or is being removed, or the application isn't one you can reach."},
+			"NOT_FOUND", "There is no site to remove there, the environment isn't one of the application's or is being removed, or the application isn't one you can reach. Check --app against apps list and --env against envs list; site status shows what an environment serves. As a deployer, the environment must be one it created or was allowed to publish (deployers allow-site)."},
+		// The newline ends the hint, so nothing about a deployer's environments follows it.
+		{"an unknown application on deploy", refuse("CreateSiteDeployment", map[string]any{"code": "NOT_FOUND"}), deploy,
+			"NOT_FOUND", "Check --app against apps list, and --env against envs list --app APP_ID.\n"},
 		{"no permission to publish", refuse("CreateSiteDeployment", map[string]any{"code": "UNAUTHORIZED"}), deploy,
-			"UNAUTHORIZED", "Publishing or removing a site, an environment's own or the application's, needs environment.manage from a role granted in every environment; a deployer can do neither."},
+			"UNAUTHORIZED", "Publishing or removing the application's site needs environment.manage from a role granted in every environment, and an environment's own site needs it in that environment. A deployer may publish and remove an environment's own site only where it created the environment or was allowed to (deployers allow-site), and never the application's site."},
 		{"access removed after the scope resolved", refuse("Sites", map[string]any{"code": "UNAUTHORIZED"}), func(string) []string { return []string{"site", "status", "--app", siteApp} },
 			"UNAUTHORIZED", "Your access to the application was removed, or it was deleted, while the command ran."},
 		{"a server failure on deploy", refuse("CreateSiteDeployment", map[string]any{"code": "INTERNAL_SERVER_ERROR", "unexpected": true}), deploy,
@@ -764,7 +767,7 @@ func TestSiteDeployTellsItPublishedWhenTheApplicationIsDeletedBeforeTheLookup(t 
 	got := fake.run(t, "site", "deploy", dir, "--app", siteApp)
 
 	if got.exit != exitRefused || !strings.Contains(got.stderr, "deployment dep-2 is published, but it could not be verified live: unauthorized (UNAUTHORIZED)") ||
-		!strings.Contains(got.stderr, "Publishing or removing a site, an environment's own or the application's, needs environment.manage from a role granted in every environment") {
+		!strings.Contains(got.stderr, "Publishing or removing the application's site needs environment.manage from a role granted in every environment") {
 		t.Fatalf("exit %d: %s", got.exit, got.stderr)
 	}
 }

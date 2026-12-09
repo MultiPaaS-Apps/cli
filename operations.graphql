@@ -1065,6 +1065,9 @@ query Environments {
       environments {
         ...EnvironmentParts
         siteUrl
+        sitePublishers {
+          ...SitePublisherParts
+        }
       }
     }
   }
@@ -1360,4 +1363,30 @@ mutation SetEnvironmentAllowedOrigins($input: SetEnvironmentAllowedOriginsInput!
   setEnvironmentAllowedOrigins(input: $input) {
     ...EnvironmentOriginsParts
   }
+}
+
+mutation AllowDeployerSitePublishing($applicationId: ID!, $environmentId: ID!, $deployerId: ID!) {
+  allowDeployerSitePublishing(applicationId: $applicationId, environmentId: $environmentId, deployerId: $deployerId) {
+    id
+    name
+    sitePublishers {
+      ...SitePublisherParts
+    }
+  }
+}
+
+mutation RevokeDeployerSitePublishing($applicationId: ID!, $environmentId: ID!, $deployerId: ID!) {
+  revokeDeployerSitePublishing(applicationId: $applicationId, environmentId: $environmentId, deployerId: $deployerId) {
+    id
+    name
+    sitePublishers {
+      ...SitePublisherParts
+    }
+  }
+}
+
+fragment SitePublisherParts on SitePublisher {
+  deployerId
+  deployerName
+  addedAt
 }

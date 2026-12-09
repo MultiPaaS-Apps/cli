@@ -43,6 +43,7 @@ func originsList(command commandFunc) *cobra.Command {
 	cmd.Long = "Lists every origin the environment allows, with its source: its site's address (HOSTED_SITE), its own " +
 		"sign-in callbacks (ENVIRONMENT_REDIRECT_URI), the sign-in clients' callbacks (OAUTH_CLIENT_REDIRECT_URI) and " +
 		"the ones added with origins add (CUSTOM). Then lists the origins calls came from that it doesn't allow. " +
+		"In an environment it was only allowed to publish, a deployer sees no origins: they're hidden from it. " +
 		"Where MultiPaaS enforces the list (allowedOriginsEnforced in --json), the app's generated API and " +
 		"/oauth/userinfo refuse a browser calling from an origin off it, and an origin added is allowed within a " +
 		"minute; calls with no Origin, such as this CLI's, never are, and neither are calls from the MultiPaaS " +
@@ -73,8 +74,8 @@ func originsAdd(command commandFunc) *cobra.Command {
 		"localhost or 127.0.0.1, with no path. At most 20 per environment. Needs environment.manage from a role " +
 		"granted in every environment, or a deployer's credential on an environment that deployer created. " +
 		"Refused with UNAUTHORIZED: ask an admin for environment.manage in every environment, or act as someone who " +
-		"holds it. Refused with NOT_FOUND: check the id with multipaas envs list; a deployer can change only an " +
-		"environment it created. " + changeRetryNote
+		"holds it; a deployer gets it in an environment it was only allowed to publish. Refused with NOT_FOUND: check " +
+		"the id with multipaas envs list; a deployer can change only an environment it created. " + changeRetryNote
 	target.flags(cmd)
 	cmd.Flags().StringArrayVar(&origins, "origin", nil, "an origin to allow (repeatable)")
 	_ = cmd.MarkFlagRequired("origin")
@@ -104,7 +105,8 @@ func originsRemove(command commandFunc) *cobra.Command {
 		"stores it that way. Needs environment.manage from a role granted in every environment, or a " +
 		"deployer's credential on an environment that deployer created. Refused with UNAUTHORIZED: ask an admin for " +
 		"environment.manage in every environment, or act as someone who holds it. Refused with NOT_FOUND: check the " +
-		"id with multipaas envs list; a deployer can change only an environment it created. " + changeRetryNote
+		"id with multipaas envs list; a deployer can change only an environment it created, and in one it was only " +
+		"allowed to publish the custom origins read as empty, so it gets NOT_FOUND. " + changeRetryNote
 	target.flags(cmd)
 	cmd.Flags().StringArrayVar(&origins, "origin", nil, "a custom origin to remove (repeatable)")
 	_ = cmd.MarkFlagRequired("origin")

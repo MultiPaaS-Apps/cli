@@ -77,6 +77,9 @@ func run(args []string, env environment) int {
 				var failure *cliError
 				if errors.As(err, &failure) {
 					failure.command = strings.TrimPrefix(cmd.CommandPath(), root.Name()+" ")
+					if flag := cmd.Flags().Lookup("env"); flag != nil {
+						failure.environment = flag.Value.String()
+					}
 				}
 				if err != nil {
 					return err
@@ -348,6 +351,7 @@ type retirement struct {
 type cliError struct {
 	exit          int
 	command       string         // the command refused, such as "site deploy", for the hints that depend on it
+	environment   string         // the --env the refused command acted on, empty when it named none
 	cause         error          // the failure this one reports, when it wraps one
 	Code          string         `json:"code"`
 	Message       string         `json:"message"`

@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.29.0](https://github.com/MultiPaaS-Apps/cli/compare/v1.28.0...v1.29.0) (2026-12-09)
+
+
+### Features
+
+* [MP-493] let a deployer publish an environment's site from the CLI ([#197](https://github.com/MultiPaaS-Apps/cli/issues/197)) ([2771acd](https://github.com/MultiPaaS-Apps/cli/commit/2771acd16ab8221b13dcc4e2c7b1e9cfc29197b6))
+
+
+### Bug Fixes
+
+* update the webapp-api schema ([#194](https://github.com/MultiPaaS-Apps/cli/issues/194)) ([7e118ca](https://github.com/MultiPaaS-Apps/cli/commit/7e118ca6c2fc021ea3c276a3ff49b152f5830bb3))
+* update the webapp-api schema ([#196](https://github.com/MultiPaaS-Apps/cli/issues/196)) ([756c930](https://github.com/MultiPaaS-Apps/cli/commit/756c930a9db84268ceb8a0c774ffcb7ad8295315))
+
 ## [1.28.0](https://github.com/MultiPaaS-Apps/cli/compare/v1.27.0...v1.28.0) (2026-12-08)
 
 

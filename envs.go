@@ -1,10 +1,12 @@
 package main
 
 import (
+	"cmp"
 	"context"
 	"fmt"
 	"io"
 	"strconv"
+	"strings"
 	"time"
 
 	"github.com/Khan/genqlient/graphql"
@@ -28,19 +30,28 @@ func envsList(command commandFunc) *cobra.Command {
 			list, err = s.listedEnvironmentsIn(ctx, scope)
 		}
 		return list, func(out io.Writer) {
-			table(out, "NAME\tID\tDEFAULT\tPROTECTED\tSITE URL", list, func(e listedEnvironment) string {
-				return e.Name + "\t" + e.Id + "\t" + strconv.FormatBool(e.IsDefault) + "\t" + strconv.FormatBool(e.DeletionProtected) + "\t" + e.SiteURL
+			table(out, "NAME\tID\tDEFAULT\tPROTECTED\tSITE URL\tSITE PUBLISHERS", list, func(e listedEnvironment) string {
+				names := []string{}
+				for _, publisher := range e.SitePublishers {
+					names = append(names, publisher.DeployerName)
+				}
+				return e.Name + "\t" + e.Id + "\t" + strconv.FormatBool(e.IsDefault) + "\t" + strconv.FormatBool(e.DeletionProtected) + "\t" + e.SiteURL + "\t" + cmp.Or(strings.Join(names, ", "), "-")
 			})
 		}, err
 	})
+	cmd.Long = "List an application's environments. SITE PUBLISHERS shows the deployers allowed with deployers allow-site; a deployer that created the environment may always publish its site and isn't listed."
 	appFlag(cmd, &appID)
 	return cmd
 }
 
-// listedEnvironment is an environment as envs list shows it: its parts, and the address its site is served at.
+// listedEnvironment is an environment as envs list shows it: its parts, the address its site is served at, and its
+// site publishers.
 type listedEnvironment struct {
 	EnvironmentParts
 	SiteURL string `json:"siteUrl"`
+	// SitePublishers is the deployers allowed with deployers allow-site. A deployer that created the environment may
+	// always publish its site and isn't listed.
+	SitePublishers []SitePublisherParts `json:"sitePublishers"`
 }
 
 // listedEnvironmentsIn lists the environments of the application scope names, each with its site URL.
@@ -50,7 +61,11 @@ func (s *session) listedEnvironmentsIn(ctx context.Context, scope string) ([]lis
 		response, err := Environments(ctx, client)
 		if err == nil {
 			for _, item := range response.Me.Application.Environments {
-				list = append(list, listedEnvironment{EnvironmentParts: item.EnvironmentParts, SiteURL: item.SiteUrl})
+				publishers := []SitePublisherParts{}
+				for _, publisher := range item.SitePublishers {
+					publishers = append(publishers, publisher.SitePublisherParts)
+				}
+				list = append(list, listedEnvironment{EnvironmentParts: item.EnvironmentParts, SiteURL: item.SiteUrl, SitePublishers: publishers})
 			}
 		}
 		return err
@@ -185,6 +200,7 @@ func envsRedirectURIsList(command commandFunc) *cobra.Command {
 			}
 		}, err
 	})
+	cmd.Long = "List the callback URLs each sign-in client accepts in this environment. In an environment it was only allowed to publish, a deployer sees no callback URLs: they're hidden from it."
 	appFlag(cmd, &appID)
 	cmd.Flags().StringVar(&envID, "env", "", "the environment's id (from envs list)")
 	_ = cmd.MarkFlagRequired("env")

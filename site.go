@@ -172,8 +172,8 @@ func siteRemove(command commandFunc) *cobra.Command {
 	})
 	cmd.Long = "With --env, or multipaas.json's environmentId, removes that environment's own site, and the environment " +
 		"serves the application's site again. Without either, or with --app-site, deletes the application's site, which every environment without a live or disabled site of its own stops serving, " +
-		"so it needs --yes. Both need environment.manage, as site deploy does. Running it again after it succeeded, or " +
-		"after SITE_ROUTES_PENDING, succeeds too; it is refused with NOT_FOUND where there never was a site, for an environment that isn't the application's or is being removed, and for an application you can't reach (deleted, not one you have access to, or, as a deployer, not the deployer's own)."
+		"so it needs --yes. Both need environment.manage, as site deploy does. A deployer may remove only the own site of an environment it created or was allowed to publish. Running it again after it succeeded, or " +
+		"after SITE_ROUTES_PENDING, succeeds too; it is refused with NOT_FOUND where there never was a site, for an environment that isn't the application's, is being removed or, as a deployer, is one it neither created nor was allowed to publish, and for an application you can't reach (deleted, not one you have access to, or, as a deployer, not the deployer's own)."
 	appFlag(cmd, &appID)
 	siteEnvFlag(cmd, &appID, &envID, &appSite)
 	cmd.Flags().BoolVar(&yes, "yes", false, "delete the application's site")
@@ -683,15 +683,19 @@ func (e *cliError) siteHints() []string {
 	case "SITE_NOT_LIVE_YET":
 		return []string{"The deployment is published. Run site status in a few minutes to see what an environment serves. Running site deploy again publishes the directory as a new deployment, which replaces whatever is live by then."}
 	case "NOT_FOUND":
+		hint := "Check --app against apps list, and --env against envs list --app APP_ID."
 		if e.command == "site remove" {
-			return []string{"There is no site to remove there, the environment isn't one of the application's or is being removed, or the application isn't one you can reach. Check --app against apps list and --env against envs list; site status shows what an environment serves."}
+			hint = "There is no site to remove there, the environment isn't one of the application's or is being removed, or the application isn't one you can reach. Check --app against apps list and --env against envs list; site status shows what an environment serves."
 		}
-		return []string{"Check --app against apps list, and --env against envs list --app APP_ID."}
+		if e.environment != "" && e.command != "site status" {
+			hint += " As a deployer, the environment must be one it created or was allowed to publish (deployers allow-site)."
+		}
+		return []string{hint}
 	case "UNAUTHORIZED":
 		if e.command == "site status" {
 			return []string{"Your access to the application was removed, or it was deleted, while the command ran. Check --app against apps list."}
 		}
-		return []string{"Publishing or removing a site, an environment's own or the application's, needs environment.manage from a role granted in every environment; a deployer can do neither. If you had it, your access to the application was removed, or it was deleted, while the command ran: check --app against apps list."}
+		return []string{"Publishing or removing the application's site needs environment.manage from a role granted in every environment, and an environment's own site needs it in that environment. A deployer may publish an environment's own site only where it created the environment or was allowed to (deployers allow-site), and never the application's site. If you had access, it was removed, or the application was deleted, while the command ran: check --app against apps list."}
 	case "CONFIRMATION_REQUIRED":
 		return []string{"Run the command again with --yes to delete it, or with --env to remove one environment's own site."}
 	}

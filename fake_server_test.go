@@ -166,6 +166,8 @@ type fakeEnv struct {
 	redirects map[string][]any
 	// origins is the environment's custom allowed origins, as last set.
 	origins []any
+	// publishers is the deployers allowed to publish the environment's site.
+	publishers []map[string]any
 }
 
 // redirectSets lists the non-empty callback sets, as the API does.
@@ -466,6 +468,8 @@ func (f *fakeMultiPaaS) answer(w http.ResponseWriter, operation, scope string, v
 		f.deactivateAppTenant(w, operation, parts, variables)
 	case "Environments", "EnvironmentRedirectUriSets", "CreateEnvironment", "RenameEnvironment", "SetEnvironmentDeletionProtection", "SetEnvironmentRedirectUris", "RemoveEnvironment", "DeleteEnvironment":
 		f.manageEnvironments(w, operation, parts[0], appOf(parts), variables)
+	case "AllowDeployerSitePublishing", "RevokeDeployerSitePublishing":
+		f.manageSitePublishers(w, operation, variables)
 	case "ClientUrlName", "RenameClientUrlName", "ApplicationUrlName", "RenameApplicationUrlName", "EnvironmentUrlNames", "RenameEnvironmentUrlName":
 		f.manageURLNames(w, operation, parts, variables)
 	case "EnvironmentAllowedOrigins", "SetEnvironmentAllowedOrigins":
@@ -803,6 +807,32 @@ func fakeEnvironment(id string) any {
 }
 
 const noEnvironment = "none"
+
+// manageSitePublishers allows or revokes one deployer on one environment, as the server does.
+func (f *fakeMultiPaaS) manageSitePublishers(w http.ResponseWriter, operation string, variables map[string]any) {
+	f.mutations = append(f.mutations, variables)
+	app, _ := variables["applicationId"].(string)
+	e := slices.IndexFunc(f.environments[app], func(e fakeEnv) bool { return e.id == variables["environmentId"] })
+	d := slices.IndexFunc(f.deployers, func(d map[string]any) bool { return d["id"] == variables["deployerId"] })
+	if e < 0 || d < 0 {
+		graphQLRefusal(w, "NOT_FOUND", "not found")
+		return
+	}
+	environment := &f.environments[app][e]
+	granted := slices.IndexFunc(environment.publishers, func(p map[string]any) bool { return p["deployerId"] == variables["deployerId"] })
+	switch {
+	case operation == "RevokeDeployerSitePublishing" && granted < 0:
+		graphQLRefusal(w, "NOT_FOUND", "site publisher not found")
+		return
+	case operation == "RevokeDeployerSitePublishing":
+		environment.publishers = slices.Delete(environment.publishers, granted, granted+1)
+	case granted < 0:
+		environment.publishers = append(environment.publishers, map[string]any{"deployerId": f.deployers[d]["id"], "deployerName": f.deployers[d]["name"], "addedAt": "2026-12-07T00:00:00Z"})
+	}
+	writeData(w, map[string]any{strings.ToLower(operation[:1]) + operation[1:]: map[string]any{
+		"id": environment.id, "name": environment.name, "sitePublishers": append([]map[string]any{}, environment.publishers...),
+	}})
+}
 
 // manageDeployers answers the deployer operations; a retired deployer leaves the list.
 func (f *fakeMultiPaaS) manageDeployers(w http.ResponseWriter, operation string, variables map[string]any) {
@@ -1709,7 +1739,7 @@ func (f *fakeMultiPaaS) manageEnvironments(w http.ResponseWriter, operation, cli
 		return
 	}
 	shown := func(e fakeEnv) map[string]any {
-		return map[string]any{"id": e.id, "name": e.name, "isDefault": e.isDefault, "deletionProtected": e.deletionProtected(), "redirectUriSets": e.redirectSets(), "siteUrl": f.siteURL(client, app, e)}
+		return map[string]any{"id": e.id, "name": e.name, "isDefault": e.isDefault, "deletionProtected": e.deletionProtected(), "redirectUriSets": e.redirectSets(), "siteUrl": f.siteURL(client, app, e), "sitePublishers": append([]map[string]any{}, e.publishers...)}
 	}
 	input, _ := variables["input"].(map[string]any)
 	name, _ := input["name"].(string)

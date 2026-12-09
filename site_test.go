@@ -610,7 +610,7 @@ func TestSiteRefusalsGiveAHintThatFitsTheCommand(t *testing.T) {
 		{"an unknown application on deploy", refuse("CreateSiteDeployment", map[string]any{"code": "NOT_FOUND"}), deploy,
 			"NOT_FOUND", "Check --app against apps list, and --env against envs list --app APP_ID.\n"},
 		{"no permission to publish", refuse("CreateSiteDeployment", map[string]any{"code": "UNAUTHORIZED"}), deploy,
-			"UNAUTHORIZED", "Publishing or removing the application's site needs environment.manage from a role granted in every environment, and an environment's own site needs it in that environment. A deployer may publish an environment's own site only where it created the environment or was allowed to (deployers allow-site), and never the application's site."},
+			"UNAUTHORIZED", "Publishing or removing the application's site needs environment.manage from a role granted in every environment, and an environment's own site needs it in that environment. A deployer may publish and remove an environment's own site only where it created the environment or was allowed to (deployers allow-site), and never the application's site."},
 		{"access removed after the scope resolved", refuse("Sites", map[string]any{"code": "UNAUTHORIZED"}), func(string) []string { return []string{"site", "status", "--app", siteApp} },
 			"UNAUTHORIZED", "Your access to the application was removed, or it was deleted, while the command ran."},
 		{"a server failure on deploy", refuse("CreateSiteDeployment", map[string]any{"code": "INTERNAL_SERVER_ERROR", "unexpected": true}), deploy,

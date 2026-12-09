@@ -697,7 +697,7 @@ func (e *cliError) siteHints() []string {
 		if e.command == "site status" {
 			return []string{"Your access to the application was removed, or it was deleted, while the command ran. Check --app against apps list."}
 		}
-		return []string{"Publishing or removing the application's site needs environment.manage from a role granted in every environment, and an environment's own site needs it in that environment. A deployer may publish an environment's own site only where it created the environment or was allowed to (deployers allow-site), and never the application's site. If you had access, it was removed, or the application was deleted, while the command ran: check --app against apps list."}
+		return []string{"Publishing or removing the application's site needs environment.manage from a role granted in every environment, and an environment's own site needs it in that environment. A deployer may publish and remove an environment's own site only where it created the environment or was allowed to (deployers allow-site), and never the application's site. If you had access, it was removed, or the application was deleted, while the command ran: check --app against apps list."}
 	case "CONFIRMATION_REQUIRED":
 		return []string{"Run the command again with --yes to delete it, or with --env to remove one environment's own site."}
 	}

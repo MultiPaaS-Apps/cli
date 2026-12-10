@@ -75,6 +75,7 @@ type AccountUsageSummary {
 	maxPercent: Float
 	measures: [AccountMeasureUsage!]!
 	planId: ID!
+	planIsCustom: Boolean!
 	planName: String!
 	priceCents: Int!
 	unlimited: Boolean!
@@ -933,6 +934,7 @@ type Mutation {
 	createClientGroup(name: String!): ClientGroup!
 	createClientRole(input: CreateClientRoleInput!): ClientRole!
 	createConstraint(input: CreateConstraintInput!): Constraint!
+	createCustomPlan(clientId: ID!): Plan!
 	createDataImport(applicationId: ID!): DataImport!
 	createDeployer(input: CreateDeployerInput!): DeployerWithSecret!
 	createEntity(input: CreateEntityInput!): Entity!
@@ -980,6 +982,7 @@ type Mutation {
 	"""
 	deleteDataImport(importId: ID!): DataImport!
 	deleteDeployer(id: ID!): Deployer!
+	deleteDraftPlan(id: ID!): Plan!
 	deleteEntity(entityId: ID!): Entity!
 	deleteEnumType(enumTypeId: ID!): EnumType!
 	"""
@@ -1094,6 +1097,7 @@ type Mutation {
 	Makes a signed-in account on this browser the one a new tab opens as.
 	"""
 	switchAccount(accountId: ID!): DeviceAccount!
+	switchToCustomPlan(clientId: ID!, planId: ID!): AccountPlanAssignment!
 	unassignClientGroupRole(id: ID!): ClientGroupRoleAssignment!
 	unassignClientRole(id: ID!): ClientRoleAssignment!
 	unassignGroupRole(id: ID!): GroupRoleAssignment!
@@ -1419,6 +1423,7 @@ type Query {
 	callerIsClientAdmin: Boolean!
 	childFields(entityId: ID!): [Field!]!
 	client(id: ID!): Client
+	clientCustomDraft(clientId: ID!): Plan
 	clientEffectiveRoles(userId: ID!): [ClientEffectiveRole!]!
 	clientGroupMembers(userId: ID): [ClientGroupMember!]!
 	clientGroupRoleAssignments: [ClientGroupRoleAssignment!]!

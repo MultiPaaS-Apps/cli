@@ -1304,6 +1304,7 @@ type PlanCostAssumptions {
 	estimateAiModel: String!
 	fileStorageDollarsPerGbMonth: Float!
 	importDollarsPerGb: Float!
+	workflowRunDollars: Float!
 }
 type PlanCostLine {
 	dollars: Float!

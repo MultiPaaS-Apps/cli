@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.29.1](https://github.com/MultiPaaS-Apps/cli/compare/v1.29.0...v1.29.1) (2026-12-12)
+
+
+### Bug Fixes
+
+* update the webapp-api schema ([#198](https://github.com/MultiPaaS-Apps/cli/issues/198)) ([f387f33](https://github.com/MultiPaaS-Apps/cli/commit/f387f3377b0970aa304f95c06ed29e6c87a137df))
+* update the webapp-api schema ([#200](https://github.com/MultiPaaS-Apps/cli/issues/200)) ([5d6f53f](https://github.com/MultiPaaS-Apps/cli/commit/5d6f53fd6bb61f2f90fe08e294b2244f2555dbe7))
+* update the webapp-api schema ([#201](https://github.com/MultiPaaS-Apps/cli/issues/201)) ([3804cf7](https://github.com/MultiPaaS-Apps/cli/commit/3804cf79d688675208dc51ef18021bb519d964a7))
+* update the webapp-api schema ([#202](https://github.com/MultiPaaS-Apps/cli/issues/202)) ([2b6ce31](https://github.com/MultiPaaS-Apps/cli/commit/2b6ce3135be29a9dc47eeff0a14bfc1c212ad4c1))
+
 ## [1.29.0](https://github.com/MultiPaaS-Apps/cli/compare/v1.28.0...v1.29.0) (2026-12-09)
 
 

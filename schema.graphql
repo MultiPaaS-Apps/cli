@@ -1319,7 +1319,6 @@ input PlanInput {
 	priceCents: Int!
 	startsAt: DateTime
 	storageBytesPerApp: Float!
-	unlimited: Boolean!
 }
 type PlanLimit {
 	aiDollars: Float

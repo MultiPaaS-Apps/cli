@@ -968,7 +968,7 @@ type Mutation {
 	createUser(input: CreateUserInput!): User!
 	createWorkflow(definition: JSON!,
 		"""
-		With dryRun true, runs every check and returns the workflow as it would be described, or the same refusal, but saves nothing and mints no API version. The id in the result belongs to no saved workflow, so do not use it in show_workflow or update_workflow.
+		With dryRun true, runs every check and returns the workflow as it would be described, or the same refusal, but saves nothing and mints no API version. The id in the result belongs to no saved workflow, so show_workflow and update_workflow do not find it.
 		"""
 		dryRun: Boolean = false
 	): Workflow!

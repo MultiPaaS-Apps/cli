@@ -1293,6 +1293,32 @@ type Plan {
 	unlimited: Boolean!
 	worstCase: PlanWorstCase!
 }
+"""
+A plan's price charged to the account's card for the UTC month starting at periodStart: pending until Stripe confirms or refuses it, or unpaid when the account had no card.
+"""
+type PlanCharge {
+	amountCents: Int!
+	client: Client!
+	createdAt: DateTime!
+	failureReason: String
+	id: ID!
+	kind: PlanChargeKind!
+	periodStart: DateTime!
+	planName: String!
+	settledAt: DateTime
+	status: PlanChargeStatus!
+}
+enum PlanChargeKind {
+	month
+	start
+	upgrade
+}
+enum PlanChargeStatus {
+	failed
+	pending
+	succeeded
+	unpaid
+}
 type PlanClient {
 	deleted: Boolean!
 	id: ID!
@@ -1482,6 +1508,14 @@ type Query {
 	payAsYouGoCardProblems: [PayAsYouGoCardProblem!]!
 	permissionCatalog: [PermissionInfo!]!
 	plan(id: ID!): Plan
+	"""
+	Every live account's failed and unpaid plan charges of the last twelve UTC months, newest first.
+	"""
+	planChargeProblems: [PlanCharge!]!
+	"""
+	The account's plan charges of the last twelve UTC months, the current one included, newest first.
+	"""
+	planCharges: [PlanCharge!]!
 	planCostAssumptions: PlanCostAssumptions!
 	plans(assignableTo: ID, page: PageInput! = {page:0,pageSize:20}, replacementFor: ID): PlanPage!
 	platformEffectiveRoles(userId: ID!): [PlatformEffectiveRole!]!

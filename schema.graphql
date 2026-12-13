@@ -57,6 +57,10 @@ type AccountUsage {
 	payAsYouGoAvailable: Boolean!
 	series: [UsagePoint!]!
 	unlimited: Boolean!
+	"""
+	Workflow runs started per bucket.
+	"""
+	workflowRunSeries: [UsagePoint!]!
 	workflowRuns: WorkflowRunUsage!
 }
 enum AccountUsageMeasure {
@@ -883,6 +887,10 @@ type MeasureUsage {
 	limit: Float
 	measure: UsageMeasure!
 	measuredAt: DateTime
+	"""
+	Whether usage past this limit is charged now, instead of stopped.
+	"""
+	overageCharged: Boolean!
 	percent: Float
 	periodStart: DateTime!
 	resetsAt: DateTime
@@ -2175,6 +2183,10 @@ enum WorkflowRunStatus {
 }
 type WorkflowRunUsage {
 	limit: Float
+	"""
+	Whether usage past this limit is charged now, instead of stopped.
+	"""
+	overageCharged: Boolean!
 	percent: Float
 	periodStart: DateTime!
 	resetsAt: DateTime!

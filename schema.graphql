@@ -1441,7 +1441,12 @@ type PurgeErasedAccountPayload {
 type Query {
 	accessGroupMembers(userId: ID): [AccessGroupMember!]!
 	accessGroups: [AccessGroup!]!
-	accountUsage(from: DateTime!, granularity: UsageGranularity!, to: DateTime!): AccountUsage!
+	accountUsage(
+		"""
+		Narrows every amount, series, count and by-tenant line to one of the account's apps. Limits and overageCharged stay the account's, so percent is that app's part of the limit.
+		"""
+		applicationId: ID
+	from: DateTime!, granularity: UsageGranularity!, to: DateTime!): AccountUsage!
 	"""
 	Every live account's plan, its usage this UTC month of each monthly and storage measure against its limits, and the month's estimated AWS cost, closest to a limit first.
 	"""
@@ -2182,6 +2187,10 @@ enum WorkflowRunStatus {
 	SUCCEEDED
 }
 type WorkflowRunUsage {
+	"""
+	Runs started per app this month, busiest first, from the hourly counts. Without applicationId they add up to less than the used count for a month that includes runs from before the hourly counts.
+	"""
+	byApp: [UsageAppLine!]!
 	limit: Float
 	"""
 	Whether usage past this limit is charged now, instead of stopped.

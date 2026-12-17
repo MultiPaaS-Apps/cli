@@ -52,7 +52,7 @@ type AccountUsage {
 	importSeries: [UsagePoint!]!
 	measures: [MeasureUsage!]!
 	"""
-	Whether this stage can charge cards, so the usage page shows it.
+	Whether this stage can charge cards.
 	"""
 	payAsYouGoAvailable: Boolean!
 	series: [UsagePoint!]!
@@ -274,6 +274,61 @@ input AssignPlatformRoleInput {
 type AuthOkResult implements Receipt {
 	_receipt: Boolean!
 	ok: Boolean!
+}
+"""
+The account's plan, card and plan charges.
+"""
+type Billing {
+	"""
+	The plans open to every account that an admin can choose, cheapest first.
+	"""
+	availablePlans: [BillingPlan!]!
+	card: PayAsYouGoCard
+	"""
+	Whether this stage can save a card, so the page shows the card form.
+	"""
+	cardEntryAvailable: Boolean!
+	"""
+	The account's plan charges of the last twelve UTC months, the current one included, newest first.
+	"""
+	charges: [PlanCharge!]!
+	id: ID!
+	"""
+	The account is on a plan made for it or the Internal plan, which only an operator changes.
+	"""
+	managed: Boolean!
+	"""
+	Whether this stage can charge cards, so the page shows the pay as you go section; turning it on also needs the operator's billing address, which the section's own `available` reports.
+	"""
+	payAsYouGoAvailable: Boolean!
+	plan: BillingPlan!
+	scheduledChange: ScheduledPlanChange
+}
+"""
+A plan as the account's admins see it; a plan made for the account is named Custom Plan for it.
+"""
+type BillingPlan {
+	id: ID!
+	limits: [BillingPlanLimit!]!
+	name: String!
+	"""
+	Charged on the 1st of each UTC month.
+	"""
+	priceCents: Int!
+	unlimited: Boolean!
+}
+"""
+One limit of a plan: a quantity per period or of storage, and the price of usage past it, if any.
+"""
+type BillingPlanLimit {
+	limitQuantity: Float
+	measure: PlanMeasure!
+	overagePriceMicros: Float
+	overageUnitQuantity: Float
+}
+type CardSetup implements Receipt {
+	_receipt: Boolean!
+	clientSecret: String!
 }
 type Client implements Deletable {
 	createdAt: DateTime!
@@ -932,6 +987,8 @@ type Mutation {
 		everyEnvironment: Boolean = false
 	roleId: ID!, userId: ID!): RoleAssignment!
 	assignRoleToGroup(groupId: ID!, roleId: ID!): GroupRoleAssignment!
+	cancelScheduledPlanChange: Billing!
+	changePlan(planId: ID!): PlanChange!
 	checkDataImport(importId: ID!): DataImport!
 	createAccessGroup(name: String!): AccessGroup!
 	createAppIdentity(input: CreateAppIdentityInput!): AppIdentityWithSecret!
@@ -1076,6 +1133,10 @@ type Mutation {
 	revokeAppIdentitySecret(id: ID!): AppIdentity!
 	revokeDeployerSitePublishing(applicationId: ID!, deployerId: ID!, environmentId: ID!): Environment!
 	runDataImport(importId: ID!): DataImport!
+	"""
+	Saves the card the form just confirmed, and sends each open plan charge to it once.
+	"""
+	saveCard(setupIntentId: ID!): Billing!
 	sendPrompt(input: SendPromptInput!): AiTurn!
 	setDefaultPlan(id: ID!): Plan!
 	setEnvironmentAllowedOrigins(input: SetEnvironmentAllowedOriginsInput!): Environment!
@@ -1096,11 +1157,11 @@ type Mutation {
 	Signs every account out of this browser.
 	"""
 	signOutEverywhere: AuthOkResult!
+	"""
+	Starts adding or replacing the account's card, returning the secret the card form confirms it with.
+	"""
+	startCardSetup: CardSetup!
 	startConversation(input: StartConversationInput!): Conversation!
-	"""
-	Opens Stripe's page to add or replace the account's card, and returns its URL.
-	"""
-	startPayAsYouGoCardSetup: PayAsYouGoCardSetup!
 	submitFeedback(input: SubmitFeedbackInput!): Feedback!
 	"""
 	Makes a signed-in account on this browser the one a new tab opens as.
@@ -1230,7 +1291,7 @@ type PayAsYouGo {
 	topUpCents: Int
 }
 """
-The card on file that pay-as-you-go top-ups charge.
+The card on file that plan charges and pay-as-you-go top-ups charge.
 """
 type PayAsYouGoCard {
 	brand: String!
@@ -1248,10 +1309,6 @@ type PayAsYouGoCardProblem {
 	cardSetAt: DateTime
 	clientId: ID!
 	lastFailedCharge: PayAsYouGoCharge
-}
-type PayAsYouGoCardSetup implements Receipt {
-	_receipt: Boolean!
-	url: String!
 }
 """
 A top-up charged to the card: pending until Stripe confirms or refuses it.
@@ -1301,8 +1358,21 @@ type Plan {
 	unlimited: Boolean!
 	worstCase: PlanWorstCase!
 }
+type PlanChange {
+	billing: Billing!
+	"""
+	changed: the account is on the plan now; scheduled: it moves on the 1st; pending: it moves once its charge clears; not_applied: its charge went through but the account could not move, and an operator has been alerted.
+	"""
+	outcome: PlanChangeOutcome!
+}
+enum PlanChangeOutcome {
+	changed
+	not_applied
+	pending
+	scheduled
+}
 """
-A plan's price charged to the account's card for the UTC month starting at periodStart: pending until Stripe confirms or refuses it, or unpaid when the account had no card.
+A plan's price charged to the account's card for the UTC month starting at periodStart, or for an upgrade the difference in monthly price: pending until Stripe confirms or refuses it, or unpaid when the account had no card.
 """
 type PlanCharge {
 	amountCents: Int!
@@ -1313,6 +1383,10 @@ type PlanCharge {
 	kind: PlanChargeKind!
 	periodStart: DateTime!
 	planName: String!
+	"""
+	A failed or unpaid charge that saving a card sent again, as a later charge.
+	"""
+	retried: Boolean!
 	settledAt: DateTime
 	status: PlanChargeStatus!
 }
@@ -1461,6 +1535,7 @@ type Query {
 	appTenants(includeDeleted: Boolean = false, includeRetired: Boolean = false @deprecated(reason: "Use includeDeleted."), page: PageInput! = {page:0,pageSize:20}): AppTenantPage!
 	application(id: ID!): Application
 	applications(page: PageInput! = {page:0,pageSize:20}): ApplicationPage!
+	billing: Billing!
 	callerIsClientAdmin: Boolean!
 	childFields(entityId: ID!): [Field!]!
 	client(id: ID!): Client
@@ -1522,13 +1597,9 @@ type Query {
 	permissionCatalog: [PermissionInfo!]!
 	plan(id: ID!): Plan
 	"""
-	Every live account's failed and unpaid plan charges of the last twelve UTC months, newest first.
+	Every live account's failed and unpaid plan charges of the last twelve UTC months that no later charge retries, newest first.
 	"""
 	planChargeProblems: [PlanCharge!]!
-	"""
-	The account's plan charges of the last twelve UTC months, the current one included, newest first.
-	"""
-	planCharges: [PlanCharge!]!
 	planCostAssumptions: PlanCostAssumptions!
 	plans(assignableTo: ID, page: PageInput! = {page:0,pageSize:20}, replacementFor: ID): PlanPage!
 	platformEffectiveRoles(userId: ID!): [PlatformEffectiveRole!]!
@@ -1550,6 +1621,11 @@ type Query {
 		cursor: String
 	entityId: ID!,
 		"""
+		Also lists deleted records, each with deletedAt set.
+		"""
+		includeDeleted: Boolean = false
+
+		"""
 		One field to order by. Defaults to newest first.
 		"""
 		orderBy: RecordOrderInput
@@ -1560,7 +1636,7 @@ type Query {
 		scope: RecordScope
 
 		"""
-		Conditions every record must meet, keyed by field id or id, createdAt or updatedAt, like {"<field id>": {"lte": 5}}. A related field takes {"some": {…}} or {"none": {…}} and a reference {"is": {…}}, each keyed by the other entity's field ids.
+		Conditions every record must meet, keyed by field id or id, createdAt or updatedAt, like {"<field id>": {"lte": 5}}. A related field takes {"some": {…}} or {"none": {…}} and a reference {"is": {…}}, each keyed by the other entity's field ids. Either takes {"includeDeleted": true} beside them to count a deleted record.
 		"""
 		where: JSON
 	): RecordPage!
@@ -1597,6 +1673,10 @@ type Record {
 	appWide: Boolean!
 	createdAt: DateTime!
 	data: JSON!
+	"""
+	When the record was deleted. Null on a live record.
+	"""
+	deletedAt: DateTime
 	entity: Entity!
 	files: [RecordFile!]!
 	id: ID!
@@ -1792,6 +1872,13 @@ type RolePermission {
 input RolePermissionInput {
 	entityId: ID
 	permission: String!
+}
+"""
+A move to a cheaper plan, waiting for the 1st.
+"""
+type ScheduledPlanChange {
+	effectiveAt: DateTime!
+	plan: BillingPlan!
 }
 type SchemaChange {
 	description: String!

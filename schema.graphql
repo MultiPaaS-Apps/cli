@@ -32,6 +32,14 @@ type AccessGroupMember implements AccessGrant {
 	id: ID!
 	user: User
 }
+"""
+An account's credit balance and its credit ledger, newest first, as an operator sees them.
+"""
+type AccountBillingAdmin {
+	creditCents: Int!
+	creditEntries: [CreditEntry!]!
+	id: ID!
+}
 type AccountMeasureUsage {
 	limit: Float
 	measure: AccountUsageMeasure!
@@ -292,6 +300,10 @@ type Billing {
 	The account's plan charges of the last twelve UTC months, the current one included, newest first.
 	"""
 	charges: [PlanCharge!]!
+	"""
+	The account's credit, spent before its card on plan charges and top-ups.
+	"""
+	creditCents: Int!
 	id: ID!
 	"""
 	The account is on a plan made for it or the Internal plan, which only an operator changes.
@@ -531,6 +543,32 @@ type CreateSiteArchiveDeploymentPayload implements Receipt {
 input CreateUserInput {
 	email: String!
 	name: String
+}
+"""
+One line of an account's credit ledger: a grant, a spend on a plan charge or top-up, or the credit a failed upgrade or top-up gave back.
+"""
+type CreditEntry {
+	amountCents: Int!
+	createdAt: DateTime!
+	"""
+	The granting operator's email.
+	"""
+	grantedBy: String
+	id: ID!
+	kind: CreditEntryKind!
+	note: String
+	source: CreditEntrySource!
+}
+enum CreditEntryKind {
+	grant
+	return
+	spend
+}
+enum CreditEntrySource {
+	operator
+	plan_charge
+	promotion
+	top_up
 }
 type DataImport {
 	application: Application!
@@ -1067,6 +1105,10 @@ type Mutation {
 	deleteUser(input: DeleteUserInput!): User!
 	deleteWorkflow(id: ID!): Workflow!
 	denyOAuthAuthorization(input: DenyOAuthAuthorizationInput!): OAuthRedirect!
+	"""
+	Adds credit to the account, spent before its card on plan charges and top-ups.
+	"""
+	grantCredit(amountCents: Int!, clientId: ID!, note: String): AccountBillingAdmin!
 	inviteMember(input: InviteMemberInput!): ApplicationInvitation!
 	issueApiToken(appTenantId: ID!, oauthClientId: ID!): ApiToken!
 	issueRealtimeTicket: RealtimeTicket!
@@ -1316,12 +1358,17 @@ A top-up charged to the card: pending until Stripe confirms or refuses it.
 type PayAsYouGoCharge {
 	amountCents: Int!
 	createdAt: DateTime!
+	"""
+	Account credit spent on it, which a failure gives back.
+	"""
+	creditCents: Int!
 	failureReason: String
 	id: ID!
 	settledAt: DateTime
 	status: PayAsYouGoChargeStatus!
 }
 enum PayAsYouGoChargeStatus {
+	covered
 	failed
 	pending
 	succeeded
@@ -1372,15 +1419,27 @@ enum PlanChangeOutcome {
 	scheduled
 }
 """
-A plan's price charged to the account's card for the UTC month starting at periodStart, or for an upgrade the difference in monthly price: pending until Stripe confirms or refuses it, or unpaid when the account had no card.
+A plan's price charged to the account's card for the UTC month starting at periodStart, or for an upgrade the difference in monthly price: pending until Stripe confirms or refuses it, or unpaid when the account had no card, or covered when account credit paid it all.
 """
 type PlanCharge {
+	"""
+	What the card is sent: the list price less discount and credit.
+	"""
 	amountCents: Int!
 	client: Client!
 	createdAt: DateTime!
+	"""
+	Account credit spent on it.
+	"""
+	creditCents: Int!
+	discountCents: Int!
 	failureReason: String
 	id: ID!
 	kind: PlanChargeKind!
+	"""
+	The plan's price, or an upgrade's difference in monthly price.
+	"""
+	listCents: Int!
 	periodStart: DateTime!
 	planName: String!
 	"""
@@ -1396,6 +1455,7 @@ enum PlanChargeKind {
 	upgrade
 }
 enum PlanChargeStatus {
+	covered
 	failed
 	pending
 	succeeded
@@ -1515,6 +1575,7 @@ type PurgeErasedAccountPayload {
 type Query {
 	accessGroupMembers(userId: ID): [AccessGroupMember!]!
 	accessGroups: [AccessGroup!]!
+	accountBilling(clientId: ID!): AccountBillingAdmin!
 	accountUsage(
 		"""
 		Narrows every amount, series, count and by-tenant line to one of the account's apps. Limits and overageCharged stay the account's, so percent is that app's part of the limit.

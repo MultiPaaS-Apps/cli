@@ -599,6 +599,7 @@ input CreateOAuthClientInput {
 	alwaysAllowChanges: Boolean
 	name: String!
 	redirectUris: [String!]!
+	signInDays: Int
 }
 input CreatePlatformRoleInput {
 	name: String!
@@ -1342,6 +1343,10 @@ type OAuthClient {
 	id: ID!
 	name: String!
 	redirectUris: [String!]!
+	"""
+	How many days a sign-in through the client lasts, from 1 to 365, counted from the sign-in. Refreshing never extends it.
+	"""
+	signInDays: Int!
 }
 type OAuthRedirect implements Receipt {
 	_receipt: Boolean!
@@ -1794,7 +1799,7 @@ type Query {
 	roleAssignments(userId: ID): [RoleAssignment!]!
 	roles: [Role!]!
 	"""
-	One end user's sign-ins in an app-tenant of the application, newest first: each is a refresh-token chain with its tokens, oldest first, and when and why it ended. Name the user by exactly one of userId and email. Needs application.manage_oauth.
+	One end user's sign-ins in an app-tenant of the application, newest first: each is a refresh-token chain with its latest 20 tokens, oldest first, and when and why it ended. Name the user by exactly one of userId and email. Needs application.manage_oauth.
 	"""
 	signIns(appTenantId: ID!, email: String, userId: ID): [SignIn!]!
 	siteDeployment(id: ID!): SiteDeployment!
@@ -2281,6 +2286,7 @@ input UpdateOAuthClientInput {
 	id: ID!
 	name: String!
 	redirectUris: [String!]!
+	signInDays: Int
 }
 input UpdatePlatformRoleInput {
 	id: ID!

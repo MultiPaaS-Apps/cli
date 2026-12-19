@@ -2346,6 +2346,7 @@ type CreateOAuthClientInput struct {
 	AlwaysAllowChanges *bool    `json:"alwaysAllowChanges,omitempty"`
 	Name               string   `json:"name"`
 	RedirectUris       []string `json:"redirectUris"`
+	SignInDays         *int     `json:"signInDays,omitempty"`
 }
 
 // GetAlwaysAllowChanges returns CreateOAuthClientInput.AlwaysAllowChanges, and is useful for accessing the field via an interface.
@@ -2356,6 +2357,9 @@ func (v *CreateOAuthClientInput) GetName() string { return v.Name }
 
 // GetRedirectUris returns CreateOAuthClientInput.RedirectUris, and is useful for accessing the field via an interface.
 func (v *CreateOAuthClientInput) GetRedirectUris() []string { return v.RedirectUris }
+
+// GetSignInDays returns CreateOAuthClientInput.SignInDays, and is useful for accessing the field via an interface.
+func (v *CreateOAuthClientInput) GetSignInDays() *int { return v.SignInDays }
 
 // CreateOAuthClientResponse is returned by CreateOAuthClient on success.
 type CreateOAuthClientResponse struct {
@@ -9569,7 +9573,7 @@ var AllSignInStatus = []SignInStatus{
 
 // SignInsResponse is returned by SignIns on success.
 type SignInsResponse struct {
-	// One end user's sign-ins in an app-tenant of the application, newest first: each is a refresh-token chain with its tokens, oldest first, and when and why it ended. Name the user by exactly one of userId and email. Needs application.manage_oauth.
+	// One end user's sign-ins in an app-tenant of the application, newest first: each is a refresh-token chain with its latest 20 tokens, oldest first, and when and why it ended. Name the user by exactly one of userId and email. Needs application.manage_oauth.
 	SignIns []SignInsSignInsSignIn `json:"signIns"`
 }
 
@@ -10746,6 +10750,7 @@ type UpdateOAuthClientInput struct {
 	Id                 string   `json:"id"`
 	Name               string   `json:"name"`
 	RedirectUris       []string `json:"redirectUris"`
+	SignInDays         *int     `json:"signInDays,omitempty"`
 }
 
 // GetAlwaysAllowChanges returns UpdateOAuthClientInput.AlwaysAllowChanges, and is useful for accessing the field via an interface.
@@ -10759,6 +10764,9 @@ func (v *UpdateOAuthClientInput) GetName() string { return v.Name }
 
 // GetRedirectUris returns UpdateOAuthClientInput.RedirectUris, and is useful for accessing the field via an interface.
 func (v *UpdateOAuthClientInput) GetRedirectUris() []string { return v.RedirectUris }
+
+// GetSignInDays returns UpdateOAuthClientInput.SignInDays, and is useful for accessing the field via an interface.
+func (v *UpdateOAuthClientInput) GetSignInDays() *int { return v.SignInDays }
 
 // UpdateOAuthClientResponse is returned by UpdateOAuthClient on success.
 type UpdateOAuthClientResponse struct {

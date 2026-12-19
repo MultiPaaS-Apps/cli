@@ -516,6 +516,7 @@ query OAuthClients {
   }
 }
 
+# @genqlient(for: "CreateOAuthClientInput.signInDays", omitempty: true, pointer: true)
 # @genqlient(for: "CreateOAuthClientInput.alwaysAllowChanges", omitempty: true, pointer: true)
 mutation CreateOAuthClient(
   $input: CreateOAuthClientInput!
@@ -525,6 +526,7 @@ mutation CreateOAuthClient(
   }
 }
 
+# @genqlient(for: "UpdateOAuthClientInput.signInDays", omitempty: true, pointer: true)
 # @genqlient(for: "UpdateOAuthClientInput.alwaysAllowChanges", omitempty: true, pointer: true)
 mutation UpdateOAuthClient(
   $input: UpdateOAuthClientInput!

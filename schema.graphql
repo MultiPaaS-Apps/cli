@@ -33,12 +33,46 @@ type AccessGroupMember implements AccessGrant {
 	user: User
 }
 """
-An account's credit balance and its credit ledger, newest first, as an operator sees them.
+An account's credit balance and credit ledger, newest first, and its open discount and past ones, as an operator sees them.
 """
 type AccountBillingAdmin {
 	creditCents: Int!
 	creditEntries: [CreditEntry!]!
+	discount: AccountDiscount
 	id: ID!
+	pastDiscounts: [AccountDiscount!]!
+}
+"""
+A time-limited discount on an account's plan charges: a percent or a fixed amount off, taken before credit.
+"""
+type AccountDiscount {
+	amountOffCents: Int
+	createdAt: DateTime!
+	endedAt: DateTime
+	"""
+	The first day (YYYY-MM-01) of the first month it prices.
+	"""
+	firstMonth: String!
+	"""
+	The granting operator's email.
+	"""
+	grantedBy: String
+	id: ID!
+	"""
+	How many months it prices; null for good.
+	"""
+	months: Int
+	"""
+	The months it still prices, counting this one; null for good.
+	"""
+	monthsLeft: Int
+	note: String
+	percentOff: Int
+	source: AccountDiscountSource!
+}
+enum AccountDiscountSource {
+	operator
+	promotion
 }
 type AccountMeasureUsage {
 	limit: Float
@@ -284,6 +318,27 @@ type AuthOkResult implements Receipt {
 	ok: Boolean!
 }
 """
+What is given to an account: credit, or a percent or an amount off its plan charges for some months.
+"""
+input BenefitInput {
+	"""
+	An amount in cents off each plan charge.
+	"""
+	amountOffCents: Int
+	"""
+	Credit in cents; granted by `grantCredit`, refused by `grantDiscount`.
+	"""
+	creditCents: Int
+	"""
+	How many months it lasts, from the next month; omit for good.
+	"""
+	months: Int
+	"""
+	A percent from 1 to 100 off each plan charge.
+	"""
+	percentOff: Int
+}
+"""
 The account's plan, card and plan charges.
 """
 type Billing {
@@ -304,6 +359,10 @@ type Billing {
 	The account's credit, spent before its card on plan charges and top-ups.
 	"""
 	creditCents: Int!
+	"""
+	The account's discount on its plan charges, taken before credit; null when it has none.
+	"""
+	discount: BillingDiscount
 	id: ID!
 	"""
 	The account is on a plan made for it or the Internal plan, which only an operator changes.
@@ -315,6 +374,25 @@ type Billing {
 	payAsYouGoAvailable: Boolean!
 	plan: BillingPlan!
 	scheduledChange: ScheduledPlanChange
+}
+"""
+An account's discount as its admins see it: a percent or an amount off each plan charge, for some months or for good.
+"""
+type BillingDiscount {
+	amountOffCents: Int
+	"""
+	The first day (YYYY-MM-01) of the first month it prices.
+	"""
+	firstMonth: String!
+	"""
+	How many months it prices; null for good.
+	"""
+	months: Int
+	"""
+	The months it still prices, counting this one; null for good.
+	"""
+	monthsLeft: Int
+	percentOff: Int
 }
 """
 A plan as the account's admins see it; a plan made for the account is named Custom Plan for it.
@@ -1106,9 +1184,17 @@ type Mutation {
 	deleteWorkflow(id: ID!): Workflow!
 	denyOAuthAuthorization(input: DenyOAuthAuthorizationInput!): OAuthRedirect!
 	"""
+	Ends this discount now. Plan charges already opened keep what it took off them.
+	"""
+	endDiscount(clientId: ID!, discountId: ID!): AccountBillingAdmin!
+	"""
 	Adds credit to the account, spent before its card on plan charges and top-ups.
 	"""
 	grantCredit(amountCents: Int!, clientId: ID!, note: String): AccountBillingAdmin!
+	"""
+	Gives the account a percent or an amount off its plan charges, from next month, for some months or for good. An account has one at a time.
+	"""
+	grantDiscount(benefit: BenefitInput!, clientId: ID!, note: String): AccountBillingAdmin!
 	inviteMember(input: InviteMemberInput!): ApplicationInvitation!
 	issueApiToken(appTenantId: ID!, oauthClientId: ID!): ApiToken!
 	issueRealtimeTicket: RealtimeTicket!
@@ -1432,6 +1518,9 @@ type PlanCharge {
 	Account credit spent on it.
 	"""
 	creditCents: Int!
+	"""
+	The account discount taken off this charge, in cents.
+	"""
 	discountCents: Int!
 	failureReason: String
 	id: ID!

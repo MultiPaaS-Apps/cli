@@ -1413,7 +1413,7 @@ input PageInput {
 	pageSize: Int! = 20
 }
 """
-The account's pay as you go. While it is on and the balance is above zero, monthly and storage limits with an overage price don't refuse; the usage past them is charged from the balance each hour. Per-minute and daily limits always apply.
+The account's pay as you go. While it is on and the balance is above zero, monthly and storage limits with an overage price don't refuse; the usage past them is charged from the balance each hour, except database storage, which is charged in advance for the rest of the month. Per-minute and daily limits always apply.
 """
 type PayAsYouGo {
 	available: Boolean!
@@ -1479,7 +1479,7 @@ type PayAsYouGoOverage {
 	amountMicros: Float!
 	measure: OverageMeasure!
 	"""
-	How far past the limit the charges in the month went: a monthly measure's usage past its limit, in its own unit; a storage measure's excess bytes summed over each hour charged, in byte-hours.
+	How far past the limit the charges in the month went: a monthly measure's usage past its limit, in its own unit; a storage measure's excess bytes summed over the hours charged, less any credited at the close, in byte-hours.
 	"""
 	quantity: Float!
 }

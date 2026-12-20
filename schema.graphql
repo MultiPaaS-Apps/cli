@@ -477,6 +477,15 @@ type ClientRoleAssignment implements AccessGrant {
 	role: ClientRole!
 	user: User
 }
+input ConfirmSignUpInput {
+	token: String!
+}
+type ConfirmSignUpResult implements Receipt {
+	_receipt: Boolean!
+	accountId: ID!
+	ok: Boolean!
+	planId: ID
+}
 type Constraint {
 	createdAt: DateTime!
 	entity: Entity!
@@ -1107,6 +1116,7 @@ type Mutation {
 	cancelScheduledPlanChange: Billing!
 	changePlan(planId: ID!): PlanChange!
 	checkDataImport(importId: ID!): DataImport!
+	confirmSignUp(input: ConfirmSignUpInput!): ConfirmSignUpResult!
 	createAccessGroup(name: String!): AccessGroup!
 	createAppIdentity(input: CreateAppIdentityInput!): AppIdentityWithSecret!
 	createAppIdentitySecret(id: ID!): AppIdentityWithSecret!
@@ -1244,6 +1254,7 @@ type Mutation {
 	"""
 	requestRecordFileUpload(input: RequestRecordFileUploadInput!): RecordFileUpload!
 	requestSignIn(input: RequestSignInInput!): AuthOkResult!
+	requestSignUp(input: RequestSignUpInput!): AuthOkResult!
 	resendInvitation(input: ResendInvitationInput!): ApplicationInvitation!
 	retireAccessGroup(id: ID!): AccessGroup! @deprecated(reason: "Use deleteAccessGroup.")
 	retireAppIdentity(id: ID!): AppIdentity! @deprecated(reason: "Use deleteAppIdentity.")
@@ -1802,6 +1813,7 @@ type Query {
 	One end user's sign-ins in an app-tenant of the application, newest first: each is a refresh-token chain with its latest 20 tokens, oldest first, and when and why it ended. Name the user by exactly one of userId and email. Needs application.manage_oauth.
 	"""
 	signIns(appTenantId: ID!, email: String, userId: ID): [SignIn!]!
+	signUpPlans: SignUpPlans!
 	siteDeployment(id: ID!): SiteDeployment!
 	user(id: ID!): User
 	users(page: PageInput! = {page:0,pageSize:20}): UserPage!
@@ -1994,6 +2006,10 @@ input RequestSignInInput {
 	email: String!
 	returnTo: String
 }
+input RequestSignUpInput {
+	email: String!
+	planId: ID
+}
 input ResendInvitationInput {
 	invitationId: ID!
 }
@@ -2117,6 +2133,16 @@ type SignInToken {
 	issuedAt: DateTime!
 	revokedAt: DateTime
 	revokedReason: SignInEndReason
+}
+"""
+The plans a new account can choose, and whether sign-up is open on this stage.
+"""
+type SignUpPlans {
+	"""
+	False while sign-up is closed here; plans is then empty.
+	"""
+	open: Boolean!
+	plans: [BillingPlan!]!
 }
 type Site {
 	activeDeployment: SiteDeployment

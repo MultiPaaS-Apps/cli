@@ -101,6 +101,68 @@ func TestOAuthClientUpdateAlwaysAllowChangesFalseTurnsItOffAndKeepsTheRest(t *te
 	}
 }
 
+func TestOAuthClientCreateAndUpdateSendTheSignInLengthOnlyWhenTheFlagIsGiven(t *testing.T) {
+	fake := projectFake(t)
+	created := fake.run(t, "oauth-client", "create", "--app", "app-a-000", "--name", "Web", "--redirect-uri", "https://app.example.com/callback", "--sign-in-days", "30", "--json")
+	if created.exit != exitOK {
+		t.Fatalf("create exit %d: %s", created.exit, created.stdout)
+	}
+	wantCreate := map[string]any{"input": map[string]any{"name": "Web", "redirectUris": []any{"https://app.example.com/callback"}, "signInDays": float64(30)}}
+	if !reflect.DeepEqual(fake.mutations[0], wantCreate) {
+		t.Fatalf("create sent %v, want %v", fake.mutations[0], wantCreate)
+	}
+	if !strings.Contains(created.stdout, `"signInDays": 30`) {
+		t.Fatalf("--json output does not carry the length: %s", created.stdout)
+	}
+
+	plain := fake.run(t, "oauth-client", "create", "--app", "app-a-000", "--name", "Plain", "--redirect-uri", "https://app.example.com/callback", "--json")
+	if _, sent := fake.mutations[1]["input"].(map[string]any)["signInDays"]; sent {
+		t.Fatalf("a create without the flag sent the length: %v", fake.mutations[1])
+	}
+	if plain.exit != exitOK {
+		t.Fatalf("create exit %d: %s", plain.exit, plain.stdout)
+	}
+
+	zero := fake.run(t, "oauth-client", "update", "--app", "app-a-000", "--id", "oauth-client-1", "--sign-in-days", "0", "--json")
+	wantUpdate := map[string]any{"input": map[string]any{"id": "oauth-client-1", "name": "Web", "redirectUris": []any{"https://app.example.com/callback"}, "signInDays": float64(0)}}
+	if !reflect.DeepEqual(fake.mutations[2], wantUpdate) {
+		t.Fatalf("update sent %v, want %v", fake.mutations[2], wantUpdate)
+	}
+	assertFailure(t, zero, exitRefused, "VALIDATION")
+
+	kept := fake.run(t, "oauth-client", "update", "--app", "app-a-000", "--id", "oauth-client-1", "--name", "Web app", "--json")
+	if _, sent := fake.mutations[3]["input"].(map[string]any)["signInDays"]; sent {
+		t.Fatalf("an update without the flag sent the length: %v", fake.mutations[3])
+	}
+	if kept.exit != exitOK {
+		t.Fatalf("update exit %d: %s", kept.exit, kept.stdout)
+	}
+}
+
+func TestOAuthClientHumanOutputShowsTheSignInLength(t *testing.T) {
+	fake := projectFake(t)
+	fake.oauthClients = []map[string]any{{"id": "oauth-client-1", "name": "Web", "redirectUris": []any{"https://app.example.com/callback"}, "signInDays": 45, "createdAt": "x"}}
+	listed := fake.run(t, "oauth-client", "list", "--app", "app-a-000")
+	if listed.exit != exitOK {
+		t.Fatalf("list exit %d: %s", listed.exit, listed.stdout)
+	}
+	if !strings.Contains(listed.stdout, "SIGN-IN DAYS") {
+		t.Fatalf("list has no SIGN-IN DAYS column: %s", listed.stdout)
+	}
+	if !strings.Contains(listed.stdout, "45") {
+		t.Fatalf("list does not show the length: %s", listed.stdout)
+	}
+	updated := fake.run(t, "oauth-client", "update", "--app", "app-a-000", "--id", "oauth-client-1", "--name", "Web app")
+	if updated.exit != exitOK || !strings.Contains(updated.stdout, "sign-ins last 45 days\n") {
+		t.Fatalf("update exit %d: %s", updated.exit, updated.stdout)
+	}
+	fake.oauthClients[0]["signInDays"] = 1
+	oneDay := fake.run(t, "oauth-client", "update", "--app", "app-a-000", "--id", "oauth-client-1", "--name", "Web app two")
+	if oneDay.exit != exitOK || !strings.Contains(oneDay.stdout, "sign-ins last 1 day\n") {
+		t.Fatalf("update exit %d: %s", oneDay.exit, oneDay.stdout)
+	}
+}
+
 func TestOAuthClientHumanOutputShowsAlwaysAllowChanges(t *testing.T) {
 	fake := projectFake(t)
 	fake.oauthClients = []map[string]any{{"id": "oauth-client-1", "name": "Web", "redirectUris": []any{"https://app.example.com/callback"}, "alwaysAllowChanges": true, "createdAt": "x"}}

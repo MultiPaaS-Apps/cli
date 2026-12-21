@@ -13,7 +13,7 @@ import (
 // with when and why it ended. It needs application.manage_oauth on the application.
 func signInsCommand(command commandFunc) *cobra.Command {
 	var appID, tenantID, email string
-	cmd := command("sign-ins", "List an end user's sign-ins in an app-tenant, newest first, and why each ended", func(ctx context.Context, s *session) (any, func(io.Writer), error) {
+	cmd := command("sign-ins", "List an end user's sign-ins in an app-tenant, newest first, with each one's latest 20 tokens and why it ended", func(ctx context.Context, s *session) (any, func(io.Writer), error) {
 		signIns := []SignInParts{}
 		err := s.inApp(ctx, appID, func(client graphql.Client) error {
 			response, err := SignIns(ctx, client, tenantID, email)

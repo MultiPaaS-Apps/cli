@@ -35,8 +35,8 @@ func oauthClientList(command commandFunc) *cobra.Command {
 			return nil
 		})
 		return list, func(out io.Writer) {
-			table(out, "NAME\tID\tALWAYS ALLOW CHANGES\tREDIRECT URIS", list, func(c OAuthClientParts) string {
-				return c.Name + "\t" + c.Id + "\t" + strconv.FormatBool(c.AlwaysAllowChanges) + "\t" + strings.Join(c.RedirectUris, " ")
+			table(out, "NAME\tID\tALWAYS ALLOW CHANGES\tSIGN-IN DAYS\tREDIRECT URIS", list, func(c OAuthClientParts) string {
+				return c.Name + "\t" + c.Id + "\t" + strconv.FormatBool(c.AlwaysAllowChanges) + "\t" + strconv.Itoa(c.SignInDays) + "\t" + strings.Join(c.RedirectUris, " ")
 			})
 		}, err
 	})
@@ -48,6 +48,7 @@ func oauthClientCreate(command commandFunc) *cobra.Command {
 	var appID, name string
 	var redirects []string
 	var alwaysAllowChanges bool
+	var signInDays int
 	var cmd *cobra.Command
 	cmd = command("create", "Register a sign-in client; multipaas.json remembers it", func(ctx context.Context, s *session) (any, func(io.Writer), error) {
 		var created OAuthClientParts
@@ -55,6 +56,9 @@ func oauthClientCreate(command commandFunc) *cobra.Command {
 			input := CreateOAuthClientInput{Name: name, RedirectUris: redirects}
 			if cmd.Flags().Changed("always-allow-changes") {
 				input.AlwaysAllowChanges = &alwaysAllowChanges
+			}
+			if cmd.Flags().Changed("sign-in-days") {
+				input.SignInDays = &signInDays
 			}
 			response, err := CreateOAuthClient(ctx, client, input)
 			if err == nil {
@@ -73,6 +77,7 @@ func oauthClientCreate(command commandFunc) *cobra.Command {
 	cmd.Flags().StringVar(&name, "name", "", "the client's name")
 	cmd.Flags().StringArrayVar(&redirects, "redirect-uri", nil, "a URL your app receives the sign-in at (https, or http on localhost); repeat for more")
 	cmd.Flags().BoolVar(&alwaysAllowChanges, "always-allow-changes", false, alwaysAllowChangesHelp)
+	cmd.Flags().IntVar(&signInDays, "sign-in-days", 0, signInDaysHelp)
 	_ = cmd.MarkFlagRequired("name")
 	_ = cmd.MarkFlagRequired("redirect-uri")
 	return cmd
@@ -82,8 +87,9 @@ func oauthClientUpdate(command commandFunc) *cobra.Command {
 	var appID, id, name string
 	var redirects []string
 	var alwaysAllowChanges bool
+	var signInDays int
 	var cmd *cobra.Command
-	cmd = command("update", "Rename a sign-in client, replace its redirect URIs or set whether it always allows changes; what is not given is kept", func(ctx context.Context, s *session) (any, func(io.Writer), error) {
+	cmd = command("update", "Rename a sign-in client, replace its redirect URIs, or set whether it always allows changes and how long its sign-ins last; what is not given is kept", func(ctx context.Context, s *session) (any, func(io.Writer), error) {
 		var updated OAuthClientParts
 		err := s.inApp(ctx, appID, func(client graphql.Client) error {
 			listed, err := OAuthClients(ctx, client)
@@ -104,6 +110,9 @@ func oauthClientUpdate(command commandFunc) *cobra.Command {
 			if cmd.Flags().Changed("always-allow-changes") {
 				input.AlwaysAllowChanges = &alwaysAllowChanges
 			}
+			if cmd.Flags().Changed("sign-in-days") {
+				input.SignInDays = &signInDays
+			}
 			response, err := UpdateOAuthClient(ctx, client, input)
 			if err == nil {
 				updated = response.UpdateOAuthClient.OAuthClientParts
@@ -123,8 +132,11 @@ func oauthClientUpdate(command commandFunc) *cobra.Command {
 	cmd.Flags().StringVar(&name, "name", "", "the client's new name")
 	cmd.Flags().StringArrayVar(&redirects, "redirect-uri", nil, "the client's redirect URIs, replacing them all; repeat for more")
 	cmd.Flags().BoolVar(&alwaysAllowChanges, "always-allow-changes", false, alwaysAllowChangesHelp+"; --always-allow-changes=false turns it off")
+	cmd.Flags().IntVar(&signInDays, "sign-in-days", 0, signInDaysHelp)
 	return cmd
 }
+
+const signInDaysHelp = "how many days a sign-in through the client lasts, 1 to 365, counted from when the user signs in (default 7 for a new client); a change applies to later sign-ins"
 
 const alwaysAllowChangesHelp = "the consent page has no read-only choice, so tokens from a sign-in made while it is on are never limited to reading (users still change only what their roles allow); set it for your app's own sites, not a client another app uses"
 
@@ -144,5 +156,6 @@ func printClient(c OAuthClientParts) func(io.Writer) {
 		if c.AlwaysAllowChanges {
 			fmt.Fprintln(out, "always allows changes: the consent page has no Allow changes choice")
 		}
+		fmt.Fprintf(out, "sign-ins last %s\n", dayCount(c.SignInDays))
 	}
 }

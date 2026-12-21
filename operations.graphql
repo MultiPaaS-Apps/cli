@@ -66,6 +66,23 @@ mutation DeleteApplication($input: DeleteApplicationInput!) {
   }
 }
 
+query McpSignIn($id: ID!) {
+  # @genqlient(pointer: true)
+  application(id: $id) {
+    id
+    name
+    mcpSignInDays
+  }
+}
+
+mutation UpdateMcpSignIn($input: UpdateMcpSignInInput!) {
+  updateMcpSignIn(input: $input) {
+    id
+    name
+    mcpSignInDays
+  }
+}
+
 mutation CreateAppTenant($input: CreateAppTenantInput!) {
   createAppTenant(input: $input) {
     id
@@ -507,6 +524,7 @@ fragment OAuthClientParts on OAuthClient {
   name
   redirectUris
   alwaysAllowChanges
+  signInDays
   createdAt
 }
 

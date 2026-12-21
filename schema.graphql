@@ -318,6 +318,18 @@ type AuthOkResult implements Receipt {
 	ok: Boolean!
 }
 """
+What a promotion gives: credit, or a percent or an amount off the plan charges for some months.
+"""
+type Benefit {
+	amountOffCents: Int
+	creditCents: Int
+	"""
+	How many months a discount lasts; null for good.
+	"""
+	months: Int
+	percentOff: Int
+}
+"""
 What is given to an account: credit, or a percent or an amount off its plan charges for some months.
 """
 input BenefitInput {
@@ -613,6 +625,30 @@ input CreateOAuthClientInput {
 input CreatePlatformRoleInput {
 	name: String!
 	permissions: [String!]!
+}
+"""
+A new promotion.
+"""
+input CreatePromotionInput {
+	benefit: BenefitInput!
+	"""
+	Letters, digits and dashes, 3 to 32; omit to generate one.
+	"""
+	code: String
+	"""
+	When it stops working; omit for never.
+	"""
+	expiresAt: DateTime
+	"""
+	The most uses; omit for no cap.
+	"""
+	maxRedemptions: Int
+	name: String!
+	"""
+	Limits a plan change code to these plans; omit for any plan.
+	"""
+	planIds: [ID!]
+	redeemableAt: [RedeemPlace!]!
 }
 input CreateRecordInput {
 	data: JSON!
@@ -1145,6 +1181,10 @@ type Mutation {
 	createPlanFromCopy(planId: ID!): Plan!
 	createPlatformGroup(name: String!): PlatformGroup!
 	createPlatformRole(input: CreatePlatformRoleInput!): PlatformRole!
+	"""
+	Creates a promotion; its code is never reused, so it can be ended but not changed or deleted.
+	"""
+	createPromotion(input: CreatePromotionInput!): Promotion!
 	createRecord(input: CreateRecordInput!): Record!
 	createRole(input: CreateRoleInput!): Role!
 	createSiteArchiveDeployment(applicationId: ID!, archive: SiteArchiveInput!, environmentId: ID, spaFallback: Boolean = true): CreateSiteArchiveDeploymentPayload!
@@ -1198,6 +1238,10 @@ type Mutation {
 	Ends this discount now. Plan charges already opened keep what it took off them.
 	"""
 	endDiscount(clientId: ID!, discountId: ID!): AccountBillingAdmin!
+	"""
+	Ends the promotion: its code stops working, and the accounts that used it keep what it gave.
+	"""
+	endPromotion(id: ID!): Promotion!
 	"""
 	Adds credit to the account, spent before its card on plan charges and top-ups.
 	"""
@@ -1284,7 +1328,12 @@ type Mutation {
 	setEnvironmentRedirectUris(input: SetEnvironmentRedirectUrisInput!): Environment!
 	setFeedbackSetting(autoSend: Boolean!): FeedbackSetting!
 	setFeedbackStatus(id: ID!, note: String, status: FeedbackStatus!): OperatorFeedback!
-	setPayAsYouGo(enabled: Boolean!, minimumBalanceCents: Int!, topUpCents: Int!): PayAsYouGo!
+	setPayAsYouGo(enabled: Boolean!, minimumBalanceCents: Int!,
+		"""
+		A promotion code to redeem as pay as you go is turned on; refused when it isn't being turned on.
+		"""
+		promotionCode: String
+	topUpCents: Int!): PayAsYouGo!
 	setPlanEndDate(endsAt: DateTime!, id: ID!): Plan!
 	"""
 	Takes a site down or brings it back. On SITE_ROUTES_PENDING the change is recorded but the edge may not reflect it yet. Calling this again with the same arguments, or the daily reconcile, finishes the route write.
@@ -1671,6 +1720,112 @@ type PlatformRolePage {
 	items: [PlatformRole!]!
 	pageInfo: PageInfo!
 }
+"""
+A code an operator gives out, which grants credit or a discount when an account redeems it.
+"""
+type Promotion {
+	benefit: Benefit!
+	code: String!
+	createdAt: DateTime!
+	endedAt: DateTime
+	expiresAt: DateTime
+	id: ID!
+	"""
+	The page that opens the right form with the code filled in.
+	"""
+	link: String!
+	"""
+	The most uses; null for no cap.
+	"""
+	maxRedemptions: Int
+	name: String!
+	"""
+	The live plans a code is limited to; none, with no unavailable plans, means any plan.
+	"""
+	plans: [PromotionPlan!]!
+	redeemableAt: [RedeemPlace!]!
+	redemptionCount: Int!
+	"""
+	A page of the accounts that redeemed it, newest first.
+	"""
+	redemptions(page: PageInput! = {page:0,pageSize:20}): PromotionRedemptionPage!
+	status: PromotionStatus!
+	"""
+	How many of the plans it is limited to no longer exist; 0 with no plans means any plan.
+	"""
+	unavailablePlanCount: Int!
+}
+"""
+What redeeming a promotion code would do for the account now, or why it can't.
+"""
+type PromotionCheck {
+	benefit: Benefit
+	"""
+	The benefit in a line, such as "$10.00 credit".
+	"""
+	description: String
+	ok: Boolean!
+	refusal: PromotionRefusal
+	"""
+	For pay as you go, what the first top-up charges the card today after credit; null for any other place or without the top-up and minimum balance.
+	"""
+	todayCents: Int
+}
+"""
+Where a promotion link sends the customer, or why its code works nowhere for them.
+"""
+type PromotionLanding {
+	ok: Boolean!
+	place: RedeemPlace
+	refusal: PromotionRefusal
+}
+type PromotionPage {
+	items: [Promotion!]!
+	pageInfo: PageInfo!
+}
+"""
+A plan a promotion's code is limited to.
+"""
+type PromotionPlan {
+	id: ID!
+	name: String!
+}
+"""
+One account's use of a promotion.
+"""
+type PromotionRedemption {
+	clientName: String!
+	createdAt: DateTime!
+	id: ID!
+	place: RedeemPlace!
+}
+type PromotionRedemptionPage {
+	items: [PromotionRedemption!]!
+	pageInfo: PageInfo!
+}
+"""
+Why a promotion code is refused, in the order the rules are checked.
+"""
+enum PromotionRefusal {
+	already_redeemed
+	discount_active
+	downgrade
+	ended
+	expired
+	not_found
+	plan_not_eligible
+	used_up
+	wrong_place
+}
+"""
+Whether a promotion can be redeemed: active, or ended by an operator, expired or used up.
+"""
+enum PromotionStatus {
+	active
+	ended
+	expired
+	used_up
+}
 input PurgeErasedAccountInput {
 	id: ID!
 }
@@ -1776,6 +1931,37 @@ type Query {
 	platformRoleAssignments(userId: ID): [PlatformRoleAssignment!]!
 	platformRolePage(page: PageInput! = {page:0,pageSize:20}): PlatformRolePage!
 	platformRoles: [PlatformRole!]!
+	"""
+	One promotion with the accounts that redeemed it.
+	"""
+	promotion(id: ID!): Promotion
+	"""
+	What a promotion code would do for the account if redeemed at this place, without redeeming it; needs `client.access.manage`, and `client.usage.view` too at the pay as you go place.
+	"""
+	promotionCheck(code: String!,
+		"""
+		The pay as you go minimum balance being set, so the check knows whether a top-up opens.
+		"""
+		minimumBalanceCents: Int
+	place: RedeemPlace!,
+		"""
+		The plan being changed to, for the plan change place.
+		"""
+		planId: ID
+
+		"""
+		The pay as you go top-up being set, so the check can price the first top-up.
+		"""
+		topUpCents: Int
+	): PromotionCheck!
+	"""
+	The form a promotion link opens for the account: pay as you go while it is available here, off for the account and the caller also holds `client.usage.view`, then a plan change; needs only `client.access.manage`.
+	"""
+	promotionLanding(code: String!): PromotionLanding!
+	"""
+	A page of promotions, newest first, with each one's use count.
+	"""
+	promotions(page: PageInput! = {page:0,pageSize:20}): PromotionPage!
 	record(entityId: ID!, id: ID!): Record
 	recordAccess(recordId: ID!): RecordAccess!
 	recordAccessExplanation(recordId: ID!, userId: ID!): RecordAccessExplanation!
@@ -1962,6 +2148,14 @@ type RecordVersion {
 type RecordVersionPage {
 	items: [RecordVersion!]!
 	pageInfo: PageInfo!
+}
+"""
+Where a promotion code is redeemed.
+"""
+enum RedeemPlace {
+	pay_as_you_go
+	plan_change
+	sign_up
 }
 """
 At least one of dataImportId and appTenantId. With both, only that tenant's invitations from that import.

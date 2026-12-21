@@ -250,6 +250,10 @@ type Application implements Deletable {
 	endpoints: ApplicationEndpoints!
 	environments: [Environment!]!
 	id: ID!
+	"""
+	How many days an agent's sign-in to the application's MCP server lasts, from 1 to 365, counted from the sign-in. Refreshing never extends it.
+	"""
+	mcpSignInDays: Int!
 	name: String!
 	site: Site
 	updatedAt: DateTime!
@@ -1373,6 +1377,7 @@ type Mutation {
 	updateEnumType(input: UpdateEnumTypeInput!): EnumType!
 	updateField(input: UpdateFieldInput!): Field!
 	updateInvitation(input: UpdateInvitationInput!): ApplicationInvitation!
+	updateMcpSignIn(input: UpdateMcpSignInInput!): Application!
 	updateOAuthClient(input: UpdateOAuthClientInput!): OAuthClient!
 	updatePlatformRole(input: UpdatePlatformRoleInput!): PlatformRole!
 	updateRecord(input: UpdateRecordInput!): Record!
@@ -2500,6 +2505,9 @@ input UpdateInvitationInput {
 	groupIds: [ID!]!
 	id: ID!
 	roleIds: [ID!]!
+}
+input UpdateMcpSignInInput {
+	signInDays: Int!
 }
 input UpdateOAuthClientInput {
 	alwaysAllowChanges: Boolean

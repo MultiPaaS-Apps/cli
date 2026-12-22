@@ -124,7 +124,7 @@ func run(args []string, env environment) int {
 		return list, func(out io.Writer) {
 			table(out, "CLIENT\tNAME\tID", list, func(a app) string { return a.ClientName + "\t" + a.Name + "\t" + a.ID })
 		}, err
-	}), appsCreate(command), appsDelete(command), appsMCPURL(command))
+	}), appsCreate(command), appsDelete(command), appsMCPURL(command), appsMCPSignIn(command))
 
 	var appID, envID string
 	var includeDeleted, includeRetired bool

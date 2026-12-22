@@ -93,6 +93,8 @@ type fakeMultiPaaS struct {
 	deployerSeq                  int                         // deployers created so far; ids are never reused
 	secretSeq                    int                         // app identity secrets created so far; ids are never reused
 	noManageOAuth                bool                        // the signed-in user lacks application.manage_oauth
+	mcpSignInDays                map[string]int              // application id -> how long agents stay signed in to its MCP server; absent means 7
+	mcpApplicationNull           bool                        // McpSignIn answers application: null, as the server does for an application the caller cannot see
 	scopedEnvNull                bool                        // an app-tenant-level read returns the app-tenant's environment as null
 	removeNoData                 bool                        // removeEnvironment, deleteAppTenant and deleteApplication answer HTTP 200 with {"data":null} and no errors
 	deleteNoDate                 bool                        // deleteEnvironment, deleteAppTenant and deleteApplication answer without destroysAt
@@ -620,6 +622,8 @@ func (f *fakeMultiPaaS) answer(w http.ResponseWriter, operation, scope string, v
 		f.requestRecordFileUpload(w, variables)
 	case "OAuthClients", "CreateOAuthClient", "UpdateOAuthClient":
 		f.manageOAuth(w, operation, parts, variables)
+	case "McpSignIn", "UpdateMcpSignIn":
+		f.manageMCPSignIn(w, operation, parts, variables)
 	case "SignIns":
 		f.signInVariables = append(f.signInVariables, variables)
 		if appOf(parts) == "" || f.noManageOAuth {
@@ -1216,22 +1220,29 @@ func (f *fakeMultiPaaS) deactivateAppTenant(w http.ResponseWriter, operation str
 }
 
 // manageOAuth shares these steps with the server, in order: an application in scope
-// (requireApplication), application.manage_oauth (listing included), then the change. It does not check
-// the redirect URIs, which the server does.
+// (requireApplication), the input's signInDays range (create and update), application.manage_oauth (listing
+// included), then the change. It does not check the redirect URIs, which the server does.
 func (f *fakeMultiPaaS) manageOAuth(w http.ResponseWriter, operation string, parts []string, variables map[string]any) {
 	if operation != "OAuthClients" {
 		f.mutations = append(f.mutations, variables)
 	}
-	if appOf(parts) == "" || f.noManageOAuth {
+	input, _ := variables["input"].(map[string]any)
+	if appOf(parts) == "" {
 		graphQLRefusal(w, "UNAUTHORIZED", "unauthorized")
 		return
 	}
-	input, _ := variables["input"].(map[string]any)
+	if operation != "OAuthClients" && refuseSignInDaysRange(w, input) {
+		return
+	}
+	if f.noManageOAuth {
+		graphQLRefusal(w, "UNAUTHORIZED", "unauthorized")
+		return
+	}
 	switch operation {
 	case "OAuthClients":
 		writeData(w, map[string]any{"oauthClients": append([]map[string]any{}, f.oauthClients...)})
 	case "CreateOAuthClient":
-		created := map[string]any{"id": fmt.Sprintf("oauth-client-%d", len(f.oauthClients)+1), "name": input["name"], "redirectUris": input["redirectUris"], "alwaysAllowChanges": input["alwaysAllowChanges"] == true, "createdAt": "2026-10-11T00:00:00.000Z"}
+		created := map[string]any{"id": fmt.Sprintf("oauth-client-%d", len(f.oauthClients)+1), "name": input["name"], "redirectUris": input["redirectUris"], "alwaysAllowChanges": input["alwaysAllowChanges"] == true, "signInDays": cmp.Or(input["signInDays"], any(7)), "createdAt": "2026-10-11T00:00:00.000Z"}
 		f.oauthClients = append(f.oauthClients, created)
 		writeData(w, map[string]any{"createOAuthClient": created})
 	case "UpdateOAuthClient":
@@ -1245,9 +1256,60 @@ func (f *fakeMultiPaaS) manageOAuth(w http.ResponseWriter, operation string, par
 		if v, ok := input["alwaysAllowChanges"]; ok {
 			updated["alwaysAllowChanges"] = v
 		}
+		if v, ok := input["signInDays"]; ok {
+			updated["signInDays"] = v
+		}
 		f.oauthClients[i] = updated
 		writeData(w, map[string]any{"updateOAuthClient": updated})
 	}
+}
+
+// refuseSignInDaysRange answers the server's refusal of a signInDays outside 1 to 365, and reports whether it did.
+func refuseSignInDaysRange(w http.ResponseWriter, input map[string]any) bool {
+	days, given := input["signInDays"].(float64)
+	if !given || (days >= 1 && days <= 365) {
+		return false
+	}
+	graphQLValidation(w, "validation failed for field: signInDays", []map[string]any{{"field": "signInDays", "rule": "range", "message": "Enter a whole number of days from 1 to 365."}})
+	return true
+}
+
+// manageMCPSignIn reads an application's MCP sign-in length in its scope, and sets it, which takes the same steps as
+// manageOAuth: an application in scope, then (setting it) the range of signInDays, then application.manage_oauth.
+// The length starts at 7.
+func (f *fakeMultiPaaS) manageMCPSignIn(w http.ResponseWriter, operation string, parts []string, variables map[string]any) {
+	if operation == "UpdateMcpSignIn" {
+		f.mutations = append(f.mutations, variables)
+	}
+	appID := appOf(parts)
+	input, _ := variables["input"].(map[string]any)
+	if appID == "" {
+		graphQLRefusal(w, "UNAUTHORIZED", "unauthorized")
+		return
+	}
+	if operation == "UpdateMcpSignIn" && refuseSignInDaysRange(w, input) {
+		return
+	}
+	if operation == "UpdateMcpSignIn" && f.noManageOAuth {
+		graphQLRefusal(w, "UNAUTHORIZED", "unauthorized")
+		return
+	}
+	if operation == "McpSignIn" && f.mcpApplicationNull {
+		writeData(w, map[string]any{"application": nil})
+		return
+	}
+	if f.mcpSignInDays == nil {
+		f.mcpSignInDays = map[string]int{}
+	}
+	if operation == "UpdateMcpSignIn" {
+		f.mcpSignInDays[appID] = int(input["signInDays"].(float64))
+	}
+	shown := map[string]any{"id": appID, "name": "App " + appID, "mcpSignInDays": cmp.Or(f.mcpSignInDays[appID], 7)}
+	if operation == "UpdateMcpSignIn" {
+		writeData(w, map[string]any{"updateMcpSignIn": shown})
+		return
+	}
+	writeData(w, map[string]any{"application": shown})
 }
 
 // scopeEnvironment is the environment a scope acts in: the named one, an app-tenant's own, else its

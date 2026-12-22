@@ -2281,6 +2281,11 @@ func (v *CreateOAuthClientCreateOAuthClient) GetAlwaysAllowChanges() bool {
 	return v.OAuthClientParts.AlwaysAllowChanges
 }
 
+// GetSignInDays returns CreateOAuthClientCreateOAuthClient.SignInDays, and is useful for accessing the field via an interface.
+func (v *CreateOAuthClientCreateOAuthClient) GetSignInDays() int {
+	return v.OAuthClientParts.SignInDays
+}
+
 // GetCreatedAt returns CreateOAuthClientCreateOAuthClient.CreatedAt, and is useful for accessing the field via an interface.
 func (v *CreateOAuthClientCreateOAuthClient) GetCreatedAt() string {
 	return v.OAuthClientParts.CreatedAt
@@ -2320,6 +2325,8 @@ type __premarshalCreateOAuthClientCreateOAuthClient struct {
 
 	AlwaysAllowChanges bool `json:"alwaysAllowChanges"`
 
+	SignInDays int `json:"signInDays"`
+
 	CreatedAt string `json:"createdAt"`
 }
 
@@ -2338,6 +2345,7 @@ func (v *CreateOAuthClientCreateOAuthClient) __premarshalJSON() (*__premarshalCr
 	retval.Name = v.OAuthClientParts.Name
 	retval.RedirectUris = v.OAuthClientParts.RedirectUris
 	retval.AlwaysAllowChanges = v.OAuthClientParts.AlwaysAllowChanges
+	retval.SignInDays = v.OAuthClientParts.SignInDays
 	retval.CreatedAt = v.OAuthClientParts.CreatedAt
 	return &retval, nil
 }
@@ -6151,6 +6159,31 @@ func (v *LatestModelRevisionResponse) GetModelRevisions() LatestModelRevisionMod
 	return v.ModelRevisions
 }
 
+// McpSignInApplication includes the requested fields of the GraphQL type Application.
+type McpSignInApplication struct {
+	Id   string `json:"id"`
+	Name string `json:"name"`
+	// How many days an agent's sign-in to the application's MCP server lasts, from 1 to 365, counted from the sign-in. Refreshing never extends it.
+	McpSignInDays int `json:"mcpSignInDays"`
+}
+
+// GetId returns McpSignInApplication.Id, and is useful for accessing the field via an interface.
+func (v *McpSignInApplication) GetId() string { return v.Id }
+
+// GetName returns McpSignInApplication.Name, and is useful for accessing the field via an interface.
+func (v *McpSignInApplication) GetName() string { return v.Name }
+
+// GetMcpSignInDays returns McpSignInApplication.McpSignInDays, and is useful for accessing the field via an interface.
+func (v *McpSignInApplication) GetMcpSignInDays() int { return v.McpSignInDays }
+
+// McpSignInResponse is returned by McpSignIn on success.
+type McpSignInResponse struct {
+	Application *McpSignInApplication `json:"application"`
+}
+
+// GetApplication returns McpSignInResponse.Application, and is useful for accessing the field via an interface.
+func (v *McpSignInResponse) GetApplication() *McpSignInApplication { return v.Application }
+
 // MeMeUser includes the requested fields of the GraphQL type User.
 type MeMeUser struct {
 	Id    string  `json:"id"`
@@ -6658,7 +6691,9 @@ type OAuthClientParts struct {
 	Name               string   `json:"name"`
 	RedirectUris       []string `json:"redirectUris"`
 	AlwaysAllowChanges bool     `json:"alwaysAllowChanges"`
-	CreatedAt          string   `json:"createdAt"`
+	// How many days a sign-in through the client lasts, from 1 to 365, counted from the sign-in. Refreshing never extends it.
+	SignInDays int    `json:"signInDays"`
+	CreatedAt  string `json:"createdAt"`
 }
 
 // GetId returns OAuthClientParts.Id, and is useful for accessing the field via an interface.
@@ -6672,6 +6707,9 @@ func (v *OAuthClientParts) GetRedirectUris() []string { return v.RedirectUris }
 
 // GetAlwaysAllowChanges returns OAuthClientParts.AlwaysAllowChanges, and is useful for accessing the field via an interface.
 func (v *OAuthClientParts) GetAlwaysAllowChanges() bool { return v.AlwaysAllowChanges }
+
+// GetSignInDays returns OAuthClientParts.SignInDays, and is useful for accessing the field via an interface.
+func (v *OAuthClientParts) GetSignInDays() int { return v.SignInDays }
 
 // GetCreatedAt returns OAuthClientParts.CreatedAt, and is useful for accessing the field via an interface.
 func (v *OAuthClientParts) GetCreatedAt() string { return v.CreatedAt }
@@ -6695,6 +6733,11 @@ func (v *OAuthClientsOauthClientsOAuthClient) GetRedirectUris() []string {
 // GetAlwaysAllowChanges returns OAuthClientsOauthClientsOAuthClient.AlwaysAllowChanges, and is useful for accessing the field via an interface.
 func (v *OAuthClientsOauthClientsOAuthClient) GetAlwaysAllowChanges() bool {
 	return v.OAuthClientParts.AlwaysAllowChanges
+}
+
+// GetSignInDays returns OAuthClientsOauthClientsOAuthClient.SignInDays, and is useful for accessing the field via an interface.
+func (v *OAuthClientsOauthClientsOAuthClient) GetSignInDays() int {
+	return v.OAuthClientParts.SignInDays
 }
 
 // GetCreatedAt returns OAuthClientsOauthClientsOAuthClient.CreatedAt, and is useful for accessing the field via an interface.
@@ -6736,6 +6779,8 @@ type __premarshalOAuthClientsOauthClientsOAuthClient struct {
 
 	AlwaysAllowChanges bool `json:"alwaysAllowChanges"`
 
+	SignInDays int `json:"signInDays"`
+
 	CreatedAt string `json:"createdAt"`
 }
 
@@ -6754,6 +6799,7 @@ func (v *OAuthClientsOauthClientsOAuthClient) __premarshalJSON() (*__premarshalO
 	retval.Name = v.OAuthClientParts.Name
 	retval.RedirectUris = v.OAuthClientParts.RedirectUris
 	retval.AlwaysAllowChanges = v.OAuthClientParts.AlwaysAllowChanges
+	retval.SignInDays = v.OAuthClientParts.SignInDays
 	retval.CreatedAt = v.OAuthClientParts.CreatedAt
 	return &retval, nil
 }
@@ -10745,6 +10791,40 @@ func (v *UpdateInvitationUpdateInvitationApplicationInvitation) __premarshalJSON
 	return &retval, nil
 }
 
+type UpdateMcpSignInInput struct {
+	SignInDays int `json:"signInDays"`
+}
+
+// GetSignInDays returns UpdateMcpSignInInput.SignInDays, and is useful for accessing the field via an interface.
+func (v *UpdateMcpSignInInput) GetSignInDays() int { return v.SignInDays }
+
+// UpdateMcpSignInResponse is returned by UpdateMcpSignIn on success.
+type UpdateMcpSignInResponse struct {
+	UpdateMcpSignIn UpdateMcpSignInUpdateMcpSignInApplication `json:"updateMcpSignIn"`
+}
+
+// GetUpdateMcpSignIn returns UpdateMcpSignInResponse.UpdateMcpSignIn, and is useful for accessing the field via an interface.
+func (v *UpdateMcpSignInResponse) GetUpdateMcpSignIn() UpdateMcpSignInUpdateMcpSignInApplication {
+	return v.UpdateMcpSignIn
+}
+
+// UpdateMcpSignInUpdateMcpSignInApplication includes the requested fields of the GraphQL type Application.
+type UpdateMcpSignInUpdateMcpSignInApplication struct {
+	Id   string `json:"id"`
+	Name string `json:"name"`
+	// How many days an agent's sign-in to the application's MCP server lasts, from 1 to 365, counted from the sign-in. Refreshing never extends it.
+	McpSignInDays int `json:"mcpSignInDays"`
+}
+
+// GetId returns UpdateMcpSignInUpdateMcpSignInApplication.Id, and is useful for accessing the field via an interface.
+func (v *UpdateMcpSignInUpdateMcpSignInApplication) GetId() string { return v.Id }
+
+// GetName returns UpdateMcpSignInUpdateMcpSignInApplication.Name, and is useful for accessing the field via an interface.
+func (v *UpdateMcpSignInUpdateMcpSignInApplication) GetName() string { return v.Name }
+
+// GetMcpSignInDays returns UpdateMcpSignInUpdateMcpSignInApplication.McpSignInDays, and is useful for accessing the field via an interface.
+func (v *UpdateMcpSignInUpdateMcpSignInApplication) GetMcpSignInDays() int { return v.McpSignInDays }
+
 type UpdateOAuthClientInput struct {
 	AlwaysAllowChanges *bool    `json:"alwaysAllowChanges,omitempty"`
 	Id                 string   `json:"id"`
@@ -10799,6 +10879,11 @@ func (v *UpdateOAuthClientUpdateOAuthClient) GetAlwaysAllowChanges() bool {
 	return v.OAuthClientParts.AlwaysAllowChanges
 }
 
+// GetSignInDays returns UpdateOAuthClientUpdateOAuthClient.SignInDays, and is useful for accessing the field via an interface.
+func (v *UpdateOAuthClientUpdateOAuthClient) GetSignInDays() int {
+	return v.OAuthClientParts.SignInDays
+}
+
 // GetCreatedAt returns UpdateOAuthClientUpdateOAuthClient.CreatedAt, and is useful for accessing the field via an interface.
 func (v *UpdateOAuthClientUpdateOAuthClient) GetCreatedAt() string {
 	return v.OAuthClientParts.CreatedAt
@@ -10838,6 +10923,8 @@ type __premarshalUpdateOAuthClientUpdateOAuthClient struct {
 
 	AlwaysAllowChanges bool `json:"alwaysAllowChanges"`
 
+	SignInDays int `json:"signInDays"`
+
 	CreatedAt string `json:"createdAt"`
 }
 
@@ -10856,6 +10943,7 @@ func (v *UpdateOAuthClientUpdateOAuthClient) __premarshalJSON() (*__premarshalUp
 	retval.Name = v.OAuthClientParts.Name
 	retval.RedirectUris = v.OAuthClientParts.RedirectUris
 	retval.AlwaysAllowChanges = v.OAuthClientParts.AlwaysAllowChanges
+	retval.SignInDays = v.OAuthClientParts.SignInDays
 	retval.CreatedAt = v.OAuthClientParts.CreatedAt
 	return &retval, nil
 }
@@ -11967,6 +12055,14 @@ type __InviteMemberInput struct {
 // GetInput returns __InviteMemberInput.Input, and is useful for accessing the field via an interface.
 func (v *__InviteMemberInput) GetInput() InviteMemberInput { return v.Input }
 
+// __McpSignInInput is used internally by genqlient
+type __McpSignInInput struct {
+	Id string `json:"id"`
+}
+
+// GetId returns __McpSignInInput.Id, and is useful for accessing the field via an interface.
+func (v *__McpSignInInput) GetId() string { return v.Id }
+
 // __ModelRevisionsInput is used internally by genqlient
 type __ModelRevisionsInput struct {
 	Page PageInput `json:"page"`
@@ -12412,6 +12508,14 @@ type __UpdateInvitationInput struct {
 
 // GetInput returns __UpdateInvitationInput.Input, and is useful for accessing the field via an interface.
 func (v *__UpdateInvitationInput) GetInput() UpdateInvitationInput { return v.Input }
+
+// __UpdateMcpSignInInput is used internally by genqlient
+type __UpdateMcpSignInInput struct {
+	Input UpdateMcpSignInInput `json:"input"`
+}
+
+// GetInput returns __UpdateMcpSignInInput.Input, and is useful for accessing the field via an interface.
+func (v *__UpdateMcpSignInInput) GetInput() UpdateMcpSignInInput { return v.Input }
 
 // __UpdateOAuthClientInput is used internally by genqlient
 type __UpdateOAuthClientInput struct {
@@ -13712,6 +13816,7 @@ fragment OAuthClientParts on OAuthClient {
 	name
 	redirectUris
 	alwaysAllowChanges
+	signInDays
 	createdAt
 }
 `
@@ -15297,6 +15402,42 @@ func LatestModelRevision(
 	return data_, err_
 }
 
+// The query executed by McpSignIn.
+const McpSignIn_Operation = `
+query McpSignIn ($id: ID!) {
+	application(id: $id) {
+		id
+		name
+		mcpSignInDays
+	}
+}
+`
+
+func McpSignIn(
+	ctx_ context.Context,
+	client_ graphql.Client,
+	id string,
+) (data_ *McpSignInResponse, err_ error) {
+	req_ := &graphql.Request{
+		OpName: "McpSignIn",
+		Query:  McpSignIn_Operation,
+		Variables: &__McpSignInInput{
+			Id: id,
+		},
+	}
+
+	data_ = &McpSignInResponse{}
+	resp_ := &graphql.Response{Data: data_}
+
+	err_ = client_.MakeRequest(
+		ctx_,
+		req_,
+		resp_,
+	)
+
+	return data_, err_
+}
+
 // The query executed by Me.
 const Me_Operation = `
 query Me {
@@ -15539,6 +15680,7 @@ fragment OAuthClientParts on OAuthClient {
 	name
 	redirectUris
 	alwaysAllowChanges
+	signInDays
 	createdAt
 }
 `
@@ -17550,6 +17692,42 @@ func UpdateInvitation(
 	return data_, err_
 }
 
+// The mutation executed by UpdateMcpSignIn.
+const UpdateMcpSignIn_Operation = `
+mutation UpdateMcpSignIn ($input: UpdateMcpSignInInput!) {
+	updateMcpSignIn(input: $input) {
+		id
+		name
+		mcpSignInDays
+	}
+}
+`
+
+func UpdateMcpSignIn(
+	ctx_ context.Context,
+	client_ graphql.Client,
+	input UpdateMcpSignInInput,
+) (data_ *UpdateMcpSignInResponse, err_ error) {
+	req_ := &graphql.Request{
+		OpName: "UpdateMcpSignIn",
+		Query:  UpdateMcpSignIn_Operation,
+		Variables: &__UpdateMcpSignInInput{
+			Input: input,
+		},
+	}
+
+	data_ = &UpdateMcpSignInResponse{}
+	resp_ := &graphql.Response{Data: data_}
+
+	err_ = client_.MakeRequest(
+		ctx_,
+		req_,
+		resp_,
+	)
+
+	return data_, err_
+}
+
 // The mutation executed by UpdateOAuthClient.
 const UpdateOAuthClient_Operation = `
 mutation UpdateOAuthClient ($input: UpdateOAuthClientInput!) {
@@ -17562,6 +17740,7 @@ fragment OAuthClientParts on OAuthClient {
 	name
 	redirectUris
 	alwaysAllowChanges
+	signInDays
 	createdAt
 }
 `

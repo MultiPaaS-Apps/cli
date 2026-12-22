@@ -1486,6 +1486,10 @@ type PayAsYouGo {
 	lastMonthOverage: [PayAsYouGoOverage!]!
 	minimumBalanceCents: Int
 	overage: [PayAsYouGoOverage!]!
+	"""
+	Why pay as you go can't be turned off now: the account is on, or has a move scheduled to, a shared plan with no monthly price, which pay as you go bills. Null when it can be turned off.
+	"""
+	staysOnReason: String
 	topUpCents: Int
 }
 """

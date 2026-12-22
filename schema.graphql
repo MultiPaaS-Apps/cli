@@ -493,6 +493,15 @@ type ClientRoleAssignment implements AccessGrant {
 	role: ClientRole!
 	user: User
 }
+"""
+How a sign-up stands after its payment: COMPLETE with the new account, PENDING while Stripe settles, FAILED when the payment can be tried again, or CLOSED when the sign-up is over. The last two say why.
+"""
+type CompleteSignUpResult implements Receipt {
+	_receipt: Boolean!
+	clientId: ID
+	reason: String
+	status: SignUpCompletionStatus!
+}
 input ConfirmSignUpInput {
 	token: String!
 }
@@ -1156,6 +1165,10 @@ type Mutation {
 	cancelScheduledPlanChange: Billing!
 	changePlan(planId: ID!): PlanChange!
 	checkDataImport(importId: ID!): DataImport!
+	"""
+	Creates the account of the signed-in person's own paid sign-up, once Stripe says the payment succeeded. Safe to repeat.
+	"""
+	completeSignUp(signUpId: ID!): CompleteSignUpResult!
 	confirmSignUp(input: ConfirmSignUpInput!): ConfirmSignUpResult!
 	createAccessGroup(name: String!): AccessGroup!
 	createAppIdentity(input: CreateAppIdentityInput!): AppIdentityWithSecret!
@@ -1355,6 +1368,10 @@ type Mutation {
 	"""
 	startCardSetup: CardSetup!
 	startConversation(input: StartConversationInput!): Conversation!
+	"""
+	Prices the signed-in person's first month on a monthly plan and opens the payment that pays for it. A later call replaces an earlier one.
+	"""
+	startSignUpCheckout(input: StartSignUpCheckoutInput!): SignUpCheckout!
 	submitFeedback(input: SubmitFeedbackInput!): Feedback!
 	"""
 	Makes a signed-in account on this browser the one a new tab opens as.
@@ -2337,6 +2354,21 @@ type SignInToken {
 	revokedAt: DateTime
 	revokedReason: SignInEndReason
 }
+type SignUpCheckout implements Receipt {
+	_receipt: Boolean!
+	"""
+	The payment form's secret for this sign-up.
+	"""
+	clientSecret: String!
+	signUpId: ID!
+	todayCharge: TodayCharge!
+}
+enum SignUpCompletionStatus {
+	CLOSED
+	COMPLETE
+	FAILED
+	PENDING
+}
 """
 The plans a new account can choose, and whether sign-up is open on this stage.
 """
@@ -2404,6 +2436,16 @@ enum SortDirection {
 input StartConversationInput {
 	title: String
 }
+input StartSignUpCheckoutInput {
+	minimumBalanceCents: Int
+	"""
+	Blank means none: the account is then named for the person.
+	"""
+	organization: String
+	planId: ID!
+	topUpCents: Int
+	yourName: String!
+}
 input SubmitFeedbackInput {
 	aboutApplication: Boolean
 	apiVersion: String
@@ -2429,6 +2471,17 @@ type TenantOption {
 	applicationId: ID
 	client: Client!
 	member: Boolean!
+}
+"""
+What a sign-up pays today: each line and their total.
+"""
+type TodayCharge {
+	lines: [TodayChargeLine!]!
+	totalCents: Int!
+}
+type TodayChargeLine {
+	amountCents: Int!
+	label: String!
 }
 type TurnStep {
 	aiTurn: AiTurn!

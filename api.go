@@ -349,7 +349,7 @@ func previousOwnerOf(extension any) *previousOwner {
 	return &owner
 }
 
-// problemsOf reads a WORKFLOW_INVALID refusal's problems extension; one that does not decode is dropped.
+// problemsOf reads an ACTION_INVALID refusal's problems extension; one that does not decode is dropped.
 func problemsOf(extension any) []problem {
 	data, err := json.Marshal(extension)
 	if err != nil {

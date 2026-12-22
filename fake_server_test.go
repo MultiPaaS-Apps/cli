@@ -110,10 +110,10 @@ type fakeMultiPaaS struct {
 	assignments                  []map[string]any            // role assignments: id, roleId, userId, appTenant
 	roleSeq                      int                         // roles created so far; ids are never reused
 	assignmentSeq                int                         // assignments created so far; ids are never reused
-	workflows                    []map[string]any            // the application's live workflows, as the API shows them
-	workflowSeq                  int                         // workflows created so far; ids are never reused
-	workflowReads                []map[string]any            // the variables of each Workflows and WorkflowRuns query, with the scope it was sent in
-	workflowRuns                 []map[string]any            // runs of every workflow, each with a workflowId; newest first, as the API lists them
+	actions                      []map[string]any            // the application's live actions, as the API shows them
+	actionSeq                    int                         // actions created so far; ids are never reused
+	actionReads                  []map[string]any            // the variables of each Actions and ActionRuns query, with the scope it was sent in
+	actionRuns                   []map[string]any            // runs of every action, each with an actionId; newest first, as the API lists them
 
 	imports          map[string]*fakeImport // import id -> its state
 	uploads          map[string]fakeUpload  // File id -> what its PUT received
@@ -658,8 +658,8 @@ func (f *fakeMultiPaaS) answer(w http.ResponseWriter, operation, scope string, v
 		f.manageDeployers(w, operation, variables)
 	case "Roles", "PermissionCatalog", "CreateRole", "UpdateRole", "RoleAssignments", "AssignRole", "UnassignRole":
 		f.manageRoles(w, operation, parts, variables)
-	case "Workflows", "CreateWorkflow", "UpdateWorkflow", "DeleteWorkflow", "WorkflowRuns":
-		f.manageWorkflows(w, operation, parts, variables)
+	case "Actions", "CreateAction", "UpdateAction", "DeleteAction", "ActionRuns":
+		f.manageActions(w, operation, parts, variables)
 	case "CreateDataImport", "AddDataImportFile", "RemoveDataImportFile", "CheckDataImport", "RunDataImport", "DeleteDataImport", "DataImport":
 		f.dataImport(w, operation, parts, variables)
 	case "ImportInvitations", "TenantInvitations", "ReissueImportInvitations":
@@ -1477,13 +1477,13 @@ func (f *fakeMultiPaaS) manageAppIdentity(w http.ResponseWriter, operation strin
 	}
 }
 
-// workflowKey is the server's rule for a workflow's key.
-var workflowKey = regexp.MustCompile(`^[a-z][a-zA-Z0-9]{0,62}$`)
+// actionKey is the server's rule for an action's key.
+var actionKey = regexp.MustCompile(`^[a-z][a-zA-Z0-9]{0,62}$`)
 
-// manageWorkflows serves the application's workflows. A definition with no steps is refused with WORKFLOW_INVALID
+// manageActions serves the application's actions. A definition with no steps is refused with ACTION_INVALID
 // and the problems that name it, as the server refuses one.
-func (f *fakeMultiPaaS) manageWorkflows(w http.ResponseWriter, operation string, parts []string, variables map[string]any) {
-	write := operation != "Workflows" && operation != "WorkflowRuns"
+func (f *fakeMultiPaaS) manageActions(w http.ResponseWriter, operation string, parts []string, variables map[string]any) {
+	write := operation != "Actions" && operation != "ActionRuns"
 	if write {
 		f.mutations = append(f.mutations, variables)
 	} else {
@@ -1492,20 +1492,20 @@ func (f *fakeMultiPaaS) manageWorkflows(w http.ResponseWriter, operation string,
 			read = map[string]any{}
 		}
 		read["scope"] = strings.Join(parts, "/")
-		f.workflowReads = append(f.workflowReads, read)
+		f.actionReads = append(f.actionReads, read)
 	}
 	if (appOf(parts) == "" && !strings.HasPrefix(parts[0], "env:")) || (write && f.noManageApp) {
 		graphQLRefusal(w, "UNAUTHORIZED", "unauthorized")
 		return
 	}
 	indexOf := func(id any) int {
-		return slices.IndexFunc(f.workflows, func(row map[string]any) bool { return row["id"] == id })
+		return slices.IndexFunc(f.actions, func(row map[string]any) bool { return row["id"] == id })
 	}
 	described := func(id string, definition map[string]any) (map[string]any, bool) {
 		steps, _ := definition["steps"].([]any)
 		problems := []map[string]any{}
-		if key, _ := definition["key"].(string); !workflowKey.MatchString(key) {
-			problems = append(problems, map[string]any{"path": "key", "message": "Invalid string: must match pattern " + workflowKey.String()})
+		if key, _ := definition["key"].(string); !actionKey.MatchString(key) {
+			problems = append(problems, map[string]any{"path": "key", "message": "Invalid string: must match pattern " + actionKey.String()})
 		}
 		if _, ok := definition["runAs"].(map[string]any); !ok {
 			problems = append(problems, map[string]any{"path": "runAs", "message": "Invalid input: expected object, received undefined"})
@@ -1523,7 +1523,7 @@ func (f *fakeMultiPaaS) manageWorkflows(w http.ResponseWriter, operation string,
 			for _, p := range problems {
 				lines = append(lines, fmt.Sprint(p["path"], ": ", p["message"]))
 			}
-			graphQLRefusalWith(w, "WORKFLOW_INVALID", "this workflow is not valid: "+strings.Join(lines, "; "), map[string]any{"problems": problems})
+			graphQLRefusalWith(w, "ACTION_INVALID", "this action is not valid: "+strings.Join(lines, "; "), map[string]any{"problems": problems})
 			return nil, false
 		}
 		shownSteps := []map[string]any{}
@@ -1538,15 +1538,15 @@ func (f *fakeMultiPaaS) manageWorkflows(w http.ResponseWriter, operation string,
 	}
 	definition, _ := variables["definition"].(map[string]any)
 	switch operation {
-	case "Workflows":
-		writeData(w, map[string]any{"workflows": f.workflows})
-	case "WorkflowRuns":
+	case "Actions":
+		writeData(w, map[string]any{"actions": f.actions})
+	case "ActionRuns":
 		page, _ := variables["page"].(map[string]any)
 		size, _ := page["pageSize"].(float64)
 		number, _ := page["page"].(float64)
 		mine := []map[string]any{}
-		for _, run := range f.workflowRuns {
-			if run["workflowId"] == variables["workflowId"] {
+		for _, run := range f.actionRuns {
+			if run["actionId"] == variables["actionId"] {
 				mine = append(mine, run)
 			}
 		}
@@ -1555,49 +1555,49 @@ func (f *fakeMultiPaaS) manageWorkflows(w http.ResponseWriter, operation string,
 		items := []map[string]any{}
 		for _, run := range mine[from:to] {
 			shown := maps.Clone(run)
-			delete(shown, "workflowId")
+			delete(shown, "actionId")
 			items = append(items, shown)
 		}
-		writeData(w, map[string]any{"workflowRuns": map[string]any{"items": items, "pageInfo": map[string]any{"hasMore": to < len(mine)}}})
-	case "CreateWorkflow":
+		writeData(w, map[string]any{"actionRuns": map[string]any{"items": items, "pageInfo": map[string]any{"hasMore": to < len(mine)}}})
+	case "CreateAction":
 		if variables["dryRun"] == true {
-			if row, ok := described("workflow-unsaved", definition); ok {
-				writeData(w, map[string]any{"createWorkflow": row})
+			if row, ok := described("action-unsaved", definition); ok {
+				writeData(w, map[string]any{"createAction": row})
 			}
 			return
 		}
-		f.workflowSeq++
-		row, ok := described(fmt.Sprintf("workflow-%d", f.workflowSeq), definition)
+		f.actionSeq++
+		row, ok := described(fmt.Sprintf("action-%d", f.actionSeq), definition)
 		if !ok {
 			return
 		}
-		f.workflows = append(f.workflows, row)
-		writeData(w, map[string]any{"createWorkflow": row})
-	case "UpdateWorkflow":
+		f.actions = append(f.actions, row)
+		writeData(w, map[string]any{"createAction": row})
+	case "UpdateAction":
 		i := indexOf(variables["id"])
 		if i < 0 {
-			graphQLRefusal(w, "NOT_FOUND", "workflow not found")
+			graphQLRefusal(w, "NOT_FOUND", "action not found")
 			return
 		}
-		row, ok := described(f.workflows[i]["id"].(string), definition)
+		row, ok := described(f.actions[i]["id"].(string), definition)
 		if !ok {
 			return
 		}
 		if variables["dryRun"] == true {
-			writeData(w, map[string]any{"updateWorkflow": row})
+			writeData(w, map[string]any{"updateAction": row})
 			return
 		}
-		f.workflows[i] = row
-		writeData(w, map[string]any{"updateWorkflow": row})
-	case "DeleteWorkflow":
+		f.actions[i] = row
+		writeData(w, map[string]any{"updateAction": row})
+	case "DeleteAction":
 		i := indexOf(variables["id"])
 		if i < 0 {
-			graphQLRefusal(w, "NOT_FOUND", "workflow not found")
+			graphQLRefusal(w, "NOT_FOUND", "action not found")
 			return
 		}
-		row := f.workflows[i]
-		f.workflows = slices.Delete(f.workflows, i, i+1)
-		writeData(w, map[string]any{"deleteWorkflow": row})
+		row := f.actions[i]
+		f.actions = slices.Delete(f.actions, i, i+1)
+		writeData(w, map[string]any{"deleteAction": row})
 	}
 }
 

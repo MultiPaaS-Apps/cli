@@ -9,6 +9,322 @@ import (
 	"github.com/Khan/genqlient/graphql"
 )
 
+// ActionParts includes the GraphQL fields of Action requested by the fragment ActionParts.
+type ActionParts struct {
+	Id          string                       `json:"id"`
+	Key         string                       `json:"key"`
+	Name        string                       `json:"name"`
+	Description string                       `json:"description"`
+	Trigger     json.RawMessage              `json:"trigger"`
+	RunAs       json.RawMessage              `json:"runAs"`
+	Definition  json.RawMessage              `json:"definition"`
+	Steps       []ActionPartsStepsActionStep `json:"steps"`
+}
+
+// GetId returns ActionParts.Id, and is useful for accessing the field via an interface.
+func (v *ActionParts) GetId() string { return v.Id }
+
+// GetKey returns ActionParts.Key, and is useful for accessing the field via an interface.
+func (v *ActionParts) GetKey() string { return v.Key }
+
+// GetName returns ActionParts.Name, and is useful for accessing the field via an interface.
+func (v *ActionParts) GetName() string { return v.Name }
+
+// GetDescription returns ActionParts.Description, and is useful for accessing the field via an interface.
+func (v *ActionParts) GetDescription() string { return v.Description }
+
+// GetTrigger returns ActionParts.Trigger, and is useful for accessing the field via an interface.
+func (v *ActionParts) GetTrigger() json.RawMessage { return v.Trigger }
+
+// GetRunAs returns ActionParts.RunAs, and is useful for accessing the field via an interface.
+func (v *ActionParts) GetRunAs() json.RawMessage { return v.RunAs }
+
+// GetDefinition returns ActionParts.Definition, and is useful for accessing the field via an interface.
+func (v *ActionParts) GetDefinition() json.RawMessage { return v.Definition }
+
+// GetSteps returns ActionParts.Steps, and is useful for accessing the field via an interface.
+func (v *ActionParts) GetSteps() []ActionPartsStepsActionStep { return v.Steps }
+
+// ActionPartsStepsActionStep includes the requested fields of the GraphQL type ActionStep.
+type ActionPartsStepsActionStep struct {
+	Key         string `json:"key"`
+	Name        string `json:"name"`
+	Description string `json:"description"`
+	Kind        string `json:"kind"`
+}
+
+// GetKey returns ActionPartsStepsActionStep.Key, and is useful for accessing the field via an interface.
+func (v *ActionPartsStepsActionStep) GetKey() string { return v.Key }
+
+// GetName returns ActionPartsStepsActionStep.Name, and is useful for accessing the field via an interface.
+func (v *ActionPartsStepsActionStep) GetName() string { return v.Name }
+
+// GetDescription returns ActionPartsStepsActionStep.Description, and is useful for accessing the field via an interface.
+func (v *ActionPartsStepsActionStep) GetDescription() string { return v.Description }
+
+// GetKind returns ActionPartsStepsActionStep.Kind, and is useful for accessing the field via an interface.
+func (v *ActionPartsStepsActionStep) GetKind() string { return v.Kind }
+
+type ActionRunStatus string
+
+const (
+	ActionRunStatusFailed    ActionRunStatus = "FAILED"
+	ActionRunStatusQueued    ActionRunStatus = "QUEUED"
+	ActionRunStatusRunning   ActionRunStatus = "RUNNING"
+	ActionRunStatusSucceeded ActionRunStatus = "SUCCEEDED"
+)
+
+var AllActionRunStatus = []ActionRunStatus{
+	ActionRunStatusFailed,
+	ActionRunStatusQueued,
+	ActionRunStatusRunning,
+	ActionRunStatusSucceeded,
+}
+
+// ActionRunsActionRunsActionRunPage includes the requested fields of the GraphQL type ActionRunPage.
+type ActionRunsActionRunsActionRunPage struct {
+	Items    []ActionRunsActionRunsActionRunPageItemsActionRun `json:"items"`
+	PageInfo ActionRunsActionRunsActionRunPagePageInfo         `json:"pageInfo"`
+}
+
+// GetItems returns ActionRunsActionRunsActionRunPage.Items, and is useful for accessing the field via an interface.
+func (v *ActionRunsActionRunsActionRunPage) GetItems() []ActionRunsActionRunsActionRunPageItemsActionRun {
+	return v.Items
+}
+
+// GetPageInfo returns ActionRunsActionRunsActionRunPage.PageInfo, and is useful for accessing the field via an interface.
+func (v *ActionRunsActionRunsActionRunPage) GetPageInfo() ActionRunsActionRunsActionRunPagePageInfo {
+	return v.PageInfo
+}
+
+// ActionRunsActionRunsActionRunPageItemsActionRun includes the requested fields of the GraphQL type ActionRun.
+type ActionRunsActionRunsActionRunPageItemsActionRun struct {
+	Id             string                                                                    `json:"id"`
+	Status         ActionRunStatus                                                           `json:"status"`
+	TriggerKind    string                                                                    `json:"triggerKind"`
+	Trigger        json.RawMessage                                                           `json:"trigger"`
+	RunAs          *ActionRunsActionRunsActionRunPageItemsActionRunRunAsUser                 `json:"runAs"`
+	Attempts       []ActionRunsActionRunsActionRunPageItemsActionRunAttemptsActionRunAttempt `json:"attempts"`
+	RecordsChanged int                                                                       `json:"recordsChanged"`
+	CreatedAt      string                                                                    `json:"createdAt"`
+	FinishedAt     *string                                                                   `json:"finishedAt"`
+}
+
+// GetId returns ActionRunsActionRunsActionRunPageItemsActionRun.Id, and is useful for accessing the field via an interface.
+func (v *ActionRunsActionRunsActionRunPageItemsActionRun) GetId() string { return v.Id }
+
+// GetStatus returns ActionRunsActionRunsActionRunPageItemsActionRun.Status, and is useful for accessing the field via an interface.
+func (v *ActionRunsActionRunsActionRunPageItemsActionRun) GetStatus() ActionRunStatus {
+	return v.Status
+}
+
+// GetTriggerKind returns ActionRunsActionRunsActionRunPageItemsActionRun.TriggerKind, and is useful for accessing the field via an interface.
+func (v *ActionRunsActionRunsActionRunPageItemsActionRun) GetTriggerKind() string {
+	return v.TriggerKind
+}
+
+// GetTrigger returns ActionRunsActionRunsActionRunPageItemsActionRun.Trigger, and is useful for accessing the field via an interface.
+func (v *ActionRunsActionRunsActionRunPageItemsActionRun) GetTrigger() json.RawMessage {
+	return v.Trigger
+}
+
+// GetRunAs returns ActionRunsActionRunsActionRunPageItemsActionRun.RunAs, and is useful for accessing the field via an interface.
+func (v *ActionRunsActionRunsActionRunPageItemsActionRun) GetRunAs() *ActionRunsActionRunsActionRunPageItemsActionRunRunAsUser {
+	return v.RunAs
+}
+
+// GetAttempts returns ActionRunsActionRunsActionRunPageItemsActionRun.Attempts, and is useful for accessing the field via an interface.
+func (v *ActionRunsActionRunsActionRunPageItemsActionRun) GetAttempts() []ActionRunsActionRunsActionRunPageItemsActionRunAttemptsActionRunAttempt {
+	return v.Attempts
+}
+
+// GetRecordsChanged returns ActionRunsActionRunsActionRunPageItemsActionRun.RecordsChanged, and is useful for accessing the field via an interface.
+func (v *ActionRunsActionRunsActionRunPageItemsActionRun) GetRecordsChanged() int {
+	return v.RecordsChanged
+}
+
+// GetCreatedAt returns ActionRunsActionRunsActionRunPageItemsActionRun.CreatedAt, and is useful for accessing the field via an interface.
+func (v *ActionRunsActionRunsActionRunPageItemsActionRun) GetCreatedAt() string { return v.CreatedAt }
+
+// GetFinishedAt returns ActionRunsActionRunsActionRunPageItemsActionRun.FinishedAt, and is useful for accessing the field via an interface.
+func (v *ActionRunsActionRunsActionRunPageItemsActionRun) GetFinishedAt() *string {
+	return v.FinishedAt
+}
+
+// ActionRunsActionRunsActionRunPageItemsActionRunAttemptsActionRunAttempt includes the requested fields of the GraphQL type ActionRunAttempt.
+type ActionRunsActionRunsActionRunPageItemsActionRunAttemptsActionRunAttempt struct {
+	Attempt       int             `json:"attempt"`
+	Outcome       string          `json:"outcome"`
+	FailedStepKey string          `json:"failedStepKey"`
+	Error         json.RawMessage `json:"error"`
+	StartedAt     string          `json:"startedAt"`
+	FinishedAt    string          `json:"finishedAt"`
+}
+
+// GetAttempt returns ActionRunsActionRunsActionRunPageItemsActionRunAttemptsActionRunAttempt.Attempt, and is useful for accessing the field via an interface.
+func (v *ActionRunsActionRunsActionRunPageItemsActionRunAttemptsActionRunAttempt) GetAttempt() int {
+	return v.Attempt
+}
+
+// GetOutcome returns ActionRunsActionRunsActionRunPageItemsActionRunAttemptsActionRunAttempt.Outcome, and is useful for accessing the field via an interface.
+func (v *ActionRunsActionRunsActionRunPageItemsActionRunAttemptsActionRunAttempt) GetOutcome() string {
+	return v.Outcome
+}
+
+// GetFailedStepKey returns ActionRunsActionRunsActionRunPageItemsActionRunAttemptsActionRunAttempt.FailedStepKey, and is useful for accessing the field via an interface.
+func (v *ActionRunsActionRunsActionRunPageItemsActionRunAttemptsActionRunAttempt) GetFailedStepKey() string {
+	return v.FailedStepKey
+}
+
+// GetError returns ActionRunsActionRunsActionRunPageItemsActionRunAttemptsActionRunAttempt.Error, and is useful for accessing the field via an interface.
+func (v *ActionRunsActionRunsActionRunPageItemsActionRunAttemptsActionRunAttempt) GetError() json.RawMessage {
+	return v.Error
+}
+
+// GetStartedAt returns ActionRunsActionRunsActionRunPageItemsActionRunAttemptsActionRunAttempt.StartedAt, and is useful for accessing the field via an interface.
+func (v *ActionRunsActionRunsActionRunPageItemsActionRunAttemptsActionRunAttempt) GetStartedAt() string {
+	return v.StartedAt
+}
+
+// GetFinishedAt returns ActionRunsActionRunsActionRunPageItemsActionRunAttemptsActionRunAttempt.FinishedAt, and is useful for accessing the field via an interface.
+func (v *ActionRunsActionRunsActionRunPageItemsActionRunAttemptsActionRunAttempt) GetFinishedAt() string {
+	return v.FinishedAt
+}
+
+// ActionRunsActionRunsActionRunPageItemsActionRunRunAsUser includes the requested fields of the GraphQL type User.
+type ActionRunsActionRunsActionRunPageItemsActionRunRunAsUser struct {
+	Id    string `json:"id"`
+	Email string `json:"email"`
+	Name  string `json:"name"`
+}
+
+// GetId returns ActionRunsActionRunsActionRunPageItemsActionRunRunAsUser.Id, and is useful for accessing the field via an interface.
+func (v *ActionRunsActionRunsActionRunPageItemsActionRunRunAsUser) GetId() string { return v.Id }
+
+// GetEmail returns ActionRunsActionRunsActionRunPageItemsActionRunRunAsUser.Email, and is useful for accessing the field via an interface.
+func (v *ActionRunsActionRunsActionRunPageItemsActionRunRunAsUser) GetEmail() string { return v.Email }
+
+// GetName returns ActionRunsActionRunsActionRunPageItemsActionRunRunAsUser.Name, and is useful for accessing the field via an interface.
+func (v *ActionRunsActionRunsActionRunPageItemsActionRunRunAsUser) GetName() string { return v.Name }
+
+// ActionRunsActionRunsActionRunPagePageInfo includes the requested fields of the GraphQL type PageInfo.
+type ActionRunsActionRunsActionRunPagePageInfo struct {
+	HasMore bool `json:"hasMore"`
+}
+
+// GetHasMore returns ActionRunsActionRunsActionRunPagePageInfo.HasMore, and is useful for accessing the field via an interface.
+func (v *ActionRunsActionRunsActionRunPagePageInfo) GetHasMore() bool { return v.HasMore }
+
+// ActionRunsResponse is returned by ActionRuns on success.
+type ActionRunsResponse struct {
+	ActionRuns ActionRunsActionRunsActionRunPage `json:"actionRuns"`
+}
+
+// GetActionRuns returns ActionRunsResponse.ActionRuns, and is useful for accessing the field via an interface.
+func (v *ActionRunsResponse) GetActionRuns() ActionRunsActionRunsActionRunPage { return v.ActionRuns }
+
+// ActionsActionsAction includes the requested fields of the GraphQL type Action.
+type ActionsActionsAction struct {
+	ActionParts `json:"-"`
+}
+
+// GetId returns ActionsActionsAction.Id, and is useful for accessing the field via an interface.
+func (v *ActionsActionsAction) GetId() string { return v.ActionParts.Id }
+
+// GetKey returns ActionsActionsAction.Key, and is useful for accessing the field via an interface.
+func (v *ActionsActionsAction) GetKey() string { return v.ActionParts.Key }
+
+// GetName returns ActionsActionsAction.Name, and is useful for accessing the field via an interface.
+func (v *ActionsActionsAction) GetName() string { return v.ActionParts.Name }
+
+// GetDescription returns ActionsActionsAction.Description, and is useful for accessing the field via an interface.
+func (v *ActionsActionsAction) GetDescription() string { return v.ActionParts.Description }
+
+// GetTrigger returns ActionsActionsAction.Trigger, and is useful for accessing the field via an interface.
+func (v *ActionsActionsAction) GetTrigger() json.RawMessage { return v.ActionParts.Trigger }
+
+// GetRunAs returns ActionsActionsAction.RunAs, and is useful for accessing the field via an interface.
+func (v *ActionsActionsAction) GetRunAs() json.RawMessage { return v.ActionParts.RunAs }
+
+// GetDefinition returns ActionsActionsAction.Definition, and is useful for accessing the field via an interface.
+func (v *ActionsActionsAction) GetDefinition() json.RawMessage { return v.ActionParts.Definition }
+
+// GetSteps returns ActionsActionsAction.Steps, and is useful for accessing the field via an interface.
+func (v *ActionsActionsAction) GetSteps() []ActionPartsStepsActionStep { return v.ActionParts.Steps }
+
+func (v *ActionsActionsAction) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*ActionsActionsAction
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.ActionsActionsAction = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	err = json.Unmarshal(
+		b, &v.ActionParts)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+type __premarshalActionsActionsAction struct {
+	Id string `json:"id"`
+
+	Key string `json:"key"`
+
+	Name string `json:"name"`
+
+	Description string `json:"description"`
+
+	Trigger json.RawMessage `json:"trigger"`
+
+	RunAs json.RawMessage `json:"runAs"`
+
+	Definition json.RawMessage `json:"definition"`
+
+	Steps []ActionPartsStepsActionStep `json:"steps"`
+}
+
+func (v *ActionsActionsAction) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *ActionsActionsAction) __premarshalJSON() (*__premarshalActionsActionsAction, error) {
+	var retval __premarshalActionsActionsAction
+
+	retval.Id = v.ActionParts.Id
+	retval.Key = v.ActionParts.Key
+	retval.Name = v.ActionParts.Name
+	retval.Description = v.ActionParts.Description
+	retval.Trigger = v.ActionParts.Trigger
+	retval.RunAs = v.ActionParts.RunAs
+	retval.Definition = v.ActionParts.Definition
+	retval.Steps = v.ActionParts.Steps
+	return &retval, nil
+}
+
+// ActionsResponse is returned by Actions on success.
+type ActionsResponse struct {
+	Actions []ActionsActionsAction `json:"actions"`
+}
+
+// GetActions returns ActionsResponse.Actions, and is useful for accessing the field via an interface.
+func (v *ActionsResponse) GetActions() []ActionsActionsAction { return v.Actions }
+
 // AddDataImportFileAddDataImportFileDataImportFileUpload includes the requested fields of the GraphQL type DataImportFileUpload.
 type AddDataImportFileAddDataImportFileDataImportFileUpload struct {
 	ImportFile    AddDataImportFileAddDataImportFileDataImportFileUploadImportFileDataImportFile `json:"importFile"`
@@ -1137,6 +1453,110 @@ type ConstraintsResponse struct {
 func (v *ConstraintsResponse) GetConstraints() ConstraintsConstraintsConstraintPage {
 	return v.Constraints
 }
+
+// CreateActionCreateAction includes the requested fields of the GraphQL type Action.
+type CreateActionCreateAction struct {
+	ActionParts `json:"-"`
+}
+
+// GetId returns CreateActionCreateAction.Id, and is useful for accessing the field via an interface.
+func (v *CreateActionCreateAction) GetId() string { return v.ActionParts.Id }
+
+// GetKey returns CreateActionCreateAction.Key, and is useful for accessing the field via an interface.
+func (v *CreateActionCreateAction) GetKey() string { return v.ActionParts.Key }
+
+// GetName returns CreateActionCreateAction.Name, and is useful for accessing the field via an interface.
+func (v *CreateActionCreateAction) GetName() string { return v.ActionParts.Name }
+
+// GetDescription returns CreateActionCreateAction.Description, and is useful for accessing the field via an interface.
+func (v *CreateActionCreateAction) GetDescription() string { return v.ActionParts.Description }
+
+// GetTrigger returns CreateActionCreateAction.Trigger, and is useful for accessing the field via an interface.
+func (v *CreateActionCreateAction) GetTrigger() json.RawMessage { return v.ActionParts.Trigger }
+
+// GetRunAs returns CreateActionCreateAction.RunAs, and is useful for accessing the field via an interface.
+func (v *CreateActionCreateAction) GetRunAs() json.RawMessage { return v.ActionParts.RunAs }
+
+// GetDefinition returns CreateActionCreateAction.Definition, and is useful for accessing the field via an interface.
+func (v *CreateActionCreateAction) GetDefinition() json.RawMessage { return v.ActionParts.Definition }
+
+// GetSteps returns CreateActionCreateAction.Steps, and is useful for accessing the field via an interface.
+func (v *CreateActionCreateAction) GetSteps() []ActionPartsStepsActionStep {
+	return v.ActionParts.Steps
+}
+
+func (v *CreateActionCreateAction) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*CreateActionCreateAction
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.CreateActionCreateAction = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	err = json.Unmarshal(
+		b, &v.ActionParts)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+type __premarshalCreateActionCreateAction struct {
+	Id string `json:"id"`
+
+	Key string `json:"key"`
+
+	Name string `json:"name"`
+
+	Description string `json:"description"`
+
+	Trigger json.RawMessage `json:"trigger"`
+
+	RunAs json.RawMessage `json:"runAs"`
+
+	Definition json.RawMessage `json:"definition"`
+
+	Steps []ActionPartsStepsActionStep `json:"steps"`
+}
+
+func (v *CreateActionCreateAction) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *CreateActionCreateAction) __premarshalJSON() (*__premarshalCreateActionCreateAction, error) {
+	var retval __premarshalCreateActionCreateAction
+
+	retval.Id = v.ActionParts.Id
+	retval.Key = v.ActionParts.Key
+	retval.Name = v.ActionParts.Name
+	retval.Description = v.ActionParts.Description
+	retval.Trigger = v.ActionParts.Trigger
+	retval.RunAs = v.ActionParts.RunAs
+	retval.Definition = v.ActionParts.Definition
+	retval.Steps = v.ActionParts.Steps
+	return &retval, nil
+}
+
+// CreateActionResponse is returned by CreateAction on success.
+type CreateActionResponse struct {
+	CreateAction CreateActionCreateAction `json:"createAction"`
+}
+
+// GetCreateAction returns CreateActionResponse.CreateAction, and is useful for accessing the field via an interface.
+func (v *CreateActionResponse) GetCreateAction() CreateActionCreateAction { return v.CreateAction }
 
 // CreateAppIdentityCreateAppIdentityAppIdentityWithSecret includes the requested fields of the GraphQL type AppIdentityWithSecret.
 // The GraphQL type's documentation follows.
@@ -2613,114 +3033,6 @@ func (v *CreateSiteDeploymentResponse) GetCreateSiteDeployment() CreateSiteDeplo
 	return v.CreateSiteDeployment
 }
 
-// CreateWorkflowCreateWorkflow includes the requested fields of the GraphQL type Workflow.
-type CreateWorkflowCreateWorkflow struct {
-	WorkflowParts `json:"-"`
-}
-
-// GetId returns CreateWorkflowCreateWorkflow.Id, and is useful for accessing the field via an interface.
-func (v *CreateWorkflowCreateWorkflow) GetId() string { return v.WorkflowParts.Id }
-
-// GetKey returns CreateWorkflowCreateWorkflow.Key, and is useful for accessing the field via an interface.
-func (v *CreateWorkflowCreateWorkflow) GetKey() string { return v.WorkflowParts.Key }
-
-// GetName returns CreateWorkflowCreateWorkflow.Name, and is useful for accessing the field via an interface.
-func (v *CreateWorkflowCreateWorkflow) GetName() string { return v.WorkflowParts.Name }
-
-// GetDescription returns CreateWorkflowCreateWorkflow.Description, and is useful for accessing the field via an interface.
-func (v *CreateWorkflowCreateWorkflow) GetDescription() string { return v.WorkflowParts.Description }
-
-// GetTrigger returns CreateWorkflowCreateWorkflow.Trigger, and is useful for accessing the field via an interface.
-func (v *CreateWorkflowCreateWorkflow) GetTrigger() json.RawMessage { return v.WorkflowParts.Trigger }
-
-// GetRunAs returns CreateWorkflowCreateWorkflow.RunAs, and is useful for accessing the field via an interface.
-func (v *CreateWorkflowCreateWorkflow) GetRunAs() json.RawMessage { return v.WorkflowParts.RunAs }
-
-// GetDefinition returns CreateWorkflowCreateWorkflow.Definition, and is useful for accessing the field via an interface.
-func (v *CreateWorkflowCreateWorkflow) GetDefinition() json.RawMessage {
-	return v.WorkflowParts.Definition
-}
-
-// GetSteps returns CreateWorkflowCreateWorkflow.Steps, and is useful for accessing the field via an interface.
-func (v *CreateWorkflowCreateWorkflow) GetSteps() []WorkflowPartsStepsWorkflowStep {
-	return v.WorkflowParts.Steps
-}
-
-func (v *CreateWorkflowCreateWorkflow) UnmarshalJSON(b []byte) error {
-
-	if string(b) == "null" {
-		return nil
-	}
-
-	var firstPass struct {
-		*CreateWorkflowCreateWorkflow
-		graphql.NoUnmarshalJSON
-	}
-	firstPass.CreateWorkflowCreateWorkflow = v
-
-	err := json.Unmarshal(b, &firstPass)
-	if err != nil {
-		return err
-	}
-
-	err = json.Unmarshal(
-		b, &v.WorkflowParts)
-	if err != nil {
-		return err
-	}
-	return nil
-}
-
-type __premarshalCreateWorkflowCreateWorkflow struct {
-	Id string `json:"id"`
-
-	Key string `json:"key"`
-
-	Name string `json:"name"`
-
-	Description string `json:"description"`
-
-	Trigger json.RawMessage `json:"trigger"`
-
-	RunAs json.RawMessage `json:"runAs"`
-
-	Definition json.RawMessage `json:"definition"`
-
-	Steps []WorkflowPartsStepsWorkflowStep `json:"steps"`
-}
-
-func (v *CreateWorkflowCreateWorkflow) MarshalJSON() ([]byte, error) {
-	premarshaled, err := v.__premarshalJSON()
-	if err != nil {
-		return nil, err
-	}
-	return json.Marshal(premarshaled)
-}
-
-func (v *CreateWorkflowCreateWorkflow) __premarshalJSON() (*__premarshalCreateWorkflowCreateWorkflow, error) {
-	var retval __premarshalCreateWorkflowCreateWorkflow
-
-	retval.Id = v.WorkflowParts.Id
-	retval.Key = v.WorkflowParts.Key
-	retval.Name = v.WorkflowParts.Name
-	retval.Description = v.WorkflowParts.Description
-	retval.Trigger = v.WorkflowParts.Trigger
-	retval.RunAs = v.WorkflowParts.RunAs
-	retval.Definition = v.WorkflowParts.Definition
-	retval.Steps = v.WorkflowParts.Steps
-	return &retval, nil
-}
-
-// CreateWorkflowResponse is returned by CreateWorkflow on success.
-type CreateWorkflowResponse struct {
-	CreateWorkflow CreateWorkflowCreateWorkflow `json:"createWorkflow"`
-}
-
-// GetCreateWorkflow returns CreateWorkflowResponse.CreateWorkflow, and is useful for accessing the field via an interface.
-func (v *CreateWorkflowResponse) GetCreateWorkflow() CreateWorkflowCreateWorkflow {
-	return v.CreateWorkflow
-}
-
 // DataImportDataImport includes the requested fields of the GraphQL type DataImport.
 type DataImportDataImport struct {
 	DataImportParts `json:"-"`
@@ -3135,6 +3447,110 @@ type DeactivateAppTenantResponse struct {
 func (v *DeactivateAppTenantResponse) GetDeactivateAppTenant() DeactivateAppTenantDeactivateAppTenant {
 	return v.DeactivateAppTenant
 }
+
+// DeleteActionDeleteAction includes the requested fields of the GraphQL type Action.
+type DeleteActionDeleteAction struct {
+	ActionParts `json:"-"`
+}
+
+// GetId returns DeleteActionDeleteAction.Id, and is useful for accessing the field via an interface.
+func (v *DeleteActionDeleteAction) GetId() string { return v.ActionParts.Id }
+
+// GetKey returns DeleteActionDeleteAction.Key, and is useful for accessing the field via an interface.
+func (v *DeleteActionDeleteAction) GetKey() string { return v.ActionParts.Key }
+
+// GetName returns DeleteActionDeleteAction.Name, and is useful for accessing the field via an interface.
+func (v *DeleteActionDeleteAction) GetName() string { return v.ActionParts.Name }
+
+// GetDescription returns DeleteActionDeleteAction.Description, and is useful for accessing the field via an interface.
+func (v *DeleteActionDeleteAction) GetDescription() string { return v.ActionParts.Description }
+
+// GetTrigger returns DeleteActionDeleteAction.Trigger, and is useful for accessing the field via an interface.
+func (v *DeleteActionDeleteAction) GetTrigger() json.RawMessage { return v.ActionParts.Trigger }
+
+// GetRunAs returns DeleteActionDeleteAction.RunAs, and is useful for accessing the field via an interface.
+func (v *DeleteActionDeleteAction) GetRunAs() json.RawMessage { return v.ActionParts.RunAs }
+
+// GetDefinition returns DeleteActionDeleteAction.Definition, and is useful for accessing the field via an interface.
+func (v *DeleteActionDeleteAction) GetDefinition() json.RawMessage { return v.ActionParts.Definition }
+
+// GetSteps returns DeleteActionDeleteAction.Steps, and is useful for accessing the field via an interface.
+func (v *DeleteActionDeleteAction) GetSteps() []ActionPartsStepsActionStep {
+	return v.ActionParts.Steps
+}
+
+func (v *DeleteActionDeleteAction) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*DeleteActionDeleteAction
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.DeleteActionDeleteAction = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	err = json.Unmarshal(
+		b, &v.ActionParts)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+type __premarshalDeleteActionDeleteAction struct {
+	Id string `json:"id"`
+
+	Key string `json:"key"`
+
+	Name string `json:"name"`
+
+	Description string `json:"description"`
+
+	Trigger json.RawMessage `json:"trigger"`
+
+	RunAs json.RawMessage `json:"runAs"`
+
+	Definition json.RawMessage `json:"definition"`
+
+	Steps []ActionPartsStepsActionStep `json:"steps"`
+}
+
+func (v *DeleteActionDeleteAction) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *DeleteActionDeleteAction) __premarshalJSON() (*__premarshalDeleteActionDeleteAction, error) {
+	var retval __premarshalDeleteActionDeleteAction
+
+	retval.Id = v.ActionParts.Id
+	retval.Key = v.ActionParts.Key
+	retval.Name = v.ActionParts.Name
+	retval.Description = v.ActionParts.Description
+	retval.Trigger = v.ActionParts.Trigger
+	retval.RunAs = v.ActionParts.RunAs
+	retval.Definition = v.ActionParts.Definition
+	retval.Steps = v.ActionParts.Steps
+	return &retval, nil
+}
+
+// DeleteActionResponse is returned by DeleteAction on success.
+type DeleteActionResponse struct {
+	DeleteAction DeleteActionDeleteAction `json:"deleteAction"`
+}
+
+// GetDeleteAction returns DeleteActionResponse.DeleteAction, and is useful for accessing the field via an interface.
+func (v *DeleteActionResponse) GetDeleteAction() DeleteActionDeleteAction { return v.DeleteAction }
 
 // DeleteAppIdentityDeleteAppIdentity includes the requested fields of the GraphQL type AppIdentity.
 // The GraphQL type's documentation follows.
@@ -4043,114 +4459,6 @@ type DeleteRecordResponse struct {
 
 // GetDeleteRecord returns DeleteRecordResponse.DeleteRecord, and is useful for accessing the field via an interface.
 func (v *DeleteRecordResponse) GetDeleteRecord() DeleteRecordDeleteRecord { return v.DeleteRecord }
-
-// DeleteWorkflowDeleteWorkflow includes the requested fields of the GraphQL type Workflow.
-type DeleteWorkflowDeleteWorkflow struct {
-	WorkflowParts `json:"-"`
-}
-
-// GetId returns DeleteWorkflowDeleteWorkflow.Id, and is useful for accessing the field via an interface.
-func (v *DeleteWorkflowDeleteWorkflow) GetId() string { return v.WorkflowParts.Id }
-
-// GetKey returns DeleteWorkflowDeleteWorkflow.Key, and is useful for accessing the field via an interface.
-func (v *DeleteWorkflowDeleteWorkflow) GetKey() string { return v.WorkflowParts.Key }
-
-// GetName returns DeleteWorkflowDeleteWorkflow.Name, and is useful for accessing the field via an interface.
-func (v *DeleteWorkflowDeleteWorkflow) GetName() string { return v.WorkflowParts.Name }
-
-// GetDescription returns DeleteWorkflowDeleteWorkflow.Description, and is useful for accessing the field via an interface.
-func (v *DeleteWorkflowDeleteWorkflow) GetDescription() string { return v.WorkflowParts.Description }
-
-// GetTrigger returns DeleteWorkflowDeleteWorkflow.Trigger, and is useful for accessing the field via an interface.
-func (v *DeleteWorkflowDeleteWorkflow) GetTrigger() json.RawMessage { return v.WorkflowParts.Trigger }
-
-// GetRunAs returns DeleteWorkflowDeleteWorkflow.RunAs, and is useful for accessing the field via an interface.
-func (v *DeleteWorkflowDeleteWorkflow) GetRunAs() json.RawMessage { return v.WorkflowParts.RunAs }
-
-// GetDefinition returns DeleteWorkflowDeleteWorkflow.Definition, and is useful for accessing the field via an interface.
-func (v *DeleteWorkflowDeleteWorkflow) GetDefinition() json.RawMessage {
-	return v.WorkflowParts.Definition
-}
-
-// GetSteps returns DeleteWorkflowDeleteWorkflow.Steps, and is useful for accessing the field via an interface.
-func (v *DeleteWorkflowDeleteWorkflow) GetSteps() []WorkflowPartsStepsWorkflowStep {
-	return v.WorkflowParts.Steps
-}
-
-func (v *DeleteWorkflowDeleteWorkflow) UnmarshalJSON(b []byte) error {
-
-	if string(b) == "null" {
-		return nil
-	}
-
-	var firstPass struct {
-		*DeleteWorkflowDeleteWorkflow
-		graphql.NoUnmarshalJSON
-	}
-	firstPass.DeleteWorkflowDeleteWorkflow = v
-
-	err := json.Unmarshal(b, &firstPass)
-	if err != nil {
-		return err
-	}
-
-	err = json.Unmarshal(
-		b, &v.WorkflowParts)
-	if err != nil {
-		return err
-	}
-	return nil
-}
-
-type __premarshalDeleteWorkflowDeleteWorkflow struct {
-	Id string `json:"id"`
-
-	Key string `json:"key"`
-
-	Name string `json:"name"`
-
-	Description string `json:"description"`
-
-	Trigger json.RawMessage `json:"trigger"`
-
-	RunAs json.RawMessage `json:"runAs"`
-
-	Definition json.RawMessage `json:"definition"`
-
-	Steps []WorkflowPartsStepsWorkflowStep `json:"steps"`
-}
-
-func (v *DeleteWorkflowDeleteWorkflow) MarshalJSON() ([]byte, error) {
-	premarshaled, err := v.__premarshalJSON()
-	if err != nil {
-		return nil, err
-	}
-	return json.Marshal(premarshaled)
-}
-
-func (v *DeleteWorkflowDeleteWorkflow) __premarshalJSON() (*__premarshalDeleteWorkflowDeleteWorkflow, error) {
-	var retval __premarshalDeleteWorkflowDeleteWorkflow
-
-	retval.Id = v.WorkflowParts.Id
-	retval.Key = v.WorkflowParts.Key
-	retval.Name = v.WorkflowParts.Name
-	retval.Description = v.WorkflowParts.Description
-	retval.Trigger = v.WorkflowParts.Trigger
-	retval.RunAs = v.WorkflowParts.RunAs
-	retval.Definition = v.WorkflowParts.Definition
-	retval.Steps = v.WorkflowParts.Steps
-	return &retval, nil
-}
-
-// DeleteWorkflowResponse is returned by DeleteWorkflow on success.
-type DeleteWorkflowResponse struct {
-	DeleteWorkflow DeleteWorkflowDeleteWorkflow `json:"deleteWorkflow"`
-}
-
-// GetDeleteWorkflow returns DeleteWorkflowResponse.DeleteWorkflow, and is useful for accessing the field via an interface.
-func (v *DeleteWorkflowResponse) GetDeleteWorkflow() DeleteWorkflowDeleteWorkflow {
-	return v.DeleteWorkflow
-}
 
 // DeployerParts includes the GraphQL fields of Deployer requested by the fragment DeployerParts.
 // The GraphQL type's documentation follows.
@@ -10426,6 +10734,110 @@ func (v *UnassignRoleUnassignRoleRoleAssignment) __premarshalJSON() (*__premarsh
 	return &retval, nil
 }
 
+// UpdateActionResponse is returned by UpdateAction on success.
+type UpdateActionResponse struct {
+	UpdateAction UpdateActionUpdateAction `json:"updateAction"`
+}
+
+// GetUpdateAction returns UpdateActionResponse.UpdateAction, and is useful for accessing the field via an interface.
+func (v *UpdateActionResponse) GetUpdateAction() UpdateActionUpdateAction { return v.UpdateAction }
+
+// UpdateActionUpdateAction includes the requested fields of the GraphQL type Action.
+type UpdateActionUpdateAction struct {
+	ActionParts `json:"-"`
+}
+
+// GetId returns UpdateActionUpdateAction.Id, and is useful for accessing the field via an interface.
+func (v *UpdateActionUpdateAction) GetId() string { return v.ActionParts.Id }
+
+// GetKey returns UpdateActionUpdateAction.Key, and is useful for accessing the field via an interface.
+func (v *UpdateActionUpdateAction) GetKey() string { return v.ActionParts.Key }
+
+// GetName returns UpdateActionUpdateAction.Name, and is useful for accessing the field via an interface.
+func (v *UpdateActionUpdateAction) GetName() string { return v.ActionParts.Name }
+
+// GetDescription returns UpdateActionUpdateAction.Description, and is useful for accessing the field via an interface.
+func (v *UpdateActionUpdateAction) GetDescription() string { return v.ActionParts.Description }
+
+// GetTrigger returns UpdateActionUpdateAction.Trigger, and is useful for accessing the field via an interface.
+func (v *UpdateActionUpdateAction) GetTrigger() json.RawMessage { return v.ActionParts.Trigger }
+
+// GetRunAs returns UpdateActionUpdateAction.RunAs, and is useful for accessing the field via an interface.
+func (v *UpdateActionUpdateAction) GetRunAs() json.RawMessage { return v.ActionParts.RunAs }
+
+// GetDefinition returns UpdateActionUpdateAction.Definition, and is useful for accessing the field via an interface.
+func (v *UpdateActionUpdateAction) GetDefinition() json.RawMessage { return v.ActionParts.Definition }
+
+// GetSteps returns UpdateActionUpdateAction.Steps, and is useful for accessing the field via an interface.
+func (v *UpdateActionUpdateAction) GetSteps() []ActionPartsStepsActionStep {
+	return v.ActionParts.Steps
+}
+
+func (v *UpdateActionUpdateAction) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*UpdateActionUpdateAction
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.UpdateActionUpdateAction = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	err = json.Unmarshal(
+		b, &v.ActionParts)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+type __premarshalUpdateActionUpdateAction struct {
+	Id string `json:"id"`
+
+	Key string `json:"key"`
+
+	Name string `json:"name"`
+
+	Description string `json:"description"`
+
+	Trigger json.RawMessage `json:"trigger"`
+
+	RunAs json.RawMessage `json:"runAs"`
+
+	Definition json.RawMessage `json:"definition"`
+
+	Steps []ActionPartsStepsActionStep `json:"steps"`
+}
+
+func (v *UpdateActionUpdateAction) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *UpdateActionUpdateAction) __premarshalJSON() (*__premarshalUpdateActionUpdateAction, error) {
+	var retval __premarshalUpdateActionUpdateAction
+
+	retval.Id = v.ActionParts.Id
+	retval.Key = v.ActionParts.Key
+	retval.Name = v.ActionParts.Name
+	retval.Description = v.ActionParts.Description
+	retval.Trigger = v.ActionParts.Trigger
+	retval.RunAs = v.ActionParts.RunAs
+	retval.Definition = v.ActionParts.Definition
+	retval.Steps = v.ActionParts.Steps
+	return &retval, nil
+}
+
 // UpdateEntityResponse is returned by UpdateEntity on success.
 type UpdateEntityResponse struct {
 	UpdateEntity UpdateEntityUpdateEntity `json:"updateEntity"`
@@ -11281,114 +11693,6 @@ func (v *UpdateRoleUpdateRole) __premarshalJSON() (*__premarshalUpdateRoleUpdate
 	return &retval, nil
 }
 
-// UpdateWorkflowResponse is returned by UpdateWorkflow on success.
-type UpdateWorkflowResponse struct {
-	UpdateWorkflow UpdateWorkflowUpdateWorkflow `json:"updateWorkflow"`
-}
-
-// GetUpdateWorkflow returns UpdateWorkflowResponse.UpdateWorkflow, and is useful for accessing the field via an interface.
-func (v *UpdateWorkflowResponse) GetUpdateWorkflow() UpdateWorkflowUpdateWorkflow {
-	return v.UpdateWorkflow
-}
-
-// UpdateWorkflowUpdateWorkflow includes the requested fields of the GraphQL type Workflow.
-type UpdateWorkflowUpdateWorkflow struct {
-	WorkflowParts `json:"-"`
-}
-
-// GetId returns UpdateWorkflowUpdateWorkflow.Id, and is useful for accessing the field via an interface.
-func (v *UpdateWorkflowUpdateWorkflow) GetId() string { return v.WorkflowParts.Id }
-
-// GetKey returns UpdateWorkflowUpdateWorkflow.Key, and is useful for accessing the field via an interface.
-func (v *UpdateWorkflowUpdateWorkflow) GetKey() string { return v.WorkflowParts.Key }
-
-// GetName returns UpdateWorkflowUpdateWorkflow.Name, and is useful for accessing the field via an interface.
-func (v *UpdateWorkflowUpdateWorkflow) GetName() string { return v.WorkflowParts.Name }
-
-// GetDescription returns UpdateWorkflowUpdateWorkflow.Description, and is useful for accessing the field via an interface.
-func (v *UpdateWorkflowUpdateWorkflow) GetDescription() string { return v.WorkflowParts.Description }
-
-// GetTrigger returns UpdateWorkflowUpdateWorkflow.Trigger, and is useful for accessing the field via an interface.
-func (v *UpdateWorkflowUpdateWorkflow) GetTrigger() json.RawMessage { return v.WorkflowParts.Trigger }
-
-// GetRunAs returns UpdateWorkflowUpdateWorkflow.RunAs, and is useful for accessing the field via an interface.
-func (v *UpdateWorkflowUpdateWorkflow) GetRunAs() json.RawMessage { return v.WorkflowParts.RunAs }
-
-// GetDefinition returns UpdateWorkflowUpdateWorkflow.Definition, and is useful for accessing the field via an interface.
-func (v *UpdateWorkflowUpdateWorkflow) GetDefinition() json.RawMessage {
-	return v.WorkflowParts.Definition
-}
-
-// GetSteps returns UpdateWorkflowUpdateWorkflow.Steps, and is useful for accessing the field via an interface.
-func (v *UpdateWorkflowUpdateWorkflow) GetSteps() []WorkflowPartsStepsWorkflowStep {
-	return v.WorkflowParts.Steps
-}
-
-func (v *UpdateWorkflowUpdateWorkflow) UnmarshalJSON(b []byte) error {
-
-	if string(b) == "null" {
-		return nil
-	}
-
-	var firstPass struct {
-		*UpdateWorkflowUpdateWorkflow
-		graphql.NoUnmarshalJSON
-	}
-	firstPass.UpdateWorkflowUpdateWorkflow = v
-
-	err := json.Unmarshal(b, &firstPass)
-	if err != nil {
-		return err
-	}
-
-	err = json.Unmarshal(
-		b, &v.WorkflowParts)
-	if err != nil {
-		return err
-	}
-	return nil
-}
-
-type __premarshalUpdateWorkflowUpdateWorkflow struct {
-	Id string `json:"id"`
-
-	Key string `json:"key"`
-
-	Name string `json:"name"`
-
-	Description string `json:"description"`
-
-	Trigger json.RawMessage `json:"trigger"`
-
-	RunAs json.RawMessage `json:"runAs"`
-
-	Definition json.RawMessage `json:"definition"`
-
-	Steps []WorkflowPartsStepsWorkflowStep `json:"steps"`
-}
-
-func (v *UpdateWorkflowUpdateWorkflow) MarshalJSON() ([]byte, error) {
-	premarshaled, err := v.__premarshalJSON()
-	if err != nil {
-		return nil, err
-	}
-	return json.Marshal(premarshaled)
-}
-
-func (v *UpdateWorkflowUpdateWorkflow) __premarshalJSON() (*__premarshalUpdateWorkflowUpdateWorkflow, error) {
-	var retval __premarshalUpdateWorkflowUpdateWorkflow
-
-	retval.Id = v.WorkflowParts.Id
-	retval.Key = v.WorkflowParts.Key
-	retval.Name = v.WorkflowParts.Name
-	retval.Description = v.WorkflowParts.Description
-	retval.Trigger = v.WorkflowParts.Trigger
-	retval.RunAs = v.WorkflowParts.RunAs
-	retval.Definition = v.WorkflowParts.Definition
-	retval.Steps = v.WorkflowParts.Steps
-	return &retval, nil
-}
-
 // UrlNameEntryParts includes the GraphQL fields of UrlNameEntry requested by the fragment UrlNameEntryParts.
 type UrlNameEntryParts struct {
 	Name       string  `json:"name"`
@@ -11405,335 +11709,17 @@ func (v *UrlNameEntryParts) GetClaimedAt() string { return v.ClaimedAt }
 // GetReplacedAt returns UrlNameEntryParts.ReplacedAt, and is useful for accessing the field via an interface.
 func (v *UrlNameEntryParts) GetReplacedAt() *string { return v.ReplacedAt }
 
-// WorkflowParts includes the GraphQL fields of Workflow requested by the fragment WorkflowParts.
-type WorkflowParts struct {
-	Id          string                           `json:"id"`
-	Key         string                           `json:"key"`
-	Name        string                           `json:"name"`
-	Description string                           `json:"description"`
-	Trigger     json.RawMessage                  `json:"trigger"`
-	RunAs       json.RawMessage                  `json:"runAs"`
-	Definition  json.RawMessage                  `json:"definition"`
-	Steps       []WorkflowPartsStepsWorkflowStep `json:"steps"`
+// __ActionRunsInput is used internally by genqlient
+type __ActionRunsInput struct {
+	ActionId string    `json:"actionId"`
+	Page     PageInput `json:"page"`
 }
 
-// GetId returns WorkflowParts.Id, and is useful for accessing the field via an interface.
-func (v *WorkflowParts) GetId() string { return v.Id }
-
-// GetKey returns WorkflowParts.Key, and is useful for accessing the field via an interface.
-func (v *WorkflowParts) GetKey() string { return v.Key }
-
-// GetName returns WorkflowParts.Name, and is useful for accessing the field via an interface.
-func (v *WorkflowParts) GetName() string { return v.Name }
-
-// GetDescription returns WorkflowParts.Description, and is useful for accessing the field via an interface.
-func (v *WorkflowParts) GetDescription() string { return v.Description }
-
-// GetTrigger returns WorkflowParts.Trigger, and is useful for accessing the field via an interface.
-func (v *WorkflowParts) GetTrigger() json.RawMessage { return v.Trigger }
-
-// GetRunAs returns WorkflowParts.RunAs, and is useful for accessing the field via an interface.
-func (v *WorkflowParts) GetRunAs() json.RawMessage { return v.RunAs }
-
-// GetDefinition returns WorkflowParts.Definition, and is useful for accessing the field via an interface.
-func (v *WorkflowParts) GetDefinition() json.RawMessage { return v.Definition }
-
-// GetSteps returns WorkflowParts.Steps, and is useful for accessing the field via an interface.
-func (v *WorkflowParts) GetSteps() []WorkflowPartsStepsWorkflowStep { return v.Steps }
-
-// WorkflowPartsStepsWorkflowStep includes the requested fields of the GraphQL type WorkflowStep.
-type WorkflowPartsStepsWorkflowStep struct {
-	Key         string `json:"key"`
-	Name        string `json:"name"`
-	Description string `json:"description"`
-	Kind        string `json:"kind"`
-}
-
-// GetKey returns WorkflowPartsStepsWorkflowStep.Key, and is useful for accessing the field via an interface.
-func (v *WorkflowPartsStepsWorkflowStep) GetKey() string { return v.Key }
-
-// GetName returns WorkflowPartsStepsWorkflowStep.Name, and is useful for accessing the field via an interface.
-func (v *WorkflowPartsStepsWorkflowStep) GetName() string { return v.Name }
-
-// GetDescription returns WorkflowPartsStepsWorkflowStep.Description, and is useful for accessing the field via an interface.
-func (v *WorkflowPartsStepsWorkflowStep) GetDescription() string { return v.Description }
-
-// GetKind returns WorkflowPartsStepsWorkflowStep.Kind, and is useful for accessing the field via an interface.
-func (v *WorkflowPartsStepsWorkflowStep) GetKind() string { return v.Kind }
-
-type WorkflowRunStatus string
-
-const (
-	WorkflowRunStatusFailed    WorkflowRunStatus = "FAILED"
-	WorkflowRunStatusQueued    WorkflowRunStatus = "QUEUED"
-	WorkflowRunStatusRunning   WorkflowRunStatus = "RUNNING"
-	WorkflowRunStatusSucceeded WorkflowRunStatus = "SUCCEEDED"
-)
-
-var AllWorkflowRunStatus = []WorkflowRunStatus{
-	WorkflowRunStatusFailed,
-	WorkflowRunStatusQueued,
-	WorkflowRunStatusRunning,
-	WorkflowRunStatusSucceeded,
-}
-
-// WorkflowRunsResponse is returned by WorkflowRuns on success.
-type WorkflowRunsResponse struct {
-	WorkflowRuns WorkflowRunsWorkflowRunsWorkflowRunPage `json:"workflowRuns"`
-}
-
-// GetWorkflowRuns returns WorkflowRunsResponse.WorkflowRuns, and is useful for accessing the field via an interface.
-func (v *WorkflowRunsResponse) GetWorkflowRuns() WorkflowRunsWorkflowRunsWorkflowRunPage {
-	return v.WorkflowRuns
-}
-
-// WorkflowRunsWorkflowRunsWorkflowRunPage includes the requested fields of the GraphQL type WorkflowRunPage.
-type WorkflowRunsWorkflowRunsWorkflowRunPage struct {
-	Items    []WorkflowRunsWorkflowRunsWorkflowRunPageItemsWorkflowRun `json:"items"`
-	PageInfo WorkflowRunsWorkflowRunsWorkflowRunPagePageInfo           `json:"pageInfo"`
-}
-
-// GetItems returns WorkflowRunsWorkflowRunsWorkflowRunPage.Items, and is useful for accessing the field via an interface.
-func (v *WorkflowRunsWorkflowRunsWorkflowRunPage) GetItems() []WorkflowRunsWorkflowRunsWorkflowRunPageItemsWorkflowRun {
-	return v.Items
-}
-
-// GetPageInfo returns WorkflowRunsWorkflowRunsWorkflowRunPage.PageInfo, and is useful for accessing the field via an interface.
-func (v *WorkflowRunsWorkflowRunsWorkflowRunPage) GetPageInfo() WorkflowRunsWorkflowRunsWorkflowRunPagePageInfo {
-	return v.PageInfo
-}
-
-// WorkflowRunsWorkflowRunsWorkflowRunPageItemsWorkflowRun includes the requested fields of the GraphQL type WorkflowRun.
-type WorkflowRunsWorkflowRunsWorkflowRunPageItemsWorkflowRun struct {
-	Id             string                                                                              `json:"id"`
-	Status         WorkflowRunStatus                                                                   `json:"status"`
-	TriggerKind    string                                                                              `json:"triggerKind"`
-	Trigger        json.RawMessage                                                                     `json:"trigger"`
-	RunAs          *WorkflowRunsWorkflowRunsWorkflowRunPageItemsWorkflowRunRunAsUser                   `json:"runAs"`
-	Attempts       []WorkflowRunsWorkflowRunsWorkflowRunPageItemsWorkflowRunAttemptsWorkflowRunAttempt `json:"attempts"`
-	RecordsChanged int                                                                                 `json:"recordsChanged"`
-	CreatedAt      string                                                                              `json:"createdAt"`
-	FinishedAt     *string                                                                             `json:"finishedAt"`
-}
-
-// GetId returns WorkflowRunsWorkflowRunsWorkflowRunPageItemsWorkflowRun.Id, and is useful for accessing the field via an interface.
-func (v *WorkflowRunsWorkflowRunsWorkflowRunPageItemsWorkflowRun) GetId() string { return v.Id }
-
-// GetStatus returns WorkflowRunsWorkflowRunsWorkflowRunPageItemsWorkflowRun.Status, and is useful for accessing the field via an interface.
-func (v *WorkflowRunsWorkflowRunsWorkflowRunPageItemsWorkflowRun) GetStatus() WorkflowRunStatus {
-	return v.Status
-}
-
-// GetTriggerKind returns WorkflowRunsWorkflowRunsWorkflowRunPageItemsWorkflowRun.TriggerKind, and is useful for accessing the field via an interface.
-func (v *WorkflowRunsWorkflowRunsWorkflowRunPageItemsWorkflowRun) GetTriggerKind() string {
-	return v.TriggerKind
-}
-
-// GetTrigger returns WorkflowRunsWorkflowRunsWorkflowRunPageItemsWorkflowRun.Trigger, and is useful for accessing the field via an interface.
-func (v *WorkflowRunsWorkflowRunsWorkflowRunPageItemsWorkflowRun) GetTrigger() json.RawMessage {
-	return v.Trigger
-}
-
-// GetRunAs returns WorkflowRunsWorkflowRunsWorkflowRunPageItemsWorkflowRun.RunAs, and is useful for accessing the field via an interface.
-func (v *WorkflowRunsWorkflowRunsWorkflowRunPageItemsWorkflowRun) GetRunAs() *WorkflowRunsWorkflowRunsWorkflowRunPageItemsWorkflowRunRunAsUser {
-	return v.RunAs
-}
-
-// GetAttempts returns WorkflowRunsWorkflowRunsWorkflowRunPageItemsWorkflowRun.Attempts, and is useful for accessing the field via an interface.
-func (v *WorkflowRunsWorkflowRunsWorkflowRunPageItemsWorkflowRun) GetAttempts() []WorkflowRunsWorkflowRunsWorkflowRunPageItemsWorkflowRunAttemptsWorkflowRunAttempt {
-	return v.Attempts
-}
-
-// GetRecordsChanged returns WorkflowRunsWorkflowRunsWorkflowRunPageItemsWorkflowRun.RecordsChanged, and is useful for accessing the field via an interface.
-func (v *WorkflowRunsWorkflowRunsWorkflowRunPageItemsWorkflowRun) GetRecordsChanged() int {
-	return v.RecordsChanged
-}
-
-// GetCreatedAt returns WorkflowRunsWorkflowRunsWorkflowRunPageItemsWorkflowRun.CreatedAt, and is useful for accessing the field via an interface.
-func (v *WorkflowRunsWorkflowRunsWorkflowRunPageItemsWorkflowRun) GetCreatedAt() string {
-	return v.CreatedAt
-}
-
-// GetFinishedAt returns WorkflowRunsWorkflowRunsWorkflowRunPageItemsWorkflowRun.FinishedAt, and is useful for accessing the field via an interface.
-func (v *WorkflowRunsWorkflowRunsWorkflowRunPageItemsWorkflowRun) GetFinishedAt() *string {
-	return v.FinishedAt
-}
-
-// WorkflowRunsWorkflowRunsWorkflowRunPageItemsWorkflowRunAttemptsWorkflowRunAttempt includes the requested fields of the GraphQL type WorkflowRunAttempt.
-type WorkflowRunsWorkflowRunsWorkflowRunPageItemsWorkflowRunAttemptsWorkflowRunAttempt struct {
-	Attempt       int             `json:"attempt"`
-	Outcome       string          `json:"outcome"`
-	FailedStepKey string          `json:"failedStepKey"`
-	Error         json.RawMessage `json:"error"`
-	StartedAt     string          `json:"startedAt"`
-	FinishedAt    string          `json:"finishedAt"`
-}
-
-// GetAttempt returns WorkflowRunsWorkflowRunsWorkflowRunPageItemsWorkflowRunAttemptsWorkflowRunAttempt.Attempt, and is useful for accessing the field via an interface.
-func (v *WorkflowRunsWorkflowRunsWorkflowRunPageItemsWorkflowRunAttemptsWorkflowRunAttempt) GetAttempt() int {
-	return v.Attempt
-}
-
-// GetOutcome returns WorkflowRunsWorkflowRunsWorkflowRunPageItemsWorkflowRunAttemptsWorkflowRunAttempt.Outcome, and is useful for accessing the field via an interface.
-func (v *WorkflowRunsWorkflowRunsWorkflowRunPageItemsWorkflowRunAttemptsWorkflowRunAttempt) GetOutcome() string {
-	return v.Outcome
-}
-
-// GetFailedStepKey returns WorkflowRunsWorkflowRunsWorkflowRunPageItemsWorkflowRunAttemptsWorkflowRunAttempt.FailedStepKey, and is useful for accessing the field via an interface.
-func (v *WorkflowRunsWorkflowRunsWorkflowRunPageItemsWorkflowRunAttemptsWorkflowRunAttempt) GetFailedStepKey() string {
-	return v.FailedStepKey
-}
-
-// GetError returns WorkflowRunsWorkflowRunsWorkflowRunPageItemsWorkflowRunAttemptsWorkflowRunAttempt.Error, and is useful for accessing the field via an interface.
-func (v *WorkflowRunsWorkflowRunsWorkflowRunPageItemsWorkflowRunAttemptsWorkflowRunAttempt) GetError() json.RawMessage {
-	return v.Error
-}
-
-// GetStartedAt returns WorkflowRunsWorkflowRunsWorkflowRunPageItemsWorkflowRunAttemptsWorkflowRunAttempt.StartedAt, and is useful for accessing the field via an interface.
-func (v *WorkflowRunsWorkflowRunsWorkflowRunPageItemsWorkflowRunAttemptsWorkflowRunAttempt) GetStartedAt() string {
-	return v.StartedAt
-}
-
-// GetFinishedAt returns WorkflowRunsWorkflowRunsWorkflowRunPageItemsWorkflowRunAttemptsWorkflowRunAttempt.FinishedAt, and is useful for accessing the field via an interface.
-func (v *WorkflowRunsWorkflowRunsWorkflowRunPageItemsWorkflowRunAttemptsWorkflowRunAttempt) GetFinishedAt() string {
-	return v.FinishedAt
-}
-
-// WorkflowRunsWorkflowRunsWorkflowRunPageItemsWorkflowRunRunAsUser includes the requested fields of the GraphQL type User.
-type WorkflowRunsWorkflowRunsWorkflowRunPageItemsWorkflowRunRunAsUser struct {
-	Id    string `json:"id"`
-	Email string `json:"email"`
-	Name  string `json:"name"`
-}
-
-// GetId returns WorkflowRunsWorkflowRunsWorkflowRunPageItemsWorkflowRunRunAsUser.Id, and is useful for accessing the field via an interface.
-func (v *WorkflowRunsWorkflowRunsWorkflowRunPageItemsWorkflowRunRunAsUser) GetId() string {
-	return v.Id
-}
-
-// GetEmail returns WorkflowRunsWorkflowRunsWorkflowRunPageItemsWorkflowRunRunAsUser.Email, and is useful for accessing the field via an interface.
-func (v *WorkflowRunsWorkflowRunsWorkflowRunPageItemsWorkflowRunRunAsUser) GetEmail() string {
-	return v.Email
-}
-
-// GetName returns WorkflowRunsWorkflowRunsWorkflowRunPageItemsWorkflowRunRunAsUser.Name, and is useful for accessing the field via an interface.
-func (v *WorkflowRunsWorkflowRunsWorkflowRunPageItemsWorkflowRunRunAsUser) GetName() string {
-	return v.Name
-}
-
-// WorkflowRunsWorkflowRunsWorkflowRunPagePageInfo includes the requested fields of the GraphQL type PageInfo.
-type WorkflowRunsWorkflowRunsWorkflowRunPagePageInfo struct {
-	HasMore bool `json:"hasMore"`
-}
-
-// GetHasMore returns WorkflowRunsWorkflowRunsWorkflowRunPagePageInfo.HasMore, and is useful for accessing the field via an interface.
-func (v *WorkflowRunsWorkflowRunsWorkflowRunPagePageInfo) GetHasMore() bool { return v.HasMore }
-
-// WorkflowsResponse is returned by Workflows on success.
-type WorkflowsResponse struct {
-	Workflows []WorkflowsWorkflowsWorkflow `json:"workflows"`
-}
-
-// GetWorkflows returns WorkflowsResponse.Workflows, and is useful for accessing the field via an interface.
-func (v *WorkflowsResponse) GetWorkflows() []WorkflowsWorkflowsWorkflow { return v.Workflows }
-
-// WorkflowsWorkflowsWorkflow includes the requested fields of the GraphQL type Workflow.
-type WorkflowsWorkflowsWorkflow struct {
-	WorkflowParts `json:"-"`
-}
-
-// GetId returns WorkflowsWorkflowsWorkflow.Id, and is useful for accessing the field via an interface.
-func (v *WorkflowsWorkflowsWorkflow) GetId() string { return v.WorkflowParts.Id }
-
-// GetKey returns WorkflowsWorkflowsWorkflow.Key, and is useful for accessing the field via an interface.
-func (v *WorkflowsWorkflowsWorkflow) GetKey() string { return v.WorkflowParts.Key }
-
-// GetName returns WorkflowsWorkflowsWorkflow.Name, and is useful for accessing the field via an interface.
-func (v *WorkflowsWorkflowsWorkflow) GetName() string { return v.WorkflowParts.Name }
-
-// GetDescription returns WorkflowsWorkflowsWorkflow.Description, and is useful for accessing the field via an interface.
-func (v *WorkflowsWorkflowsWorkflow) GetDescription() string { return v.WorkflowParts.Description }
-
-// GetTrigger returns WorkflowsWorkflowsWorkflow.Trigger, and is useful for accessing the field via an interface.
-func (v *WorkflowsWorkflowsWorkflow) GetTrigger() json.RawMessage { return v.WorkflowParts.Trigger }
-
-// GetRunAs returns WorkflowsWorkflowsWorkflow.RunAs, and is useful for accessing the field via an interface.
-func (v *WorkflowsWorkflowsWorkflow) GetRunAs() json.RawMessage { return v.WorkflowParts.RunAs }
-
-// GetDefinition returns WorkflowsWorkflowsWorkflow.Definition, and is useful for accessing the field via an interface.
-func (v *WorkflowsWorkflowsWorkflow) GetDefinition() json.RawMessage {
-	return v.WorkflowParts.Definition
-}
-
-// GetSteps returns WorkflowsWorkflowsWorkflow.Steps, and is useful for accessing the field via an interface.
-func (v *WorkflowsWorkflowsWorkflow) GetSteps() []WorkflowPartsStepsWorkflowStep {
-	return v.WorkflowParts.Steps
-}
-
-func (v *WorkflowsWorkflowsWorkflow) UnmarshalJSON(b []byte) error {
-
-	if string(b) == "null" {
-		return nil
-	}
-
-	var firstPass struct {
-		*WorkflowsWorkflowsWorkflow
-		graphql.NoUnmarshalJSON
-	}
-	firstPass.WorkflowsWorkflowsWorkflow = v
-
-	err := json.Unmarshal(b, &firstPass)
-	if err != nil {
-		return err
-	}
-
-	err = json.Unmarshal(
-		b, &v.WorkflowParts)
-	if err != nil {
-		return err
-	}
-	return nil
-}
-
-type __premarshalWorkflowsWorkflowsWorkflow struct {
-	Id string `json:"id"`
-
-	Key string `json:"key"`
-
-	Name string `json:"name"`
-
-	Description string `json:"description"`
-
-	Trigger json.RawMessage `json:"trigger"`
-
-	RunAs json.RawMessage `json:"runAs"`
-
-	Definition json.RawMessage `json:"definition"`
-
-	Steps []WorkflowPartsStepsWorkflowStep `json:"steps"`
-}
-
-func (v *WorkflowsWorkflowsWorkflow) MarshalJSON() ([]byte, error) {
-	premarshaled, err := v.__premarshalJSON()
-	if err != nil {
-		return nil, err
-	}
-	return json.Marshal(premarshaled)
-}
-
-func (v *WorkflowsWorkflowsWorkflow) __premarshalJSON() (*__premarshalWorkflowsWorkflowsWorkflow, error) {
-	var retval __premarshalWorkflowsWorkflowsWorkflow
-
-	retval.Id = v.WorkflowParts.Id
-	retval.Key = v.WorkflowParts.Key
-	retval.Name = v.WorkflowParts.Name
-	retval.Description = v.WorkflowParts.Description
-	retval.Trigger = v.WorkflowParts.Trigger
-	retval.RunAs = v.WorkflowParts.RunAs
-	retval.Definition = v.WorkflowParts.Definition
-	retval.Steps = v.WorkflowParts.Steps
-	return &retval, nil
-}
+// GetActionId returns __ActionRunsInput.ActionId, and is useful for accessing the field via an interface.
+func (v *__ActionRunsInput) GetActionId() string { return v.ActionId }
+
+// GetPage returns __ActionRunsInput.Page, and is useful for accessing the field via an interface.
+func (v *__ActionRunsInput) GetPage() PageInput { return v.Page }
 
 // __AddDataImportFileInput is used internally by genqlient
 type __AddDataImportFileInput struct {
@@ -11834,6 +11820,18 @@ func (v *__ConstraintsInput) GetEntityId() string { return v.EntityId }
 
 // GetPage returns __ConstraintsInput.Page, and is useful for accessing the field via an interface.
 func (v *__ConstraintsInput) GetPage() PageInput { return v.Page }
+
+// __CreateActionInput is used internally by genqlient
+type __CreateActionInput struct {
+	Definition json.RawMessage `json:"definition"`
+	DryRun     bool            `json:"dryRun,omitempty"`
+}
+
+// GetDefinition returns __CreateActionInput.Definition, and is useful for accessing the field via an interface.
+func (v *__CreateActionInput) GetDefinition() json.RawMessage { return v.Definition }
+
+// GetDryRun returns __CreateActionInput.DryRun, and is useful for accessing the field via an interface.
+func (v *__CreateActionInput) GetDryRun() bool { return v.DryRun }
 
 // __CreateAppIdentityInput is used internally by genqlient
 type __CreateAppIdentityInput struct {
@@ -11967,18 +11965,6 @@ func (v *__CreateSiteDeploymentInput) GetFiles() []SiteFileInput { return v.File
 // GetSpaFallback returns __CreateSiteDeploymentInput.SpaFallback, and is useful for accessing the field via an interface.
 func (v *__CreateSiteDeploymentInput) GetSpaFallback() bool { return v.SpaFallback }
 
-// __CreateWorkflowInput is used internally by genqlient
-type __CreateWorkflowInput struct {
-	Definition json.RawMessage `json:"definition"`
-	DryRun     bool            `json:"dryRun,omitempty"`
-}
-
-// GetDefinition returns __CreateWorkflowInput.Definition, and is useful for accessing the field via an interface.
-func (v *__CreateWorkflowInput) GetDefinition() json.RawMessage { return v.Definition }
-
-// GetDryRun returns __CreateWorkflowInput.DryRun, and is useful for accessing the field via an interface.
-func (v *__CreateWorkflowInput) GetDryRun() bool { return v.DryRun }
-
 // __DataImportInput is used internally by genqlient
 type __DataImportInput struct {
 	Id             string `json:"id"`
@@ -11998,6 +11984,14 @@ type __DeactivateAppTenantInput struct {
 
 // GetInput returns __DeactivateAppTenantInput.Input, and is useful for accessing the field via an interface.
 func (v *__DeactivateAppTenantInput) GetInput() DeactivateAppTenantInput { return v.Input }
+
+// __DeleteActionInput is used internally by genqlient
+type __DeleteActionInput struct {
+	Id string `json:"id"`
+}
+
+// GetId returns __DeleteActionInput.Id, and is useful for accessing the field via an interface.
+func (v *__DeleteActionInput) GetId() string { return v.Id }
 
 // __DeleteAppIdentityInput is used internally by genqlient
 type __DeleteAppIdentityInput struct {
@@ -12094,14 +12088,6 @@ type __DeleteRecordInput struct {
 
 // GetInput returns __DeleteRecordInput.Input, and is useful for accessing the field via an interface.
 func (v *__DeleteRecordInput) GetInput() DeleteRecordInput { return v.Input }
-
-// __DeleteWorkflowInput is used internally by genqlient
-type __DeleteWorkflowInput struct {
-	Id string `json:"id"`
-}
-
-// GetId returns __DeleteWorkflowInput.Id, and is useful for accessing the field via an interface.
-func (v *__DeleteWorkflowInput) GetId() string { return v.Id }
 
 // __DeployersInput is used internally by genqlient
 type __DeployersInput struct {
@@ -12597,6 +12583,22 @@ type __UnassignRoleInput struct {
 // GetId returns __UnassignRoleInput.Id, and is useful for accessing the field via an interface.
 func (v *__UnassignRoleInput) GetId() string { return v.Id }
 
+// __UpdateActionInput is used internally by genqlient
+type __UpdateActionInput struct {
+	Id         string          `json:"id"`
+	Definition json.RawMessage `json:"definition"`
+	DryRun     bool            `json:"dryRun,omitempty"`
+}
+
+// GetId returns __UpdateActionInput.Id, and is useful for accessing the field via an interface.
+func (v *__UpdateActionInput) GetId() string { return v.Id }
+
+// GetDefinition returns __UpdateActionInput.Definition, and is useful for accessing the field via an interface.
+func (v *__UpdateActionInput) GetDefinition() json.RawMessage { return v.Definition }
+
+// GetDryRun returns __UpdateActionInput.DryRun, and is useful for accessing the field via an interface.
+func (v *__UpdateActionInput) GetDryRun() bool { return v.DryRun }
+
 // __UpdateEntityInput is used internally by genqlient
 type __UpdateEntityInput struct {
 	Input map[string]any `json:"input"`
@@ -12660,34 +12662,6 @@ type __UpdateRoleInput struct {
 
 // GetInput returns __UpdateRoleInput.Input, and is useful for accessing the field via an interface.
 func (v *__UpdateRoleInput) GetInput() UpdateRoleInput { return v.Input }
-
-// __UpdateWorkflowInput is used internally by genqlient
-type __UpdateWorkflowInput struct {
-	Id         string          `json:"id"`
-	Definition json.RawMessage `json:"definition"`
-	DryRun     bool            `json:"dryRun,omitempty"`
-}
-
-// GetId returns __UpdateWorkflowInput.Id, and is useful for accessing the field via an interface.
-func (v *__UpdateWorkflowInput) GetId() string { return v.Id }
-
-// GetDefinition returns __UpdateWorkflowInput.Definition, and is useful for accessing the field via an interface.
-func (v *__UpdateWorkflowInput) GetDefinition() json.RawMessage { return v.Definition }
-
-// GetDryRun returns __UpdateWorkflowInput.DryRun, and is useful for accessing the field via an interface.
-func (v *__UpdateWorkflowInput) GetDryRun() bool { return v.DryRun }
-
-// __WorkflowRunsInput is used internally by genqlient
-type __WorkflowRunsInput struct {
-	WorkflowId string    `json:"workflowId"`
-	Page       PageInput `json:"page"`
-}
-
-// GetWorkflowId returns __WorkflowRunsInput.WorkflowId, and is useful for accessing the field via an interface.
-func (v *__WorkflowRunsInput) GetWorkflowId() string { return v.WorkflowId }
-
-// GetPage returns __WorkflowRunsInput.Page, and is useful for accessing the field via an interface.
-func (v *__WorkflowRunsInput) GetPage() PageInput { return v.Page }
 
 // recordFile includes the requested fields of the GraphQL type RecordFile.
 type recordFile struct {
@@ -12764,6 +12738,111 @@ func (v *versionDiff) GetAdded() []schemaChange { return v.Added }
 
 // GetChanged returns versionDiff.Changed, and is useful for accessing the field via an interface.
 func (v *versionDiff) GetChanged() []schemaChange { return v.Changed }
+
+// The query executed by ActionRuns.
+const ActionRuns_Operation = `
+query ActionRuns ($actionId: ID!, $page: PageInput!) {
+	actionRuns(actionId: $actionId, page: $page) {
+		items {
+			id
+			status
+			triggerKind
+			trigger
+			runAs {
+				id
+				email
+				name
+			}
+			attempts {
+				attempt
+				outcome
+				failedStepKey
+				error
+				startedAt
+				finishedAt
+			}
+			recordsChanged
+			createdAt
+			finishedAt
+		}
+		pageInfo {
+			hasMore
+		}
+	}
+}
+`
+
+func ActionRuns(
+	ctx_ context.Context,
+	client_ graphql.Client,
+	actionId string,
+	page PageInput,
+) (data_ *ActionRunsResponse, err_ error) {
+	req_ := &graphql.Request{
+		OpName: "ActionRuns",
+		Query:  ActionRuns_Operation,
+		Variables: &__ActionRunsInput{
+			ActionId: actionId,
+			Page:     page,
+		},
+	}
+
+	data_ = &ActionRunsResponse{}
+	resp_ := &graphql.Response{Data: data_}
+
+	err_ = client_.MakeRequest(
+		ctx_,
+		req_,
+		resp_,
+	)
+
+	return data_, err_
+}
+
+// The query executed by Actions.
+const Actions_Operation = `
+query Actions {
+	actions {
+		... ActionParts
+	}
+}
+fragment ActionParts on Action {
+	id
+	key
+	name
+	description
+	trigger
+	runAs
+	definition
+	steps {
+		key
+		name
+		description
+		kind
+	}
+}
+`
+
+func Actions(
+	ctx_ context.Context,
+	client_ graphql.Client,
+) (data_ *ActionsResponse, err_ error) {
+	req_ := &graphql.Request{
+		OpName: "Actions",
+		Query:  Actions_Operation,
+	}
+
+	data_ = &ActionsResponse{}
+	resp_ := &graphql.Response{Data: data_}
+
+	err_ = client_.MakeRequest(
+		ctx_,
+		req_,
+		resp_,
+	)
+
+	return data_, err_
+}
 
 // The mutation executed by AddDataImportFile.
 const AddDataImportFile_Operation = `
@@ -13346,6 +13425,57 @@ func Constraints(
 	}
 
 	data_ = &ConstraintsResponse{}
+	resp_ := &graphql.Response{Data: data_}
+
+	err_ = client_.MakeRequest(
+		ctx_,
+		req_,
+		resp_,
+	)
+
+	return data_, err_
+}
+
+// The mutation executed by CreateAction.
+const CreateAction_Operation = `
+mutation CreateAction ($definition: JSON!, $dryRun: Boolean) {
+	createAction(definition: $definition, dryRun: $dryRun) {
+		... ActionParts
+	}
+}
+fragment ActionParts on Action {
+	id
+	key
+	name
+	description
+	trigger
+	runAs
+	definition
+	steps {
+		key
+		name
+		description
+		kind
+	}
+}
+`
+
+func CreateAction(
+	ctx_ context.Context,
+	client_ graphql.Client,
+	definition json.RawMessage,
+	dryRun bool,
+) (data_ *CreateActionResponse, err_ error) {
+	req_ := &graphql.Request{
+		OpName: "CreateAction",
+		Query:  CreateAction_Operation,
+		Variables: &__CreateActionInput{
+			Definition: definition,
+			DryRun:     dryRun,
+		},
+	}
+
+	data_ = &CreateActionResponse{}
 	resp_ := &graphql.Response{Data: data_}
 
 	err_ = client_.MakeRequest(
@@ -14114,57 +14244,6 @@ func CreateSiteDeployment(
 	return data_, err_
 }
 
-// The mutation executed by CreateWorkflow.
-const CreateWorkflow_Operation = `
-mutation CreateWorkflow ($definition: JSON!, $dryRun: Boolean) {
-	createWorkflow(definition: $definition, dryRun: $dryRun) {
-		... WorkflowParts
-	}
-}
-fragment WorkflowParts on Workflow {
-	id
-	key
-	name
-	description
-	trigger
-	runAs
-	definition
-	steps {
-		key
-		name
-		description
-		kind
-	}
-}
-`
-
-func CreateWorkflow(
-	ctx_ context.Context,
-	client_ graphql.Client,
-	definition json.RawMessage,
-	dryRun bool,
-) (data_ *CreateWorkflowResponse, err_ error) {
-	req_ := &graphql.Request{
-		OpName: "CreateWorkflow",
-		Query:  CreateWorkflow_Operation,
-		Variables: &__CreateWorkflowInput{
-			Definition: definition,
-			DryRun:     dryRun,
-		},
-	}
-
-	data_ = &CreateWorkflowResponse{}
-	resp_ := &graphql.Response{Data: data_}
-
-	err_ = client_.MakeRequest(
-		ctx_,
-		req_,
-		resp_,
-	)
-
-	return data_, err_
-}
-
 // The query executed by DataImport.
 const DataImport_Operation = `
 query DataImport ($id: ID!, $includeDeleted: Boolean!) {
@@ -14267,6 +14346,55 @@ func DeactivateAppTenant(
 	}
 
 	data_ = &DeactivateAppTenantResponse{}
+	resp_ := &graphql.Response{Data: data_}
+
+	err_ = client_.MakeRequest(
+		ctx_,
+		req_,
+		resp_,
+	)
+
+	return data_, err_
+}
+
+// The mutation executed by DeleteAction.
+const DeleteAction_Operation = `
+mutation DeleteAction ($id: ID!) {
+	deleteAction(id: $id) {
+		... ActionParts
+	}
+}
+fragment ActionParts on Action {
+	id
+	key
+	name
+	description
+	trigger
+	runAs
+	definition
+	steps {
+		key
+		name
+		description
+		kind
+	}
+}
+`
+
+func DeleteAction(
+	ctx_ context.Context,
+	client_ graphql.Client,
+	id string,
+) (data_ *DeleteActionResponse, err_ error) {
+	req_ := &graphql.Request{
+		OpName: "DeleteAction",
+		Query:  DeleteAction_Operation,
+		Variables: &__DeleteActionInput{
+			Id: id,
+		},
+	}
+
+	data_ = &DeleteActionResponse{}
 	resp_ := &graphql.Response{Data: data_}
 
 	err_ = client_.MakeRequest(
@@ -14815,55 +14943,6 @@ func DeleteRecord(
 	}
 
 	data_ = &DeleteRecordResponse{}
-	resp_ := &graphql.Response{Data: data_}
-
-	err_ = client_.MakeRequest(
-		ctx_,
-		req_,
-		resp_,
-	)
-
-	return data_, err_
-}
-
-// The mutation executed by DeleteWorkflow.
-const DeleteWorkflow_Operation = `
-mutation DeleteWorkflow ($id: ID!) {
-	deleteWorkflow(id: $id) {
-		... WorkflowParts
-	}
-}
-fragment WorkflowParts on Workflow {
-	id
-	key
-	name
-	description
-	trigger
-	runAs
-	definition
-	steps {
-		key
-		name
-		description
-		kind
-	}
-}
-`
-
-func DeleteWorkflow(
-	ctx_ context.Context,
-	client_ graphql.Client,
-	id string,
-) (data_ *DeleteWorkflowResponse, err_ error) {
-	req_ := &graphql.Request{
-		OpName: "DeleteWorkflow",
-		Query:  DeleteWorkflow_Operation,
-		Variables: &__DeleteWorkflowInput{
-			Id: id,
-		},
-	}
-
-	data_ = &DeleteWorkflowResponse{}
 	resp_ := &graphql.Response{Data: data_}
 
 	err_ = client_.MakeRequest(
@@ -17664,6 +17743,59 @@ func UnassignRole(
 	return data_, err_
 }
 
+// The mutation executed by UpdateAction.
+const UpdateAction_Operation = `
+mutation UpdateAction ($id: ID!, $definition: JSON!, $dryRun: Boolean) {
+	updateAction(id: $id, definition: $definition, dryRun: $dryRun) {
+		... ActionParts
+	}
+}
+fragment ActionParts on Action {
+	id
+	key
+	name
+	description
+	trigger
+	runAs
+	definition
+	steps {
+		key
+		name
+		description
+		kind
+	}
+}
+`
+
+func UpdateAction(
+	ctx_ context.Context,
+	client_ graphql.Client,
+	id string,
+	definition json.RawMessage,
+	dryRun bool,
+) (data_ *UpdateActionResponse, err_ error) {
+	req_ := &graphql.Request{
+		OpName: "UpdateAction",
+		Query:  UpdateAction_Operation,
+		Variables: &__UpdateActionInput{
+			Id:         id,
+			Definition: definition,
+			DryRun:     dryRun,
+		},
+	}
+
+	data_ = &UpdateActionResponse{}
+	resp_ := &graphql.Response{Data: data_}
+
+	err_ = client_.MakeRequest(
+		ctx_,
+		req_,
+		resp_,
+	)
+
+	return data_, err_
+}
+
 // The mutation executed by UpdateEntity.
 const UpdateEntity_Operation = `
 mutation UpdateEntity ($input: UpdateEntityInput!) {
@@ -18028,164 +18160,6 @@ func UpdateRole(
 	}
 
 	data_ = &UpdateRoleResponse{}
-	resp_ := &graphql.Response{Data: data_}
-
-	err_ = client_.MakeRequest(
-		ctx_,
-		req_,
-		resp_,
-	)
-
-	return data_, err_
-}
-
-// The mutation executed by UpdateWorkflow.
-const UpdateWorkflow_Operation = `
-mutation UpdateWorkflow ($id: ID!, $definition: JSON!, $dryRun: Boolean) {
-	updateWorkflow(id: $id, definition: $definition, dryRun: $dryRun) {
-		... WorkflowParts
-	}
-}
-fragment WorkflowParts on Workflow {
-	id
-	key
-	name
-	description
-	trigger
-	runAs
-	definition
-	steps {
-		key
-		name
-		description
-		kind
-	}
-}
-`
-
-func UpdateWorkflow(
-	ctx_ context.Context,
-	client_ graphql.Client,
-	id string,
-	definition json.RawMessage,
-	dryRun bool,
-) (data_ *UpdateWorkflowResponse, err_ error) {
-	req_ := &graphql.Request{
-		OpName: "UpdateWorkflow",
-		Query:  UpdateWorkflow_Operation,
-		Variables: &__UpdateWorkflowInput{
-			Id:         id,
-			Definition: definition,
-			DryRun:     dryRun,
-		},
-	}
-
-	data_ = &UpdateWorkflowResponse{}
-	resp_ := &graphql.Response{Data: data_}
-
-	err_ = client_.MakeRequest(
-		ctx_,
-		req_,
-		resp_,
-	)
-
-	return data_, err_
-}
-
-// The query executed by WorkflowRuns.
-const WorkflowRuns_Operation = `
-query WorkflowRuns ($workflowId: ID!, $page: PageInput!) {
-	workflowRuns(workflowId: $workflowId, page: $page) {
-		items {
-			id
-			status
-			triggerKind
-			trigger
-			runAs {
-				id
-				email
-				name
-			}
-			attempts {
-				attempt
-				outcome
-				failedStepKey
-				error
-				startedAt
-				finishedAt
-			}
-			recordsChanged
-			createdAt
-			finishedAt
-		}
-		pageInfo {
-			hasMore
-		}
-	}
-}
-`
-
-func WorkflowRuns(
-	ctx_ context.Context,
-	client_ graphql.Client,
-	workflowId string,
-	page PageInput,
-) (data_ *WorkflowRunsResponse, err_ error) {
-	req_ := &graphql.Request{
-		OpName: "WorkflowRuns",
-		Query:  WorkflowRuns_Operation,
-		Variables: &__WorkflowRunsInput{
-			WorkflowId: workflowId,
-			Page:       page,
-		},
-	}
-
-	data_ = &WorkflowRunsResponse{}
-	resp_ := &graphql.Response{Data: data_}
-
-	err_ = client_.MakeRequest(
-		ctx_,
-		req_,
-		resp_,
-	)
-
-	return data_, err_
-}
-
-// The query executed by Workflows.
-const Workflows_Operation = `
-query Workflows {
-	workflows {
-		... WorkflowParts
-	}
-}
-fragment WorkflowParts on Workflow {
-	id
-	key
-	name
-	description
-	trigger
-	runAs
-	definition
-	steps {
-		key
-		name
-		description
-		kind
-	}
-}
-`
-
-func Workflows(
-	ctx_ context.Context,
-	client_ graphql.Client,
-) (data_ *WorkflowsResponse, err_ error) {
-	req_ := &graphql.Request{
-		OpName: "Workflows",
-		Query:  Workflows_Operation,
-	}
-
-	data_ = &WorkflowsResponse{}
 	resp_ := &graphql.Response{Data: data_}
 
 	err_ = client_.MakeRequest(

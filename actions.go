@@ -13,24 +13,24 @@ import (
 	"github.com/spf13/cobra"
 )
 
-// workflowCommands declare, change, list and delete the application's workflows, and read their runs. Create,
+// actionCommands declare, change, list and delete the application's actions, and read their runs. Create,
 // update, delete and runs need model.edit; list and show do not.
-func workflowCommands(command commandFunc) *cobra.Command {
-	return group("workflows", "Declare, change, list and delete the application's workflows, and read their runs",
-		workflowList(command), workflowShow(command), workflowCreate(command), workflowUpdate(command), workflowDelete(command), workflowRuns(command))
+func actionCommands(command commandFunc) *cobra.Command {
+	return group("actions", "Declare, change, list and delete the application's actions, and read their runs",
+		actionList(command), actionShow(command), actionCreate(command), actionUpdate(command), actionDelete(command), actionRuns(command))
 }
 
-func workflowList(command commandFunc) *cobra.Command {
+func actionList(command commandFunc) *cobra.Command {
 	var appID string
-	cmd := command("list", "List the application's workflows", func(ctx context.Context, s *session) (any, func(io.Writer), error) {
-		listed := []WorkflowParts{}
+	cmd := command("list", "List the application's actions", func(ctx context.Context, s *session) (any, func(io.Writer), error) {
+		listed := []ActionParts{}
 		err := s.inApp(ctx, appID, func(client graphql.Client) error {
 			var err error
-			listed, err = workflows(ctx, client)
+			listed, err = actions(ctx, client)
 			return err
 		})
-		return map[string]any{"workflows": listed}, func(out io.Writer) {
-			table(out, "KEY\tNAME\tTRIGGER\tSTEPS\tID", listed, func(w WorkflowParts) string {
+		return map[string]any{"actions": listed}, func(out io.Writer) {
+			table(out, "KEY\tNAME\tTRIGGER\tSTEPS\tID", listed, func(w ActionParts) string {
 				return w.Key + "\t" + w.Name + "\t" + triggerOf(w).Kind + "\t" + fmt.Sprint(len(w.Steps)) + "\t" + w.Id
 			})
 		}, err
@@ -39,39 +39,39 @@ func workflowList(command commandFunc) *cobra.Command {
 	return cmd
 }
 
-func workflowShow(command commandFunc) *cobra.Command {
+func actionShow(command commandFunc) *cobra.Command {
 	var appID, key string
-	cmd := command("show <key>", "Show a workflow: its trigger, who it runs as and its steps", func(ctx context.Context, s *session) (any, func(io.Writer), error) {
-		var found WorkflowParts
+	cmd := command("show <key>", "Show an action: its trigger, who it runs as and its steps", func(ctx context.Context, s *session) (any, func(io.Writer), error) {
+		var found ActionParts
 		err := s.inApp(ctx, appID, func(client graphql.Client) error {
 			var err error
-			found, err = workflowByKey(ctx, client, key)
+			found, err = actionByKey(ctx, client, key)
 			return err
 		})
-		return map[string]any{"workflow": found}, func(out io.Writer) { printWorkflow(out, found) }, err
+		return map[string]any{"action": found}, func(out io.Writer) { printAction(out, found) }, err
 	})
 	cmd.Args = oneID(&key)
 	appFlag(cmd, &appID)
 	return cmd
 }
 
-func workflowCreate(command commandFunc) *cobra.Command {
+func actionCreate(command commandFunc) *cobra.Command {
 	var appID, file string
 	var dryRun bool
-	cmd := command("create", "Declare a workflow from a definition file", func(ctx context.Context, s *session) (any, func(io.Writer), error) {
+	cmd := command("create", "Declare an action from a definition file", func(ctx context.Context, s *session) (any, func(io.Writer), error) {
 		definition, err := readDefinition(s, file)
 		if err != nil {
 			return nil, nil, err
 		}
-		var created WorkflowParts
+		var created ActionParts
 		err = s.inApp(ctx, appID, func(client graphql.Client) error {
-			response, err := CreateWorkflow(ctx, client, definition, dryRun)
+			response, err := CreateAction(ctx, client, definition, dryRun)
 			if err == nil {
-				created = response.CreateWorkflow.WorkflowParts
+				created = response.CreateAction.ActionParts
 			}
 			return err
 		})
-		return workflowResult(created, dryRun), func(out io.Writer) { printSaved(out, "Created", created, dryRun) }, err
+		return actionResult(created, dryRun), func(out io.Writer) { printSaved(out, "Created", created, dryRun) }, err
 	})
 	appFlag(cmd, &appID)
 	cmd.Flags().StringVar(&file, "file", "", "the definition file, or - for stdin")
@@ -80,27 +80,27 @@ func workflowCreate(command commandFunc) *cobra.Command {
 	return cmd
 }
 
-func workflowUpdate(command commandFunc) *cobra.Command {
+func actionUpdate(command commandFunc) *cobra.Command {
 	var appID, key, file string
 	var dryRun bool
-	cmd := command("update <key>", "Replace a workflow's definition from a file", func(ctx context.Context, s *session) (any, func(io.Writer), error) {
+	cmd := command("update <key>", "Replace an action's definition from a file", func(ctx context.Context, s *session) (any, func(io.Writer), error) {
 		definition, err := readDefinition(s, file)
 		if err != nil {
 			return nil, nil, err
 		}
-		var updated WorkflowParts
+		var updated ActionParts
 		err = s.inApp(ctx, appID, func(client graphql.Client) error {
-			found, err := workflowByKey(ctx, client, key)
+			found, err := actionByKey(ctx, client, key)
 			if err != nil {
 				return err
 			}
-			response, err := UpdateWorkflow(ctx, client, found.Id, definition, dryRun)
+			response, err := UpdateAction(ctx, client, found.Id, definition, dryRun)
 			if err == nil {
-				updated = response.UpdateWorkflow.WorkflowParts
+				updated = response.UpdateAction.ActionParts
 			}
 			return err
 		})
-		return workflowResult(updated, dryRun), func(out io.Writer) { printSaved(out, "Updated", updated, dryRun) }, err
+		return actionResult(updated, dryRun), func(out io.Writer) { printSaved(out, "Updated", updated, dryRun) }, err
 	})
 	cmd.Args = oneID(&key)
 	appFlag(cmd, &appID)
@@ -110,30 +110,30 @@ func workflowUpdate(command commandFunc) *cobra.Command {
 	return cmd
 }
 
-func workflowDelete(command commandFunc) *cobra.Command {
+func actionDelete(command commandFunc) *cobra.Command {
 	var appID, key string
-	cmd := command("delete <key>", "Delete a workflow", func(ctx context.Context, s *session) (any, func(io.Writer), error) {
-		var deleted WorkflowParts
+	cmd := command("delete <key>", "Delete an action", func(ctx context.Context, s *session) (any, func(io.Writer), error) {
+		var deleted ActionParts
 		err := s.inApp(ctx, appID, func(client graphql.Client) error {
-			found, err := workflowByKey(ctx, client, key)
+			found, err := actionByKey(ctx, client, key)
 			if err != nil {
 				return err
 			}
-			response, err := DeleteWorkflow(ctx, client, found.Id)
+			response, err := DeleteAction(ctx, client, found.Id)
 			if err == nil {
-				deleted = response.DeleteWorkflow.WorkflowParts
+				deleted = response.DeleteAction.ActionParts
 			}
 			return err
 		})
-		return map[string]any{"workflow": deleted}, func(out io.Writer) { fmt.Fprintf(out, "Deleted workflow %s (%s)\n", deleted.Key, deleted.Id) }, err
+		return map[string]any{"action": deleted}, func(out io.Writer) { fmt.Fprintf(out, "Deleted action %s (%s)\n", deleted.Key, deleted.Id) }, err
 	})
 	cmd.Args = oneID(&key)
 	appFlag(cmd, &appID)
 	return cmd
 }
 
-// workflowRun is one run as workflows runs prints it.
-type workflowRun struct {
+// actionRun is one run as actions runs prints it.
+type actionRun struct {
 	ID             string           `json:"id"`
 	Status         string           `json:"status"`
 	TriggerKind    string           `json:"triggerKind"`
@@ -147,7 +147,7 @@ type workflowRun struct {
 	Attempts       []runAttemptView `json:"attempts"`
 }
 
-// runAttemptView is one attempt of a run as workflows runs prints it.
+// runAttemptView is one attempt of a run as actions runs prints it.
 type runAttemptView struct {
 	Attempt    int     `json:"attempt"`
 	Outcome    string  `json:"outcome"`
@@ -164,8 +164,8 @@ type runUser struct {
 	Name  string `json:"name"`
 }
 
-// ranAs is the column workflows runs prints for who ran it.
-func (r workflowRun) ranAs() string {
+// ranAs is the column actions runs prints for who ran it.
+func (r actionRun) ranAs() string {
 	switch {
 	case r.RunAs == nil:
 		return "unknown user"
@@ -178,7 +178,7 @@ func (r workflowRun) ranAs() string {
 }
 
 // runOf reads a listed run through its JSON, the shape the query selects, so it needs no name for genqlient's nested types.
-func runOf(item any) workflowRun {
+func runOf(item any) actionRun {
 	var read struct {
 		ID, Status, TriggerKind, CreatedAt string
 		Trigger                            json.RawMessage
@@ -189,7 +189,7 @@ func runOf(item any) workflowRun {
 	}
 	data, _ := json.Marshal(item)
 	_ = json.Unmarshal(data, &read)
-	run := workflowRun{ID: read.ID, Status: read.Status, TriggerKind: read.TriggerKind, Trigger: read.Trigger,
+	run := actionRun{ID: read.ID, Status: read.Status, TriggerKind: read.TriggerKind, Trigger: read.Trigger,
 		RunAs: read.RunAs, RecordsChanged: read.RecordsChanged, CreatedAt: read.CreatedAt, FinishedAt: read.FinishedAt}
 	sorted := slices.SortedFunc(slices.Values(read.Attempts), func(a, b runAttempt) int { return cmp.Compare(a.Attempt, b.Attempt) })
 	run.Attempts = make([]runAttemptView, 0, len(sorted))
@@ -216,30 +216,30 @@ type runAttempt struct {
 	FinishedAt    *string
 }
 
-func workflowRuns(command commandFunc) *cobra.Command {
+func actionRuns(command commandFunc) *cobra.Command {
 	var appID, envID, key string
-	cmd := command("runs <key>", "List a workflow's runs in the environment, newest first", func(ctx context.Context, s *session) (any, func(io.Writer), error) {
-		runs := []workflowRun{}
+	cmd := command("runs <key>", "List an action's runs in the environment, newest first", func(ctx context.Context, s *session) (any, func(io.Writer), error) {
+		runs := []actionRun{}
 		err := s.inEnv(ctx, appID, envID, func(client graphql.Client) error {
-			found, err := workflowByKey(ctx, client, key)
+			found, err := actionByKey(ctx, client, key)
 			if err != nil {
 				return err
 			}
-			runs, err = pages(func(page PageInput) ([]workflowRun, bool, error) {
-				response, err := WorkflowRuns(ctx, client, found.Id, page)
+			runs, err = pages(func(page PageInput) ([]actionRun, bool, error) {
+				response, err := ActionRuns(ctx, client, found.Id, page)
 				if err != nil {
 					return nil, false, err
 				}
-				listed := []workflowRun{}
-				for _, item := range response.WorkflowRuns.Items {
+				listed := []actionRun{}
+				for _, item := range response.ActionRuns.Items {
 					listed = append(listed, runOf(item))
 				}
-				return listed, response.WorkflowRuns.PageInfo.HasMore, nil
+				return listed, response.ActionRuns.PageInfo.HasMore, nil
 			})
 			return err
 		})
 		return map[string]any{"runs": runs}, func(out io.Writer) {
-			table(out, "WHEN\tTRIGGER\tSTATUS\tATTEMPTS\tRAN AS\tRECORDS\tFAILED STEP\tERROR", runs, func(r workflowRun) string {
+			table(out, "WHEN\tTRIGGER\tSTATUS\tATTEMPTS\tRAN AS\tRECORDS\tFAILED STEP\tERROR", runs, func(r actionRun) string {
 				return fmt.Sprintf("%s\t%s\t%s\t%d\t%s\t%d\t%s\t%s", r.CreatedAt, r.TriggerKind, r.Status, len(r.Attempts), r.ranAs(), r.RecordsChanged, r.FailedStep, r.Error)
 			})
 		}, err
@@ -250,44 +250,44 @@ func workflowRuns(command commandFunc) *cobra.Command {
 	return cmd
 }
 
-// workflowResult is what create and update print as JSON: the workflow, and dryRun when nothing was saved.
-func workflowResult(workflow WorkflowParts, dryRun bool) map[string]any {
-	result := map[string]any{"workflow": workflow}
+// actionResult is what create and update print as JSON: the action, and dryRun when nothing was saved.
+func actionResult(action ActionParts, dryRun bool) map[string]any {
+	result := map[string]any{"action": action}
 	if dryRun {
 		result["dryRun"] = true
 	}
 	return result
 }
 
-func printSaved(out io.Writer, verb string, workflow WorkflowParts, dryRun bool) {
+func printSaved(out io.Writer, verb string, action ActionParts, dryRun bool) {
 	if dryRun {
-		fmt.Fprintf(out, "Workflow %s is valid (nothing was saved)\n", workflow.Key)
+		fmt.Fprintf(out, "Action %s is valid (nothing was saved)\n", action.Key)
 		return
 	}
-	fmt.Fprintf(out, "%s workflow %s (%s)\n", verb, workflow.Key, workflow.Id)
+	fmt.Fprintf(out, "%s action %s (%s)\n", verb, action.Key, action.Id)
 }
 
-func workflows(ctx context.Context, client graphql.Client) ([]WorkflowParts, error) {
-	response, err := Workflows(ctx, client)
+func actions(ctx context.Context, client graphql.Client) ([]ActionParts, error) {
+	response, err := Actions(ctx, client)
 	if err != nil {
 		return nil, err
 	}
-	listed := make([]WorkflowParts, 0, len(response.Workflows))
-	for _, item := range response.Workflows {
-		listed = append(listed, item.WorkflowParts)
+	listed := make([]ActionParts, 0, len(response.Actions))
+	for _, item := range response.Actions {
+		listed = append(listed, item.ActionParts)
 	}
 	return listed, nil
 }
 
-// workflowByKey finds the workflow whose key is key among the application's.
-func workflowByKey(ctx context.Context, client graphql.Client, key string) (WorkflowParts, error) {
-	listed, err := workflows(ctx, client)
+// actionByKey finds the action whose key is key among the application's.
+func actionByKey(ctx context.Context, client graphql.Client, key string) (ActionParts, error) {
+	listed, err := actions(ctx, client)
 	if err != nil {
-		return WorkflowParts{}, err
+		return ActionParts{}, err
 	}
-	i := slices.IndexFunc(listed, func(w WorkflowParts) bool { return w.Key == key })
+	i := slices.IndexFunc(listed, func(w ActionParts) bool { return w.Key == key })
 	if i < 0 {
-		return WorkflowParts{}, &cliError{exit: exitRefused, Code: "NOT_FOUND", Message: "no workflow " + key}
+		return ActionParts{}, &cliError{exit: exitRefused, Code: "NOT_FOUND", Message: "no action " + key}
 	}
 	return listed[i], nil
 }
@@ -305,7 +305,7 @@ func readDefinition(s *session, file string) (json.RawMessage, error) {
 	return definition, nil
 }
 
-// trigger is the part of a workflow's trigger the CLI prints; the server owns the rest of its shape.
+// trigger is the part of an action's trigger the CLI prints; the server owns the rest of its shape.
 type trigger struct {
 	Kind   string         `json:"kind"`
 	Inputs []triggerInput `json:"inputs"`
@@ -317,13 +317,13 @@ type triggerInput struct {
 	Required bool   `json:"required"`
 }
 
-func triggerOf(w WorkflowParts) trigger {
+func triggerOf(w ActionParts) trigger {
 	var t trigger
 	_ = json.Unmarshal(w.Trigger, &t)
 	return t
 }
 
-func printWorkflow(out io.Writer, w WorkflowParts) {
+func printAction(out io.Writer, w ActionParts) {
 	fmt.Fprintf(out, "%s (%s)  %s\n", w.Name, w.Key, w.Id)
 	if w.Description != "" {
 		fmt.Fprintln(out, w.Description)

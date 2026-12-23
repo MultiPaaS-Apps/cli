@@ -1479,7 +1479,7 @@ type Mutation {
 	startCardSetup: CardSetup!
 	startConversation(input: StartConversationInput!): Conversation!
 	"""
-	Prices the signed-in person's first month on a monthly plan and opens the payment that pays for it. A later call replaces an earlier one.
+	Prices what the signed-in person pays today, a monthly plan's first month or a $0 plan's first top-up, and opens the payment for it. A later call replaces an earlier one.
 	"""
 	startSignUpCheckout(input: StartSignUpCheckoutInput!): SignUpCheckout!
 	submitFeedback(input: SubmitFeedbackInput!): Feedback!
@@ -2552,12 +2552,18 @@ input StartConversationInput {
 	title: String
 }
 input StartSignUpCheckoutInput {
+	"""
+	Required on a $0 plan, and refused on any other: when the balance is at or below this, the card is charged to top it up. Must be below the top-up.
+	"""
 	minimumBalanceCents: Int
 	"""
 	Blank means none: the account is then named for the person.
 	"""
 	organization: String
 	planId: ID!
+	"""
+	Required on a $0 plan, and refused on any other: the first top-up, charged today. A later top-up adds this much to the balance, or more when the balance is below the minimum.
+	"""
 	topUpCents: Int
 	yourName: String!
 }

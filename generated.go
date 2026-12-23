@@ -9514,6 +9514,7 @@ type SignInEndReason string
 const (
 	SignInEndReasonCodeReplayed    SignInEndReason = "code_replayed"
 	SignInEndReasonDeviceSignedOut SignInEndReason = "device_signed_out"
+	SignInEndReasonEndedByManager  SignInEndReason = "ended_by_manager"
 	SignInEndReasonGrantRefused    SignInEndReason = "grant_refused"
 	SignInEndReasonIdentityRetired SignInEndReason = "identity_retired"
 	SignInEndReasonRetryReplaced   SignInEndReason = "retry_replaced"
@@ -9526,6 +9527,7 @@ const (
 var AllSignInEndReason = []SignInEndReason{
 	SignInEndReasonCodeReplayed,
 	SignInEndReasonDeviceSignedOut,
+	SignInEndReasonEndedByManager,
 	SignInEndReasonGrantRefused,
 	SignInEndReasonIdentityRetired,
 	SignInEndReasonRetryReplaced,

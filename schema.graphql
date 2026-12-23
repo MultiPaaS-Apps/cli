@@ -385,6 +385,10 @@ type Billing {
 	"""
 	managed: Boolean!
 	"""
+	This UTC month's plan charges so far.
+	"""
+	monthCharges: BillingMonthCharges!
+	"""
 	Whether this stage can charge cards, so the page shows the pay as you go section; turning it on also needs the operator's billing address, which the section's own `available` reports.
 	"""
 	payAsYouGoAvailable: Boolean!
@@ -409,6 +413,23 @@ type BillingDiscount {
 	"""
 	monthsLeft: Int
 	percentOff: Int
+}
+"""
+This UTC month's plan charges, each worth its list amount less its discount, which price an upgrade in a discounted month.
+"""
+type BillingMonthCharges {
+	"""
+	The month or first-month charge as first opened; null when it hasn't been.
+	"""
+	baseTookCents: Int
+	"""
+	The list amount a month or first-month charge not yet opened will open at; 0 when none will, or it has been.
+	"""
+	unopenedListCents: Int!
+	"""
+	What the month's upgrade charges that haven't failed are worth.
+	"""
+	upgradesTookCents: Int!
 }
 """
 A plan as the account's admins see it; a plan made for the account is named Custom Plan for it.
@@ -1163,7 +1184,12 @@ type Mutation {
 	roleId: ID!, userId: ID!): RoleAssignment!
 	assignRoleToGroup(groupId: ID!, roleId: ID!): GroupRoleAssignment!
 	cancelScheduledPlanChange: Billing!
-	changePlan(planId: ID!): PlanChange!
+	changePlan(planId: ID!,
+		"""
+		A promotion code to redeem with the change; only for a change that takes effect now.
+		"""
+		promotionCode: String
+	): PlanChange!
 	checkDataImport(importId: ID!): DataImport!
 	"""
 	Creates the account of the signed-in person's own paid sign-up, once Stripe says the payment succeeded. Safe to repeat.
@@ -1623,7 +1649,7 @@ type PlanCharge {
 	periodStart: DateTime!
 	planName: String!
 	"""
-	A failed or unpaid charge that saving a card sent again, as a later charge.
+	A failed or unpaid charge that saving a card or upgrading sent again, as a later charge.
 	"""
 	retried: Boolean!
 	settledAt: DateTime
@@ -1791,6 +1817,10 @@ type PromotionCheck {
 	"""
 	description: String
 	ok: Boolean!
+	"""
+	The plans a plan-change code applies to; null when it applies to every plan, or the code is refused.
+	"""
+	planIds: [ID!]
 	refusal: PromotionRefusal
 	"""
 	For pay as you go, what the first top-up charges the card today after credit; null for any other place or without the top-up and minimum balance.

@@ -882,6 +882,10 @@ type EffectiveRole {
 	groups: [AccessGroup!]!
 	role: Role!
 }
+input EndSignInInput {
+	appTenantId: ID!
+	id: ID!
+}
 type Entity {
 	constraints: [Constraint!]!
 	createdAt: DateTime!
@@ -1285,6 +1289,10 @@ type Mutation {
 	Ends the promotion: its code stops working, and the accounts that used it keep what it gave.
 	"""
 	endPromotion(id: ID!): Promotion!
+	"""
+	Ends one sign-in from signIns: its tokens stop working at once, and the person's other sign-ins keep working. One that has already ended is returned unchanged. Needs application.manage_oauth.
+	"""
+	endSignIn(input: EndSignInInput!): SignIn!
 	"""
 	Adds credit to the account, spent before its card on plan charges and top-ups.
 	"""
@@ -2356,6 +2364,7 @@ type SignIn {
 enum SignInEndReason {
 	code_replayed
 	device_signed_out
+	ended_by_manager
 	grant_refused
 	identity_retired
 	retry_replaced

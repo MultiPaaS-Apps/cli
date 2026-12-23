@@ -1,5 +1,21 @@
 # Changelog
 
+## [1.31.0](https://github.com/MultiPaaS-Apps/cli/compare/v1.30.0...v1.31.0) (2026-12-23)
+
+
+### Features
+
+* [MP-547] end one of a user's sign-ins from the CLI ([#227](https://github.com/MultiPaaS-Apps/cli/issues/227)) ([3a6195a](https://github.com/MultiPaaS-Apps/cli/commit/3a6195a2c65ae298bab14be60f9d77261dc190b4))
+
+
+### Bug Fixes
+
+* update the webapp-api schema ([#219](https://github.com/MultiPaaS-Apps/cli/issues/219)) ([cab9f09](https://github.com/MultiPaaS-Apps/cli/commit/cab9f09d781741b65e14765dcd62f9a920a0b3b5))
+* update the webapp-api schema ([#221](https://github.com/MultiPaaS-Apps/cli/issues/221)) ([e0435c9](https://github.com/MultiPaaS-Apps/cli/commit/e0435c97b3e46a9a7928de7f9ba3f9389e347f8d))
+* update the webapp-api schema ([#222](https://github.com/MultiPaaS-Apps/cli/issues/222)) ([ac5833c](https://github.com/MultiPaaS-Apps/cli/commit/ac5833ce81ef49846cbfefd457597775275871d9))
+* update the webapp-api schema ([#223](https://github.com/MultiPaaS-Apps/cli/issues/223)) ([1d16d64](https://github.com/MultiPaaS-Apps/cli/commit/1d16d645ac81d13e44760a36a6591084174bf23a))
+* update the webapp-api schema ([#226](https://github.com/MultiPaaS-Apps/cli/issues/226)) ([2272674](https://github.com/MultiPaaS-Apps/cli/commit/227267410e80b893a08adbd0538b46578240c5b3))
+
 ## [1.30.0](https://github.com/MultiPaaS-Apps/cli/compare/v1.29.0...v1.30.0) (2026-12-22)
 
 

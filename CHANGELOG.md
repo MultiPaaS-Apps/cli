@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.32.0](https://github.com/MultiPaaS-Apps/cli/compare/v1.31.0...v1.32.0) (2026-12-23)
+
+
+### Features
+
+* [MP-557] multipaas actions replaces multipaas workflows ([#225](https://github.com/MultiPaaS-Apps/cli/issues/225)) ([6bba412](https://github.com/MultiPaaS-Apps/cli/commit/6bba4129647196489b4a1a25439d84b8f6874d88))
+
+
+### Bug Fixes
+
+* update the webapp-api schema ([#228](https://github.com/MultiPaaS-Apps/cli/issues/228)) ([4294494](https://github.com/MultiPaaS-Apps/cli/commit/4294494e6437bbb869926694a2d5a09a9d7c8b2c))
+
 ## [1.31.0](https://github.com/MultiPaaS-Apps/cli/compare/v1.30.0...v1.31.0) (2026-12-23)
 
 

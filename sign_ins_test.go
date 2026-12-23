@@ -1,6 +1,7 @@
 package main
 
 import (
+	"maps"
 	"reflect"
 	"strings"
 	"testing"
@@ -105,6 +106,87 @@ func TestSignInsWithoutManageOAuthIsRefusedUnauthorized(t *testing.T) {
 	fake.noManageOAuth = true
 	got := fake.run(t, "sign-ins", "--app", "app-a-000", "--tenant", "tenant-a", "--email", "ann@example.com", "--json")
 	assertFailure(t, got, exitRefused, "UNAUTHORIZED")
+}
+
+func TestSignInsEndSendsTheTenantAndIDAndPrintsTheSignInAsEndedByAManager(t *testing.T) {
+	fake := signInsFake(t)
+	got := fake.run(t, "sign-ins", "end", "--app", "app-a-000", "--tenant", "tenant-a", "--id", "token-3")
+	if got.exit != exitOK {
+		t.Fatalf("exit %d: %s", got.exit, got.stdout)
+	}
+	want := map[string]any{"input": map[string]any{"appTenantId": "tenant-a", "id": "token-3"}}
+	if len(fake.mutations) != 1 || !reflect.DeepEqual(fake.mutations[0], want) {
+		t.Fatalf("sent %v, want %v", fake.mutations, want)
+	}
+	if last := fake.scopes[len(fake.scopes)-1]; last != "client-a/app-a-000" {
+		t.Fatalf("scope %q", last)
+	}
+	if line := "started 2026-12-02T10:00:00.000Z, revoked at 2026-12-03T10:00:00.000Z: ended_by_manager\n"; !strings.Contains(got.stdout, line) {
+		t.Fatalf("output lacks %q:\n%s", line, got.stdout)
+	}
+}
+
+func TestSignInsEndTakesTheTenantFromTheProjectAndJSONPrintsTheSignIn(t *testing.T) {
+	fake := signInsFake(t)
+	fake.run(t, "init", "--app", "app-a-000", "--tenant", "tenant-a", "--json")
+	got := fake.run(t, "sign-ins", "end", "--id", "token-3", "--json")
+	if got.exit != exitOK {
+		t.Fatalf("exit %d: %s", got.exit, got.stdout)
+	}
+	if input := fake.mutations[len(fake.mutations)-1]["input"].(map[string]any); input["appTenantId"] != "tenant-a" || fake.scopes[len(fake.scopes)-1] != "client-a/app-a-000" {
+		t.Fatalf("sent %v in %q", input, fake.scopes[len(fake.scopes)-1])
+	}
+	var printed map[string]map[string]any
+	decode(t, got.stdout, &printed)
+	if printed["signIn"]["id"] != "token-3" || printed["signIn"]["endReason"] != "ended_by_manager" {
+		t.Fatalf("printed %v", printed)
+	}
+}
+
+func TestSignInsEndPrintsAnAlreadyEndedSignInUnchanged(t *testing.T) {
+	for name, ending := range map[string]struct{ status, line string }{
+		"revoked": {"revoked", "revoked at 2026-12-01T11:00:00.000Z: reuse_detected\n"},
+		"expired": {"expired", "expired at 2026-12-01T11:00:00.000Z\n"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			fake := signInsFake(t)
+			fake.signIns[1]["status"] = ending.status
+			got := fake.run(t, "sign-ins", "end", "--app", "app-a-000", "--tenant", "tenant-a", "--id", "token-1")
+			if got.exit != exitOK || !strings.Contains(got.stdout, ending.line) {
+				t.Fatalf("exit %d:\n%s", got.exit, got.stdout)
+			}
+		})
+	}
+}
+
+func TestSignInsEndIsRefusedForAnUnknownSignInAndWithoutManageOAuth(t *testing.T) {
+	fake := signInsFake(t)
+	got := fake.run(t, "sign-ins", "end", "--app", "app-a-000", "--tenant", "tenant-a", "--id", "token-9", "--json")
+	assertFailure(t, got, exitRefused, "NOT_FOUND")
+	fake.noManageOAuth = true
+	got = fake.run(t, "sign-ins", "end", "--app", "app-a-000", "--tenant", "tenant-a", "--id", "token-3", "--json")
+	assertFailure(t, got, exitRefused, "UNAUTHORIZED")
+}
+
+func TestSignInsEndRefusesAnAnswerThatDoesNotShowTheSignInEnded(t *testing.T) {
+	fake := signInsFake(t)
+	args := []string{"sign-ins", "end", "--app", "app-a-000", "--tenant", "tenant-a", "--id", "token-3"}
+	paused, unnamed := maps.Clone(fake.signIns[0]), maps.Clone(fake.signIns[1])
+	paused["status"], unnamed["id"] = "paused", ""
+	for name, answer := range map[string]map[string]any{
+		"nothing":           {},
+		"still active":      {"endSignIn": fake.signIns[0]},
+		"unknown status":    {"endSignIn": paused},
+		"revoked, empty id": {"endSignIn": unnamed},
+	} {
+		t.Run(name, func(t *testing.T) {
+			fake.endSignInAnswer = answer
+			assertFailure(t, fake.run(t, append(args, "--json")...), exitRefused, "CLI_ERROR")
+			if got := fake.run(t, args...); got.exit != exitRefused || got.stdout != "" {
+				t.Fatalf("exit %d, printed %q", got.exit, got.stdout)
+			}
+		})
+	}
 }
 
 // rowHas reports whether one line of out carries every one of cells.

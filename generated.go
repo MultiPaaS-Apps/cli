@@ -4280,6 +4280,116 @@ type DeployersResponse struct {
 // GetApplication returns DeployersResponse.Application, and is useful for accessing the field via an interface.
 func (v *DeployersResponse) GetApplication() DeployersApplication { return v.Application }
 
+// EndSignInEndSignIn includes the requested fields of the GraphQL type SignIn.
+type EndSignInEndSignIn struct {
+	SignInParts `json:"-"`
+}
+
+// GetId returns EndSignInEndSignIn.Id, and is useful for accessing the field via an interface.
+func (v *EndSignInEndSignIn) GetId() string { return v.SignInParts.Id }
+
+// GetStatus returns EndSignInEndSignIn.Status, and is useful for accessing the field via an interface.
+func (v *EndSignInEndSignIn) GetStatus() SignInStatus { return v.SignInParts.Status }
+
+// GetStartedAt returns EndSignInEndSignIn.StartedAt, and is useful for accessing the field via an interface.
+func (v *EndSignInEndSignIn) GetStartedAt() string { return v.SignInParts.StartedAt }
+
+// GetEndedAt returns EndSignInEndSignIn.EndedAt, and is useful for accessing the field via an interface.
+func (v *EndSignInEndSignIn) GetEndedAt() *string { return v.SignInParts.EndedAt }
+
+// GetEndReason returns EndSignInEndSignIn.EndReason, and is useful for accessing the field via an interface.
+func (v *EndSignInEndSignIn) GetEndReason() *SignInEndReason { return v.SignInParts.EndReason }
+
+// GetOauthClient returns EndSignInEndSignIn.OauthClient, and is useful for accessing the field via an interface.
+func (v *EndSignInEndSignIn) GetOauthClient() SignInPartsOauthClientOAuthClient {
+	return v.SignInParts.OauthClient
+}
+
+// GetTokens returns EndSignInEndSignIn.Tokens, and is useful for accessing the field via an interface.
+func (v *EndSignInEndSignIn) GetTokens() []SignInPartsTokensSignInToken { return v.SignInParts.Tokens }
+
+func (v *EndSignInEndSignIn) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*EndSignInEndSignIn
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.EndSignInEndSignIn = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	err = json.Unmarshal(
+		b, &v.SignInParts)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+type __premarshalEndSignInEndSignIn struct {
+	Id string `json:"id"`
+
+	Status SignInStatus `json:"status"`
+
+	StartedAt string `json:"startedAt"`
+
+	EndedAt *string `json:"endedAt"`
+
+	EndReason *SignInEndReason `json:"endReason"`
+
+	OauthClient SignInPartsOauthClientOAuthClient `json:"oauthClient"`
+
+	Tokens []SignInPartsTokensSignInToken `json:"tokens"`
+}
+
+func (v *EndSignInEndSignIn) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *EndSignInEndSignIn) __premarshalJSON() (*__premarshalEndSignInEndSignIn, error) {
+	var retval __premarshalEndSignInEndSignIn
+
+	retval.Id = v.SignInParts.Id
+	retval.Status = v.SignInParts.Status
+	retval.StartedAt = v.SignInParts.StartedAt
+	retval.EndedAt = v.SignInParts.EndedAt
+	retval.EndReason = v.SignInParts.EndReason
+	retval.OauthClient = v.SignInParts.OauthClient
+	retval.Tokens = v.SignInParts.Tokens
+	return &retval, nil
+}
+
+type EndSignInInput struct {
+	AppTenantId string `json:"appTenantId"`
+	Id          string `json:"id"`
+}
+
+// GetAppTenantId returns EndSignInInput.AppTenantId, and is useful for accessing the field via an interface.
+func (v *EndSignInInput) GetAppTenantId() string { return v.AppTenantId }
+
+// GetId returns EndSignInInput.Id, and is useful for accessing the field via an interface.
+func (v *EndSignInInput) GetId() string { return v.Id }
+
+// EndSignInResponse is returned by EndSignIn on success.
+type EndSignInResponse struct {
+	// Ends one sign-in from signIns: its tokens stop working at once, and the person's other sign-ins keep working. One that has already ended is returned unchanged. Needs application.manage_oauth.
+	EndSignIn EndSignInEndSignIn `json:"endSignIn"`
+}
+
+// GetEndSignIn returns EndSignInResponse.EndSignIn, and is useful for accessing the field via an interface.
+func (v *EndSignInResponse) GetEndSignIn() EndSignInEndSignIn { return v.EndSignIn }
+
 // EntitiesEntitiesEntityPage includes the requested fields of the GraphQL type EntityPage.
 type EntitiesEntitiesEntityPage struct {
 	Items    []EntitiesEntitiesEntityPageItemsEntity `json:"items"`
@@ -12001,6 +12111,14 @@ type __DeployersInput struct {
 // GetId returns __DeployersInput.Id, and is useful for accessing the field via an interface.
 func (v *__DeployersInput) GetId() string { return v.Id }
 
+// __EndSignInInput is used internally by genqlient
+type __EndSignInInput struct {
+	Input EndSignInInput `json:"input"`
+}
+
+// GetInput returns __EndSignInInput.Input, and is useful for accessing the field via an interface.
+func (v *__EndSignInInput) GetInput() EndSignInInput { return v.Input }
+
 // __EntitiesInput is used internally by genqlient
 type __EntitiesInput struct {
 	Page PageInput `json:"page"`
@@ -14789,6 +14907,58 @@ func Deployers(
 	}
 
 	data_ = &DeployersResponse{}
+	resp_ := &graphql.Response{Data: data_}
+
+	err_ = client_.MakeRequest(
+		ctx_,
+		req_,
+		resp_,
+	)
+
+	return data_, err_
+}
+
+// The mutation executed by EndSignIn.
+const EndSignIn_Operation = `
+mutation EndSignIn ($input: EndSignInInput!) {
+	endSignIn(input: $input) {
+		... SignInParts
+	}
+}
+fragment SignInParts on SignIn {
+	id
+	status
+	startedAt
+	endedAt
+	endReason
+	oauthClient {
+		id
+		name
+	}
+	tokens {
+		id
+		issuedAt
+		expiresAt
+		revokedAt
+		revokedReason
+	}
+}
+`
+
+func EndSignIn(
+	ctx_ context.Context,
+	client_ graphql.Client,
+	input EndSignInInput,
+) (data_ *EndSignInResponse, err_ error) {
+	req_ := &graphql.Request{
+		OpName: "EndSignIn",
+		Query:  EndSignIn_Operation,
+		Variables: &__EndSignInInput{
+			Input: input,
+		},
+	}
+
+	data_ = &EndSignInResponse{}
 	resp_ := &graphql.Response{Data: data_}
 
 	err_ = client_.MakeRequest(

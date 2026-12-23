@@ -32,6 +32,36 @@ func signInsCommand(command commandFunc) *cobra.Command {
 	tenantFlag(cmd, &appID, &tenantID, nil)
 	cmd.Flags().StringVar(&email, "email", "", "the end user's email address")
 	_ = cmd.MarkFlagRequired("email")
+	cmd.AddCommand(signInsEnd(command))
+	return cmd
+}
+
+// signInsEnd ends one sign-in from sign-ins. One that has already ended comes back unchanged. It needs
+// application.manage_oauth on the application.
+func signInsEnd(command commandFunc) *cobra.Command {
+	var appID, tenantID, signInID string
+	cmd := command("end", "End one of an end user's sign-ins: its tokens stop working at once", func(ctx context.Context, s *session) (any, func(io.Writer), error) {
+		var ended SignInParts
+		err := s.inApp(ctx, appID, func(client graphql.Client) error {
+			response, err := EndSignIn(ctx, client, EndSignInInput{AppTenantId: tenantID, Id: signInID})
+			if err != nil {
+				return err
+			}
+			ended = response.EndSignIn.SignInParts
+			if ended.Id == "" || (ended.Status != SignInStatusRevoked && ended.Status != SignInStatusExpired) {
+				return &cliError{exit: exitRefused, Code: "CLI_ERROR", Message: "the server's answer did not show that the sign-in ended; run sign-ins to see whether it is still active"}
+			}
+			return nil
+		})
+		return map[string]SignInParts{"signIn": ended}, printSignIns([]SignInParts{ended}), err
+	})
+	cmd.Long = "End one of an end user's sign-ins: its tokens stop working at once, and the user's other sign-ins keep working. " +
+		"A sign-in that has already ended is printed unchanged.\n\n" +
+		"This doesn't sign the user's browser out of MultiPaaS, so a lost laptop may be able to sign in again. To lock it out, remove the user's access too."
+	appFlag(cmd, &appID)
+	tenantFlag(cmd, &appID, &tenantID, nil)
+	cmd.Flags().StringVar(&signInID, "id", "", "the sign-in's id (from sign-ins)")
+	_ = cmd.MarkFlagRequired("id")
 	return cmd
 }
 

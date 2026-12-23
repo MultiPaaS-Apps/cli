@@ -583,6 +583,12 @@ query SignIns($appTenantId: ID!, $email: String!) {
   }
 }
 
+mutation EndSignIn($input: EndSignInInput!) {
+  endSignIn(input: $input) {
+    ...SignInParts
+  }
+}
+
 fragment AppIdentityParts on AppIdentity {
   id
   name

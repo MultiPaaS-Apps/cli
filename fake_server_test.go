@@ -86,6 +86,7 @@ type fakeMultiPaaS struct {
 	oauthClients                 []map[string]any            // the application's sign-in clients
 	signIns                      []map[string]any            // the sign-ins SignIns answers
 	signInVariables              []map[string]any            // the variables of every SignIns query, in order
+	endSignInAnswer              map[string]any              // when set, the data EndSignIn answers with
 	appIdentities                []map[string]any            // the application's app identities
 	identitySeq                  int                         // app identities created so far; ids are never reused
 	appsMinted                   map[string]int              // client id -> application ids handed out, so a delete never frees one
@@ -631,6 +632,26 @@ func (f *fakeMultiPaaS) answer(w http.ResponseWriter, operation, scope string, v
 			return
 		}
 		writeData(w, map[string]any{"signIns": append([]map[string]any{}, f.signIns...)})
+	case "EndSignIn":
+		f.mutations = append(f.mutations, variables)
+		if appOf(parts) == "" || f.noManageOAuth {
+			graphQLRefusal(w, "UNAUTHORIZED", "unauthorized")
+			return
+		}
+		if f.endSignInAnswer != nil {
+			writeData(w, f.endSignInAnswer)
+			return
+		}
+		input, _ := variables["input"].(map[string]any)
+		i := slices.IndexFunc(f.signIns, func(signIn map[string]any) bool { return signIn["id"] == input["id"] })
+		if i < 0 {
+			graphQLRefusal(w, "NOT_FOUND", "signIn not found")
+			return
+		}
+		if f.signIns[i]["status"] == "active" {
+			f.signIns[i]["status"], f.signIns[i]["endedAt"], f.signIns[i]["endReason"] = "revoked", "2026-12-03T10:00:00.000Z", "ended_by_manager"
+		}
+		writeData(w, map[string]any{"endSignIn": f.signIns[i]})
 	case "AppIdentities", "CreateAppIdentity", "CreateAppIdentitySecret", "RevokeAppIdentitySecret", "RetireAppIdentity", "DeleteAppIdentity":
 		f.manageAppIdentity(w, operation, parts, variables)
 	case "Deployers", "CreateDeployer", "RetireDeployer", "DeleteDeployer":

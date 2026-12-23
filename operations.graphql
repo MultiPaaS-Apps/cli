@@ -919,7 +919,7 @@ query MyFeedbackReport($id: ID!) {
   }
 }
 
-fragment WorkflowParts on Workflow {
+fragment ActionParts on Action {
   id
   key
   name
@@ -935,41 +935,41 @@ fragment WorkflowParts on Workflow {
   }
 }
 
-query Workflows {
-  workflows {
-    ...WorkflowParts
+query Actions {
+  actions {
+    ...ActionParts
   }
 }
 
-mutation CreateWorkflow(
+mutation CreateAction(
   $definition: JSON!
   # @genqlient(omitempty: true)
   $dryRun: Boolean
 ) {
-  createWorkflow(definition: $definition, dryRun: $dryRun) {
-    ...WorkflowParts
+  createAction(definition: $definition, dryRun: $dryRun) {
+    ...ActionParts
   }
 }
 
-mutation UpdateWorkflow(
+mutation UpdateAction(
   $id: ID!
   $definition: JSON!
   # @genqlient(omitempty: true)
   $dryRun: Boolean
 ) {
-  updateWorkflow(id: $id, definition: $definition, dryRun: $dryRun) {
-    ...WorkflowParts
+  updateAction(id: $id, definition: $definition, dryRun: $dryRun) {
+    ...ActionParts
   }
 }
 
-mutation DeleteWorkflow($id: ID!) {
-  deleteWorkflow(id: $id) {
-    ...WorkflowParts
+mutation DeleteAction($id: ID!) {
+  deleteAction(id: $id) {
+    ...ActionParts
   }
 }
 
-query WorkflowRuns($workflowId: ID!, $page: PageInput!) {
-  workflowRuns(workflowId: $workflowId, page: $page) {
+query ActionRuns($actionId: ID!, $page: PageInput!) {
+  actionRuns(actionId: $actionId, page: $page) {
     items {
       id
       status

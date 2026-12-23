@@ -86,6 +86,11 @@ type AccountPlanAssignment {
 	startsAt: DateTime!
 }
 type AccountUsage {
+	"""
+	Action runs started per bucket.
+	"""
+	actionRunSeries: [UsagePoint!]!
+	actionRuns: ActionRunUsage!
 	aiSeries: [UsagePoint!]!
 	counts: [CountedUsage!]!
 	dbStorageSeries: [UsagePoint!]!
@@ -99,20 +104,15 @@ type AccountUsage {
 	payAsYouGoAvailable: Boolean!
 	series: [UsagePoint!]!
 	unlimited: Boolean!
-	"""
-	Workflow runs started per bucket.
-	"""
-	workflowRunSeries: [UsagePoint!]!
-	workflowRuns: WorkflowRunUsage!
 }
 enum AccountUsageMeasure {
+	action_runs_month
 	ai_units_month
 	api_requests_month
 	db_storage_bytes
 	file_download_bytes
 	file_storage_bytes
 	import_bytes
-	workflow_runs_month
 }
 type AccountUsageSummary {
 	clientId: ID!
@@ -125,6 +125,82 @@ type AccountUsageSummary {
 	planName: String!
 	priceCents: Int!
 	unlimited: Boolean!
+}
+type Action {
+	definition: JSON!
+	description: String!
+	id: ID!
+	key: String!
+	name: String!
+	"""
+	The next scheduled time of this action in the scope's environment; a time can pass without a run, such as while the previous scheduled run is unfinished. null until the dispatcher arms it, within about a minute of a change, and for other triggers.
+	"""
+	nextRunAt: DateTime
+	runAs: JSON!
+	steps: [ActionStep!]!
+	trigger: JSON!
+}
+type ActionRun {
+	appTenant: AppTenant
+	attempts: [ActionRunAttempt!]!
+	createdAt: DateTime!
+	finishedAt: DateTime
+	id: ID!
+	"""
+	The earliest time a queued run that is waiting to retry is sent again; null otherwise.
+	"""
+	nextAttemptAt: DateTime
+	recordsChanged: Int!
+	runAs: User
+	scopes: [ActionRunScope!]!
+	status: ActionRunStatus!
+	trigger: JSON!
+	triggerKind: String!
+}
+type ActionRunAttempt {
+	attempt: Int!
+	error: JSON
+	failedStepKey: String
+	finishedAt: DateTime
+	outcome: String!
+	startedAt: DateTime!
+}
+type ActionRunPage {
+	items: [ActionRun!]!
+	pageInfo: PageInfo!
+}
+type ActionRunScope {
+	appTenantId: ID
+	error: String
+	failedStep: String
+	recordsChanged: Int!
+}
+enum ActionRunStatus {
+	FAILED
+	QUEUED
+	RUNNING
+	SUCCEEDED
+}
+type ActionRunUsage {
+	"""
+	Runs started per app this month, busiest first, from the hourly counts. Without applicationId they add up to less than the used count for a month that includes runs from before the hourly counts.
+	"""
+	byApp: [UsageAppLine!]!
+	limit: Float
+	"""
+	Whether usage past this limit is charged now, instead of stopped.
+	"""
+	overageCharged: Boolean!
+	percent: Float
+	periodStart: DateTime!
+	resetsAt: DateTime!
+	used: Float!
+}
+type ActionStep {
+	description: String!
+	key: String!
+	kind: String!
+	name: String!
 }
 input AddDataImportFileInput {
 	contentType: String!
@@ -1201,6 +1277,12 @@ type Mutation {
 	completeSignUp(signUpId: ID!): CompleteSignUpResult!
 	confirmSignUp(input: ConfirmSignUpInput!): ConfirmSignUpResult!
 	createAccessGroup(name: String!): AccessGroup!
+	createAction(definition: JSON!,
+		"""
+		With dryRun true, runs every check and returns the action as it would be described, or the same refusal, but saves nothing and mints no API version. The id in the result belongs to no saved action, so show_action and update_action do not find it.
+		"""
+		dryRun: Boolean = false
+	): Action!
 	createAppIdentity(input: CreateAppIdentityInput!): AppIdentityWithSecret!
 	createAppIdentitySecret(id: ID!): AppIdentityWithSecret!
 	createAppTenant(input: CreateAppTenantInput!): AppTenant!
@@ -1237,17 +1319,12 @@ type Mutation {
 	createSiteArchiveDeployment(applicationId: ID!, archive: SiteArchiveInput!, environmentId: ID, spaFallback: Boolean = true): CreateSiteArchiveDeploymentPayload!
 	createSiteDeployment(applicationId: ID!, environmentId: ID, files: [SiteFileInput!]!, spaFallback: Boolean = true): SiteDeploymentUpload!
 	createUser(input: CreateUserInput!): User!
-	createWorkflow(definition: JSON!,
-		"""
-		With dryRun true, runs every check and returns the workflow as it would be described, or the same refusal, but saves nothing and mints no API version. The id in the result belongs to no saved workflow, so show_workflow and update_workflow do not find it.
-		"""
-		dryRun: Boolean = false
-	): Workflow!
 	deactivateAppTenant(input: DeactivateAppTenantInput!): AppTenant! @deprecated(reason: "Use deleteAppTenant.")
 	deactivateApplication(input: DeactivateApplicationInput!): Application! @deprecated(reason: "Use deleteApplication.")
 	deactivateClient(input: DeactivateClientInput!): Client! @deprecated(reason: "Use deleteClient.")
 	deactivateUser(input: DeactivateUserInput!): User! @deprecated(reason: "Use deleteUser.")
 	deleteAccessGroup(id: ID!): AccessGroup!
+	deleteAction(id: ID!): Action!
 	deleteAppIdentity(id: ID!): AppIdentity!
 	deleteAppTenant(input: DeleteAppTenantInput!): AppTenant!
 	deleteApplication(input: DeleteApplicationInput!): Application!
@@ -1279,7 +1356,6 @@ type Mutation {
 	deleteRecord(input: DeleteRecordInput!): Record!
 	deleteRole(id: ID!): Role!
 	deleteUser(input: DeleteUserInput!): User!
-	deleteWorkflow(id: ID!): Workflow!
 	denyOAuthAuthorization(input: DenyOAuthAuthorizationInput!): OAuthRedirect!
 	"""
 	Ends this discount now. Plan charges already opened keep what it took off them.
@@ -1419,6 +1495,12 @@ type Mutation {
 	unassignPlatformRole(id: ID!): PlatformRoleAssignment!
 	unassignRole(id: ID!): RoleAssignment!
 	unshareRecord(input: UnshareRecordInput!): RecordShare!
+	updateAction(definition: JSON!,
+		"""
+		With dryRun true, runs every check and returns the action as it would be described, or the same refusal, but saves nothing and mints no API version. The id in the result is the id of the action being updated.
+		"""
+		dryRun: Boolean = false
+	id: ID!): Action!
 	updateAppTenant(input: UpdateAppTenantInput!): AppTenant!
 	updateApplication(input: UpdateApplicationInput!): Application!
 	updateClient(input: UpdateClientInput!): Client!
@@ -1434,12 +1516,6 @@ type Mutation {
 	updateRecord(input: UpdateRecordInput!): Record!
 	updateRole(input: UpdateRoleInput!): Role!
 	updateUser(input: UpdateUserInput!): User!
-	updateWorkflow(definition: JSON!,
-		"""
-		With dryRun true, runs every check and returns the workflow as it would be described, or the same refusal, but saves nothing and mints no API version. The id in the result is the id of the workflow being updated.
-		"""
-		dryRun: Boolean = false
-	id: ID!): Workflow!
 }
 type OAuthAppTenantOption {
 	id: ID!
@@ -1485,13 +1561,13 @@ type OperatorFeedbackPage {
 	pageInfo: PageInfo!
 }
 enum OverageMeasure {
+	action_runs_month
 	ai_units_month
 	api_requests_month
 	db_storage_bytes
 	file_download_bytes
 	file_storage_bytes
 	import_bytes
-	workflow_runs_month
 }
 input PageContextInput {
 	appTenantId: ID
@@ -1681,6 +1757,7 @@ type PlanClient {
 	name: String!
 }
 type PlanCostAssumptions {
+	actionRunDollars: Float!
 	aiModels: [AiModelCost!]!
 	apiDollarsPerMillionRequests: Float!
 	dbStorageDollarsPerGbMonth: Float!
@@ -1688,7 +1765,6 @@ type PlanCostAssumptions {
 	estimateAiModel: String!
 	fileStorageDollarsPerGbMonth: Float!
 	importDollarsPerGb: Float!
-	workflowRunDollars: Float!
 }
 type PlanCostLine {
 	dollars: Float!
@@ -1718,6 +1794,7 @@ input PlanLimitInput {
 	overageUnitQuantity: Float
 }
 enum PlanMeasure {
+	action_runs_month
 	ai_units_day
 	ai_units_month
 	api_requests_day
@@ -1727,7 +1804,6 @@ enum PlanMeasure {
 	file_download_bytes
 	file_storage_bytes
 	import_bytes
-	workflow_runs_month
 }
 type PlanPage {
 	items: [Plan!]!
@@ -1910,6 +1986,9 @@ type Query {
 	Every live account's plan, its usage this UTC month of each monthly and storage measure against its limits, and the month's estimated AWS cost, closest to a limit first.
 	"""
 	accountsUsage: [AccountUsageSummary!]!
+	action(id: ID!): Action
+	actionRuns(actionId: ID!, page: PageInput! = {page:0,pageSize:20}): ActionRunPage!
+	actions: [Action!]!
 	aiTurn(id: ID!): AiTurn
 	allApplications(clientId: ID, page: PageInput! = {page:0,pageSize:20}): ClientApplicationPage!
 	apiSchema(revisionId: ID!): String!
@@ -2067,9 +2146,6 @@ type Query {
 	siteDeployment(id: ID!): SiteDeployment!
 	user(id: ID!): User
 	users(page: PageInput! = {page:0,pageSize:20}): UserPage!
-	workflow(id: ID!): Workflow
-	workflowRuns(page: PageInput! = {page:0,pageSize:20}, workflowId: ID!): WorkflowRunPage!
-	workflows: [Workflow!]!
 }
 type RealtimeTicket implements Receipt {
 	_receipt: Boolean!
@@ -2687,90 +2763,14 @@ type User {
 	updatedAt: DateTime!
 }
 enum UserKind {
+	"""
+	An internal identity an own-role action runs as; it never signs in.
+	"""
+	ACTION
 	APP
 	PERSON
-	"""
-	An internal identity an own-role workflow runs as; it never signs in.
-	"""
-	WORKFLOW
 }
 type UserPage {
 	items: [User!]!
 	pageInfo: PageInfo!
-}
-type Workflow {
-	definition: JSON!
-	description: String!
-	id: ID!
-	key: String!
-	name: String!
-	"""
-	The next scheduled time of this workflow in the scope's environment; a time can pass without a run, such as while the previous scheduled run is unfinished. null until the dispatcher arms it, within about a minute of a change, and for other triggers.
-	"""
-	nextRunAt: DateTime
-	runAs: JSON!
-	steps: [WorkflowStep!]!
-	trigger: JSON!
-}
-type WorkflowRun {
-	appTenant: AppTenant
-	attempts: [WorkflowRunAttempt!]!
-	createdAt: DateTime!
-	finishedAt: DateTime
-	id: ID!
-	"""
-	The earliest time a queued run that is waiting to retry is sent again; null otherwise.
-	"""
-	nextAttemptAt: DateTime
-	recordsChanged: Int!
-	runAs: User
-	scopes: [WorkflowRunScope!]!
-	status: WorkflowRunStatus!
-	trigger: JSON!
-	triggerKind: String!
-}
-type WorkflowRunAttempt {
-	attempt: Int!
-	error: JSON
-	failedStepKey: String
-	finishedAt: DateTime
-	outcome: String!
-	startedAt: DateTime!
-}
-type WorkflowRunPage {
-	items: [WorkflowRun!]!
-	pageInfo: PageInfo!
-}
-type WorkflowRunScope {
-	appTenantId: ID
-	error: String
-	failedStep: String
-	recordsChanged: Int!
-}
-enum WorkflowRunStatus {
-	FAILED
-	QUEUED
-	RUNNING
-	SUCCEEDED
-}
-type WorkflowRunUsage {
-	"""
-	Runs started per app this month, busiest first, from the hourly counts. Without applicationId they add up to less than the used count for a month that includes runs from before the hourly counts.
-	"""
-	byApp: [UsageAppLine!]!
-	limit: Float
-	"""
-	Whether usage past this limit is charged now, instead of stopped.
-	"""
-	overageCharged: Boolean!
-	percent: Float
-	periodStart: DateTime!
-	resetsAt: DateTime!
-	used: Float!
-}
-type WorkflowStep {
-	description: String!
-	key: String!
-	kind: String!
-	name: String!
 }

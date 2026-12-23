@@ -172,7 +172,7 @@ func run(args []string, env environment) int {
 	root.AddCommand(apps, tenants, envsCommands(command), urlNameCommands(command), siteCommands(command), originsCommands(command))
 	root.AddCommand(modelCommands(command)...)
 	root.AddCommand(projectCommands(command)...)
-	root.AddCommand(recordCommands(command), roleCommands(command), workflowCommands(command), oauthClientCommands(command), signInsCommand(command), appIdentityCommands(command), deployerCommands(command), importCommands(command), feedbackCommands(command), apiCommand(command))
+	root.AddCommand(recordCommands(command), roleCommands(command), actionCommands(command), oauthClientCommands(command), signInsCommand(command), appIdentityCommands(command), deployerCommands(command), importCommands(command), feedbackCommands(command), apiCommand(command))
 
 	root.SetArgs(args)
 	root.SetOut(env.stdout)
@@ -370,7 +370,7 @@ type cliError struct {
 	Problems      []problem      `json:"problems,omitempty"`
 }
 
-// problem is one thing a WORKFLOW_INVALID refusal found wrong in a definition, at the path it names.
+// problem is one thing an ACTION_INVALID refusal found wrong in a definition, at the path it names.
 type problem struct {
 	Path    string `json:"path"`
 	Message string `json:"message"`
@@ -415,10 +415,10 @@ func report(env environment, asJSON bool, err error) int {
 	return failure.exit
 }
 
-// headline is the message a human-mode refusal prints first. A WORKFLOW_INVALID message ends with the problems its
+// headline is the message a human-mode refusal prints first. An ACTION_INVALID message ends with the problems its
 // hints list, so only what comes before them is printed here.
 func (e *cliError) headline() string {
-	if e.Code == "WORKFLOW_INVALID" && len(e.Problems) > 0 {
+	if e.Code == "ACTION_INVALID" && len(e.Problems) > 0 {
 		head, _, _ := strings.Cut(e.Message, ": ")
 		return head
 	}
@@ -449,7 +449,7 @@ func (e *cliError) hints() []string {
 		}
 	case "URL_NAME_TAKEOVER_UNCONFIRMED":
 		return []string{"Run the command again with --confirm-takeover to take the name."}
-	case "WORKFLOW_INVALID":
+	case "ACTION_INVALID":
 		lines := make([]string, 0, len(e.Problems))
 		for _, p := range e.Problems {
 			lines = append(lines, p.Path+": "+p.Message)

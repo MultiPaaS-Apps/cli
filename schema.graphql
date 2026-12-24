@@ -2234,6 +2234,45 @@ type RecordFileUpload implements Receipt {
 	headers: [Header!]!
 	url: String!
 }
+input RecordGroupKeyInput {
+	"""
+	Lets every reference in path read a deleted record. Without it, a deleted record is no value.
+	"""
+	includeDeleted: Boolean
+	"""
+	Field ids, reference by reference, ending in the field to group by, or id, createdAt or updatedAt. One entry is the record's own field.
+	"""
+	path: [ID!]!
+	"""
+	Required for a timestamp, refused otherwise.
+	"""
+	period: RecordGroupPeriod
+	"""
+	The IANA time zone periods are cut in, such as America/Chicago. Required with period.
+	"""
+	timeZone: String
+}
+enum RecordGroupOrderBy {
+	COUNT
+	KEY
+	MAX
+	MIN
+	SUM
+}
+input RecordGroupOrderInput {
+	by: RecordGroupOrderBy!
+	direction: SortDirection! = ASC
+	"""
+	A number or timestamp field id, or createdAt or updatedAt. Required with SUM, MIN and MAX only.
+	"""
+	field: String
+}
+enum RecordGroupPeriod {
+	DAY
+	MONTH
+	QUARTER
+	YEAR
+}
 input RecordOrderInput {
 	direction: SortDirection! = ASC
 	"""
@@ -2246,6 +2285,10 @@ type RecordPage {
 	Keyed by field id or createdAt / updatedAt: the sum (number fields only), min and max over every record that matches, ignoring paging, skipping a record that stores no value in the field or stores one of another type. Computed only when selected.
 	"""
 	aggregate(fields: [String!]!): JSON!
+	"""
+	Every record that matches, ignoring paging, split by the keys of by: {"items": [{"keys": […], "count": …, "aggregate": {…}}], "hasMore": …}. keys follow by, null for no value; a period is {"start", "end", "date"}. aggregate is keyed like the aggregate field, for fields and the field orderBy uses. Without orderBy, groups come in key order. limit is 1 to 5,000. Computed only when selected.
+	"""
+	groups(by: [RecordGroupKeyInput!]!, fields: [String!], limit: Int! = 100, orderBy: RecordGroupOrderInput): JSON!
 	items: [Record!]!
 	pageInfo: PageInfo!
 	"""

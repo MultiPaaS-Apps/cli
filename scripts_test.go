@@ -40,7 +40,7 @@ func TestFetchSchemaKeepsDeprecatedDefaultedInputsOptional(t *testing.T) {
 	if err != nil {
 		t.Fatalf("fetch-schema failed: %v\n%s", err, stderr)
 	}
-	for _, want := range []string{"legacyLimit: Int = 10 @deprecated", `legacyTag: String = "x"@deprecated`, "includeRetired: Boolean @deprecated", "oldName: String @deprecated"} {
+	for _, want := range []string{"legacyLimit: Int = 10 @deprecated", `legacyTag: String = "x" @deprecated`, "includeRetired: Boolean @deprecated", "oldName: String @deprecated"} {
 		if !strings.Contains(stdout, want) {
 			t.Errorf("schema is missing %q:\n%s", want, stdout)
 		}

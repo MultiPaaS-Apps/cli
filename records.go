@@ -5,7 +5,6 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
-	"math"
 	"mime"
 	"path/filepath"
 	"slices"
@@ -296,13 +295,14 @@ func keyHeading(key json.RawMessage) string {
 	return strings.Join(path, ".")
 }
 
-// groupKeyText is a text on one line, a period's date, and anything else, null included, as its JSON.
+// groupKeyText is a text with its control characters escaped, a period's date, and anything else, null included,
+// as its JSON.
 func groupKeyText(key json.RawMessage) string {
 	var value any
 	_ = json.Unmarshal(key, &value)
 	switch value := value.(type) {
 	case string:
-		return oneLine(value, math.MaxInt)
+		return escapeControls(value)
 	case map[string]any:
 		return fmt.Sprint(value["date"])
 	}
@@ -577,7 +577,7 @@ func recordID(cmd *cobra.Command, id *string) {
 func printRecord(out io.Writer, record RecordParts) {
 	fmt.Fprintf(out, "record %s version %s %s\n", record.Id, record.Version, record.Data)
 	for _, file := range record.Files {
-		fmt.Fprintf(out, "file %s %s (%s, %.0f bytes) %s\n", file.FieldId, oneLine(file.Filename, math.MaxInt), oneLine(file.ContentType, math.MaxInt), file.SizeBytes, file.Url)
+		fmt.Fprintf(out, "file %s %s (%s, %.0f bytes) %s\n", file.FieldId, escapeControls(file.Filename), escapeControls(file.ContentType), file.SizeBytes, file.Url)
 	}
 }
 
@@ -598,7 +598,7 @@ func printRecordFiles(out io.Writer, records []RecordParts) {
 	}
 	fmt.Fprintln(out)
 	table(out, "RECORD\tFIELD\tFILE\tBYTES\tURL", rows, func(r row) string {
-		return fmt.Sprintf("%s\t%s\t%s\t%.0f\t%s", r.recordID, r.file.FieldId, oneLine(r.file.Filename, math.MaxInt), r.file.SizeBytes, r.file.Url)
+		return fmt.Sprintf("%s\t%s\t%s\t%.0f\t%s", r.recordID, r.file.FieldId, escapeControls(r.file.Filename), r.file.SizeBytes, r.file.Url)
 	})
 }
 

@@ -842,10 +842,20 @@ func shownDescription(description *string, max int) string {
 	return oneLine(*description, max)
 }
 
-// oneLine is text on one line, cut to max characters, with any control character shown as its escape.
+// oneLine is prose on one line: its whitespace collapsed to single spaces, any other control character shown as
+// its escape, and cut to max characters. A stored value takes escapeControls, which keeps its spacing.
 func oneLine(text string, max int) string {
+	text = escapeControls(strings.Join(strings.Fields(text), " "))
+	if runes := []rune(text); len(runes) > max {
+		return string(runes[:max-1]) + "…"
+	}
+	return text
+}
+
+// escapeControls is text with each control character, tabs and line breaks included, shown as its escape.
+func escapeControls(text string) string {
 	var shown strings.Builder
-	for _, r := range strings.Join(strings.Fields(text), " ") {
+	for _, r := range text {
 		if unicode.IsControl(r) {
 			quoted := strconv.QuoteRune(r)
 			shown.WriteString(quoted[1 : len(quoted)-1])
@@ -853,11 +863,7 @@ func oneLine(text string, max int) string {
 			shown.WriteRune(r)
 		}
 	}
-	text = shown.String()
-	if runes := []rune(text); len(runes) > max {
-		return string(runes[:max-1]) + "…"
-	}
-	return text
+	return shown.String()
 }
 
 func group(use, short string, children ...*cobra.Command) *cobra.Command {

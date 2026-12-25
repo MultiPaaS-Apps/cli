@@ -573,10 +573,10 @@ func TestRecordsListGroupByPrintsATable(t *testing.T) {
 	if got.exit != exitOK || got.stdout != "ref.f1  COUNT\n12      1\n" {
 		t.Fatalf("exit %d, printed %q", got.exit, got.stdout)
 	}
-	fake.groups = json.RawMessage(`{"items":[{"keys":["x\t99","12 Main St\nApt 4"],"count":4,"aggregate":{}}],"hasMore":false}`)
+	fake.groups = json.RawMessage(`{"items":[{"keys":["  x\t99  ","12 Main  St\nApt\u00a04"],"count":4,"aggregate":{}}],"hasMore":false}`)
 	got = fake.run(t, append(args[:8:8], "--group-by", `{"path": "f1"}`, "--group-by", `{"path": ["f2"]}`)...)
-	want = "f1    f2                COUNT\n" +
-		"x 99  12 Main St Apt 4  4\n"
+	want = "f1         f2                  COUNT\n" +
+		"  x\\t99    12 Main  St\\nApt\u00a04  4\n"
 	if got.exit != exitOK || got.stdout != want {
 		t.Fatalf("exit %d, printed %q", got.exit, got.stdout)
 	}

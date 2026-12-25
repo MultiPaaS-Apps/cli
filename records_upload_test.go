@@ -101,20 +101,20 @@ func TestRecordsGetAndListPrintEachFile(t *testing.T) {
 	fake.records["entity-1"] = []map[string]any{{
 		"id": "record-1", "data": map[string]any{"field-9": "file-7"}, "createdAt": "x", "updatedAt": "y",
 		"files": []map[string]any{{
-			"fieldId": "field-9", "fileId": "file-7", "filename": "photo\x1b[2J.png", "contentType": "image/\x1b[1Kpng",
+			"fieldId": "field-9", "fileId": "file-7", "filename": "my  photo\t1\x1b[2J.png", "contentType": "image/\x1b[1Kpng;  a=\tb",
 			"sizeBytes": 11, "url": "https://files.example/photo", "urlExpiresAt": "z",
 		}},
 	}}
 	got := fake.run(t, "records", "get", "--app", "app-a-000", "--tenant", "tenant-a", "--entity", "entity-1", "--id", "record-1")
-	if got.exit != exitOK || !strings.Contains(got.stdout, "file field-9 photo\\x1b[2J.png (image/\\x1b[1Kpng, 11 bytes) https://files.example/photo\n") {
+	if got.exit != exitOK || !strings.Contains(got.stdout, "file field-9 my  photo\\t1\\x1b[2J.png (image/\\x1b[1Kpng;  a=\\tb, 11 bytes) https://files.example/photo\n") {
 		t.Fatalf("exit %d: %s", got.exit, got.stdout)
 	}
 	listed := fake.run(t, "records", "list", "--app", "app-a-000", "--tenant", "tenant-a", "--entity", "entity-1")
-	if listed.exit != exitOK || !strings.Contains(listed.stdout, "RECORD") || !strings.Contains(listed.stdout, `photo\x1b[2J.png`) || !strings.Contains(listed.stdout, "https://files.example/photo") {
+	if listed.exit != exitOK || !strings.Contains(listed.stdout, "RECORD") || !strings.Contains(listed.stdout, `my  photo\t1\x1b[2J.png`) || !strings.Contains(listed.stdout, "https://files.example/photo") {
 		t.Fatalf("exit %d: %s", listed.exit, listed.stdout)
 	}
 	asJSON := fake.run(t, "records", "get", "--app", "app-a-000", "--tenant", "tenant-a", "--entity", "entity-1", "--id", "record-1", "--json")
-	if !strings.Contains(compact(asJSON.stdout), `"files":[{"fieldId":"field-9","fileId":"file-7","filename":"photo\u001b[2J.png","contentType":"image/\u001b[1Kpng","sizeBytes":11,"url":"https://files.example/photo","urlExpiresAt":"z"}]`) {
+	if !strings.Contains(compact(asJSON.stdout), `"files":[{"fieldId":"field-9","fileId":"file-7","filename":"my  photo\t1\u001b[2J.png","contentType":"image/\u001b[1Kpng;  a=\tb","sizeBytes":11,"url":"https://files.example/photo","urlExpiresAt":"z"}]`) {
 		t.Fatalf("printed %s", asJSON.stdout)
 	}
 }

@@ -7320,6 +7320,40 @@ var AllRecordAccessLevel = []RecordAccessLevel{
 	RecordAccessLevelView,
 }
 
+type RecordGroupOrderBy string
+
+const (
+	RecordGroupOrderByCount RecordGroupOrderBy = "COUNT"
+	RecordGroupOrderByKey   RecordGroupOrderBy = "KEY"
+	RecordGroupOrderByMax   RecordGroupOrderBy = "MAX"
+	RecordGroupOrderByMin   RecordGroupOrderBy = "MIN"
+	RecordGroupOrderBySum   RecordGroupOrderBy = "SUM"
+)
+
+var AllRecordGroupOrderBy = []RecordGroupOrderBy{
+	RecordGroupOrderByCount,
+	RecordGroupOrderByKey,
+	RecordGroupOrderByMax,
+	RecordGroupOrderByMin,
+	RecordGroupOrderBySum,
+}
+
+type RecordGroupOrderInput struct {
+	By        RecordGroupOrderBy `json:"by"`
+	Direction SortDirection      `json:"direction"`
+	// A number or timestamp field id, or createdAt or updatedAt. Required with SUM, MIN and MAX only.
+	Field string `json:"field,omitempty"`
+}
+
+// GetBy returns RecordGroupOrderInput.By, and is useful for accessing the field via an interface.
+func (v *RecordGroupOrderInput) GetBy() RecordGroupOrderBy { return v.By }
+
+// GetDirection returns RecordGroupOrderInput.Direction, and is useful for accessing the field via an interface.
+func (v *RecordGroupOrderInput) GetDirection() SortDirection { return v.Direction }
+
+// GetField returns RecordGroupOrderInput.Field, and is useful for accessing the field via an interface.
+func (v *RecordGroupOrderInput) GetField() string { return v.Field }
+
 type RecordOrderInput struct {
 	Direction SortDirection `json:"direction"`
 	// A field id, or createdAt or updatedAt.
@@ -7526,6 +7560,23 @@ type RecordsCountResponse struct {
 
 // GetRecords returns RecordsCountResponse.Records, and is useful for accessing the field via an interface.
 func (v *RecordsCountResponse) GetRecords() RecordsCountRecordsRecordPage { return v.Records }
+
+// RecordsGroupsRecordsRecordPage includes the requested fields of the GraphQL type RecordPage.
+type RecordsGroupsRecordsRecordPage struct {
+	// Every record that matches, ignoring paging, split by the keys of by: {"items": [{"keys": […], "count": …, "aggregate": {…}}], "hasMore": …}. keys follow by, null for no value; a period is {"start", "end", "date"}. aggregate is keyed like the aggregate field, for fields and the field orderBy uses. Without orderBy, groups come in key order. limit is 1 to 5,000. Computed only when selected.
+	Groups json.RawMessage `json:"groups"`
+}
+
+// GetGroups returns RecordsGroupsRecordsRecordPage.Groups, and is useful for accessing the field via an interface.
+func (v *RecordsGroupsRecordsRecordPage) GetGroups() json.RawMessage { return v.Groups }
+
+// RecordsGroupsResponse is returned by RecordsGroups on success.
+type RecordsGroupsResponse struct {
+	Records RecordsGroupsRecordsRecordPage `json:"records"`
+}
+
+// GetRecords returns RecordsGroupsResponse.Records, and is useful for accessing the field via an interface.
+func (v *RecordsGroupsResponse) GetRecords() RecordsGroupsRecordsRecordPage { return v.Records }
 
 // RecordsRecordsRecordPage includes the requested fields of the GraphQL type RecordPage.
 type RecordsRecordsRecordPage struct {
@@ -12306,6 +12357,46 @@ func (v *__RecordsCountInput) GetScope() RecordScope { return v.Scope }
 // GetWhere returns __RecordsCountInput.Where, and is useful for accessing the field via an interface.
 func (v *__RecordsCountInput) GetWhere() json.RawMessage { return v.Where }
 
+// __RecordsGroupsInput is used internally by genqlient
+type __RecordsGroupsInput struct {
+	EntityId  string                 `json:"entityId"`
+	Page      PageInput              `json:"page"`
+	Reference *RecordReferenceInput  `json:"reference"`
+	Scope     RecordScope            `json:"scope"`
+	Where     json.RawMessage        `json:"where"`
+	By        []json.RawMessage      `json:"by"`
+	Fields    []string               `json:"fields"`
+	Limit     int                    `json:"limit"`
+	OrderBy   *RecordGroupOrderInput `json:"orderBy"`
+}
+
+// GetEntityId returns __RecordsGroupsInput.EntityId, and is useful for accessing the field via an interface.
+func (v *__RecordsGroupsInput) GetEntityId() string { return v.EntityId }
+
+// GetPage returns __RecordsGroupsInput.Page, and is useful for accessing the field via an interface.
+func (v *__RecordsGroupsInput) GetPage() PageInput { return v.Page }
+
+// GetReference returns __RecordsGroupsInput.Reference, and is useful for accessing the field via an interface.
+func (v *__RecordsGroupsInput) GetReference() *RecordReferenceInput { return v.Reference }
+
+// GetScope returns __RecordsGroupsInput.Scope, and is useful for accessing the field via an interface.
+func (v *__RecordsGroupsInput) GetScope() RecordScope { return v.Scope }
+
+// GetWhere returns __RecordsGroupsInput.Where, and is useful for accessing the field via an interface.
+func (v *__RecordsGroupsInput) GetWhere() json.RawMessage { return v.Where }
+
+// GetBy returns __RecordsGroupsInput.By, and is useful for accessing the field via an interface.
+func (v *__RecordsGroupsInput) GetBy() []json.RawMessage { return v.By }
+
+// GetFields returns __RecordsGroupsInput.Fields, and is useful for accessing the field via an interface.
+func (v *__RecordsGroupsInput) GetFields() []string { return v.Fields }
+
+// GetLimit returns __RecordsGroupsInput.Limit, and is useful for accessing the field via an interface.
+func (v *__RecordsGroupsInput) GetLimit() int { return v.Limit }
+
+// GetOrderBy returns __RecordsGroupsInput.OrderBy, and is useful for accessing the field via an interface.
+func (v *__RecordsGroupsInput) GetOrderBy() *RecordGroupOrderInput { return v.OrderBy }
+
 // __RecordsInput is used internally by genqlient
 type __RecordsInput struct {
 	EntityId  string                `json:"entityId"`
@@ -16273,6 +16364,56 @@ func RecordsCount(
 	}
 
 	data_ = &RecordsCountResponse{}
+	resp_ := &graphql.Response{Data: data_}
+
+	err_ = client_.MakeRequest(
+		ctx_,
+		req_,
+		resp_,
+	)
+
+	return data_, err_
+}
+
+// The query executed by RecordsGroups.
+const RecordsGroups_Operation = `
+query RecordsGroups ($entityId: ID!, $page: PageInput!, $reference: RecordReferenceInput, $scope: RecordScope, $where: JSON, $by: [RecordGroupKeyInput!]!, $fields: [String!], $limit: Int!, $orderBy: RecordGroupOrderInput) {
+	records(entityId: $entityId, page: $page, reference: $reference, scope: $scope, where: $where) {
+		groups(by: $by, fields: $fields, limit: $limit, orderBy: $orderBy)
+	}
+}
+`
+
+func RecordsGroups(
+	ctx_ context.Context,
+	client_ graphql.Client,
+	entityId string,
+	page PageInput,
+	reference *RecordReferenceInput,
+	scope RecordScope,
+	where json.RawMessage,
+	by []json.RawMessage,
+	fields []string,
+	limit int,
+	orderBy *RecordGroupOrderInput,
+) (data_ *RecordsGroupsResponse, err_ error) {
+	req_ := &graphql.Request{
+		OpName: "RecordsGroups",
+		Query:  RecordsGroups_Operation,
+		Variables: &__RecordsGroupsInput{
+			EntityId:  entityId,
+			Page:      page,
+			Reference: reference,
+			Scope:     scope,
+			Where:     where,
+			By:        by,
+			Fields:    fields,
+			Limit:     limit,
+			OrderBy:   orderBy,
+		},
+	}
+
+	data_ = &RecordsGroupsResponse{}
 	resp_ := &graphql.Response{Data: data_}
 
 	err_ = client_.MakeRequest(

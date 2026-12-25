@@ -8,6 +8,7 @@ import (
 	"mime"
 	"path/filepath"
 	"slices"
+	"strconv"
 	"strings"
 
 	"github.com/Khan/genqlient/graphql"
@@ -34,8 +35,9 @@ func recordsList(command commandFunc) *cobra.Command {
 	var target recordTarget
 	var parentField, parentRecord, where, orderBy string
 	var count bool
-	var aggregate []string
-	cmd := command("list", "List an entity's records, newest first unless --order-by says otherwise", func(ctx context.Context, s *session) (any, func(io.Writer), error) {
+	var aggregate, groupBy []string
+	var limit int
+	cmd := command("list", "List an entity's records, newest first unless --order-by says otherwise, or group them with --group-by", func(ctx context.Context, s *session) (any, func(io.Writer), error) {
 		var reference *RecordReferenceInput
 		if parentField != "" || parentRecord != "" {
 			if parentField == "" || parentRecord == "" {
@@ -54,6 +56,30 @@ func recordsList(command commandFunc) *cobra.Command {
 		whereJSON, err := whereArg(where)
 		if err != nil {
 			return nil, nil, err
+		}
+		if len(groupBy) > 0 {
+			by, err := groupByArg(groupBy)
+			if err != nil {
+				return nil, nil, err
+			}
+			groupOrder, err := groupOrderArg(orderBy)
+			if err != nil {
+				return nil, nil, err
+			}
+			var result *RecordsGroupsResponse
+			err = s.call(ctx, scope, func(client graphql.Client) (err error) {
+				result, err = RecordsGroups(ctx, client, target.entityID, PageInput{Page: 0, PageSize: 1}, reference, recordScope, whereJSON, by, aggregate, limit, groupOrder)
+				return err
+			})
+			if err != nil {
+				return nil, nil, err
+			}
+			groups := result.Records.Groups
+			var answer recordGroups
+			if err := json.Unmarshal(groups, &answer); err != nil {
+				return nil, nil, fmt.Errorf("read the groups: %w", err)
+			}
+			return groups, func(out io.Writer) { printGroups(out, by, answer) }, nil
 		}
 		order, err := orderByArg(orderBy)
 		if err != nil {
@@ -126,7 +152,16 @@ func recordsList(command commandFunc) *cobra.Command {
 				return err
 			}
 		}
+		grouped := cmd.Flags().Changed("group-by")
 		switch {
+		case grouped && slices.Contains(groupBy, ""):
+			return fmt.Errorf(`--group-by is empty: give a JSON object, like '{"path": ["FIELD_ID"]}', or leave --group-by off`)
+		case grouped && count:
+			return fmt.Errorf("--group-by takes no --count: every group has its count")
+		case !grouped && cmd.Flags().Changed("limit"):
+			return fmt.Errorf("--limit needs --group-by")
+		case grouped && cmd.Flags().Changed("order-by") && orderBy == "":
+			return fmt.Errorf("--order-by is empty: with --group-by give %s, or leave --order-by off for groups in key order", groupOrderForms)
 		case cmd.Flags().Changed("where") && where == "":
 			return fmt.Errorf(`--where is empty: give a JSON object of conditions, like '{"FIELD_ID": {"eq": "value"}}', or leave --where off`)
 		case cmd.Flags().Changed("order-by") && orderBy == "":
@@ -139,9 +174,11 @@ func recordsList(command commandFunc) *cobra.Command {
 	cmd.Flags().StringVar(&parentField, "parent-field", "", "keep the records whose parent reference field has this id (from model show), with --parent-record")
 	cmd.Flags().StringVar(&parentRecord, "parent-record", "", "the parent record's id, with --parent-field")
 	cmd.Flags().StringVar(&where, "where", "", `keep the records meeting every condition, as JSON keyed by field id or id, createdAt or updatedAt, like '{"FIELD_ID": {"lte": 5}}'; a related field takes {"some": {...}} or {"none": {...}} and a reference {"is": {...}}, keyed by the other entity's field ids, with {} for any record and never null`)
-	cmd.Flags().StringVar(&orderBy, "order-by", "", "order by createdAt, updatedAt or a field id, ascending unless it ends :desc; a reference, related, file or list field, or an enum field whose enum no longer exists, is refused")
-	cmd.Flags().BoolVar(&count, "count", false, "print how many records match instead of listing them")
-	cmd.Flags().StringArrayVar(&aggregate, "aggregate", nil, "print the sum (number fields only), min and max of this field over every matching record that stores a value of the field's type, instead of listing them: a number or timestamp field id, createdAt or updatedAt; repeat for more fields, and add --count for the count too")
+	cmd.Flags().StringVar(&orderBy, "order-by", "", "order by createdAt, updatedAt or a field id, ascending unless it ends :desc; a reference, related, file or list field, or an enum field whose enum no longer exists, is refused. With --group-by it orders the groups instead: "+groupOrderForms+" (sum of a number field; min and max of a number or timestamp field, createdAt or updatedAt), ascending unless it ends :desc; without it groups come in key order")
+	cmd.Flags().BoolVar(&count, "count", false, "print how many records match instead of listing them; refused with --group-by, where every group has its count")
+	cmd.Flags().StringArrayVar(&aggregate, "aggregate", nil, "print the sum (number fields only), min and max of this field over every matching record that stores a value of the field's type, instead of listing them: a number or timestamp field id, createdAt or updatedAt; repeat for more fields, and add --count for the count too; with --group-by, each group has these totals, and those of the field --order-by names, if it names one")
+	cmd.Flags().StringArrayVar(&groupBy, "group-by", nil, `print the matching records in groups, each with its count, instead of listing them, keyed by a JSON object like '{"path": ["FIELD_ID"]}': path is field ids, reference by reference, ending in the field, id, createdAt or updatedAt; a timestamp needs "period" (DAY, MONTH, QUARTER or YEAR) and "timeZone" (an IANA name, like America/Chicago), and "includeDeleted": true lets the references in path read deleted records; repeat for more keys`)
+	cmd.Flags().IntVar(&limit, "limit", 100, "with --group-by, print at most this many groups, 1 to 5000")
 	return cmd
 }
 
@@ -155,6 +192,121 @@ func whereArg(where string) (json.RawMessage, error) {
 		return nil, fmt.Errorf(`--where must be a JSON object, like '{"FIELD_ID": {"eq": "value"}}'`)
 	}
 	return json.RawMessage(where), nil
+}
+
+// groupByArg is each --group-by as the JSON object the API takes.
+func groupByArg(groupBy []string) ([]json.RawMessage, error) {
+	keys := []json.RawMessage{}
+	for _, given := range groupBy {
+		var object map[string]json.RawMessage
+		if err := json.Unmarshal([]byte(given), &object); err != nil || object == nil {
+			return nil, fmt.Errorf(`--group-by must be a JSON object, like '{"path": ["FIELD_ID"]}'`)
+		}
+		keys = append(keys, json.RawMessage(given))
+	}
+	return keys, nil
+}
+
+const groupOrderForms = "key, count, sum:FIELD, min:FIELD or max:FIELD"
+
+// groupOrderArg is --order-by with --group-by, one of groupOrderForms with an optional :asc or :desc, or nil when it
+// is not given.
+func groupOrderArg(orderBy string) (*RecordGroupOrderInput, error) {
+	if orderBy == "" {
+		return nil, nil
+	}
+	refused := fmt.Errorf("--order-by with --group-by takes %s, each ending :asc or :desc if wanted, not %q", groupOrderForms, orderBy)
+	by, rest, more := strings.Cut(orderBy, ":")
+	order := &RecordGroupOrderInput{By: RecordGroupOrderBy(strings.ToUpper(by)), Direction: SortDirectionAsc}
+	switch by {
+	case "key", "count":
+	case "sum", "min", "max":
+		order.Field, rest, more = strings.Cut(rest, ":")
+		if order.Field == "" {
+			return nil, refused
+		}
+	default:
+		return nil, refused
+	}
+	switch {
+	case !more || rest == "asc":
+	case rest == "desc":
+		order.Direction = SortDirectionDesc
+	default:
+		return nil, refused
+	}
+	return order, nil
+}
+
+// recordGroups is what the API answers for groups.
+type recordGroups struct {
+	Items []struct {
+		Keys      []json.RawMessage
+		Count     int
+		Aggregate json.RawMessage
+	}
+	HasMore bool
+}
+
+// printGroups prints a column for each key, headed by its path, then the count, then the totals when there are any.
+func printGroups(out io.Writer, by []json.RawMessage, groups recordGroups) {
+	header := []string{}
+	for _, key := range by {
+		header = append(header, keyHeading(key))
+	}
+	header = append(header, "COUNT")
+	totals := false
+	for _, group := range groups.Items {
+		totals = totals || (len(group.Aggregate) > 0 && string(group.Aggregate) != "{}")
+	}
+	if totals {
+		header = append(header, "AGGREGATE")
+	}
+	rows := [][]string{}
+	for _, group := range groups.Items {
+		row := []string{}
+		for _, key := range group.Keys {
+			row = append(row, groupKeyText(key))
+		}
+		row = append(row, strconv.Itoa(group.Count))
+		if totals {
+			row = append(row, string(group.Aggregate))
+		}
+		rows = append(rows, row)
+	}
+	table(out, strings.Join(header, "\t"), rows, func(row []string) string { return strings.Join(row, "\t") })
+	if groups.HasMore {
+		fmt.Fprintln(out, "More groups were left out: raise --limit, 5000 at most, or narrow the records with --where.")
+	}
+}
+
+// keyHeading is a key's path, its ids joined with dots. The API takes one id as a list of one.
+func keyHeading(key json.RawMessage) string {
+	var asked struct{ Path any }
+	_ = json.Unmarshal(key, &asked)
+	ids, listed := asked.Path.([]any)
+	if !listed {
+		ids = []any{asked.Path}
+	}
+	path := make([]string, len(ids))
+	for i, id := range ids {
+		path[i] = fmt.Sprint(id)
+	}
+	return strings.Join(path, ".")
+}
+
+// groupKeyText is a text with its control characters escaped, a period's date, and anything else, null included,
+// as its JSON.
+func groupKeyText(key json.RawMessage) string {
+	var value any
+	_ = json.Unmarshal(key, &value)
+	switch value := value.(type) {
+	case string:
+		return escapeControls(value)
+	case map[string]any:
+		return fmt.Sprint(value["date"])
+	}
+	return string(key)
 }
 
 // orderByArg is --order-by as FIELD, FIELD:asc or FIELD:desc, or nil when it is not given.
@@ -425,7 +577,7 @@ func recordID(cmd *cobra.Command, id *string) {
 func printRecord(out io.Writer, record RecordParts) {
 	fmt.Fprintf(out, "record %s version %s %s\n", record.Id, record.Version, record.Data)
 	for _, file := range record.Files {
-		fmt.Fprintf(out, "file %s %s (%s, %.0f bytes) %s\n", file.FieldId, file.Filename, file.ContentType, file.SizeBytes, file.Url)
+		fmt.Fprintf(out, "file %s %s (%s, %.0f bytes) %s\n", file.FieldId, escapeControls(file.Filename), escapeControls(file.ContentType), file.SizeBytes, file.Url)
 	}
 }
 
@@ -446,7 +598,7 @@ func printRecordFiles(out io.Writer, records []RecordParts) {
 	}
 	fmt.Fprintln(out)
 	table(out, "RECORD\tFIELD\tFILE\tBYTES\tURL", rows, func(r row) string {
-		return fmt.Sprintf("%s\t%s\t%s\t%.0f\t%s", r.recordID, r.file.FieldId, r.file.Filename, r.file.SizeBytes, r.file.Url)
+		return fmt.Sprintf("%s\t%s\t%s\t%.0f\t%s", r.recordID, r.file.FieldId, escapeControls(r.file.Filename), r.file.SizeBytes, r.file.Url)
 	})
 }
 

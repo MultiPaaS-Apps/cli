@@ -76,9 +76,10 @@ type fakeMultiPaaS struct {
 	failVersion                  bool                        // LatestModelRevision answers HTTP 500
 	records                      map[string][]map[string]any // entity id -> its live records, newest first; appWide marks the application's own
 	recordScopes                 []string                    // the scope variable of every Records read ("" when absent)
-	recordReads                  []recordRead                // every Records, RecordsCount and RecordsAggregate request received
+	recordReads                  []recordRead                // every Records, RecordsCount, RecordsAggregate and RecordsGroups request received
 	aggregate                    json.RawMessage             // what RecordsAggregate answers as the aggregate
-	refuseRecords                []map[string]any            // when set, every records read is refused as VALIDATION with these fieldErrors
+	groups                       json.RawMessage             // what RecordsGroups answers as the groups
+	refuseRecords                []map[string]any            // when set, one field error, and every records read is refused as VALIDATION with it
 	afterRecordsPage             func(f *fakeMultiPaaS)      // when set, runs after each Records page is answered
 	omitNextCursor               bool                        // Records pages carry no nextCursor
 	cursorCycle                  []string                    // when set, the nth Records page's nextCursor is cursorCycle[n mod len] and the sixth page ends the list
@@ -562,12 +563,12 @@ func (f *fakeMultiPaaS) answer(w http.ResponseWriter, operation, scope string, v
 			}
 			writeData(w, map[string]any{"apiSchemaDiff": selected})
 		}
-	case "Records", "RecordsCount", "RecordsAggregate":
+	case "Records", "RecordsCount", "RecordsAggregate", "RecordsGroups":
 		scope, _ := variables["scope"].(string)
 		f.recordScopes = append(f.recordScopes, scope)
 		f.recordReads = append(f.recordReads, recordRead{operation: operation, query: f.lastQuery, variables: variables})
 		if f.refuseRecords != nil {
-			graphQLValidation(w, "where is invalid", f.refuseRecords)
+			graphQLValidation(w, fmt.Sprintf("validation failed for field: %s", f.refuseRecords[0]["field"]), f.refuseRecords)
 			return
 		}
 		rows := slices.DeleteFunc(slices.Clone(f.records[variables["entityId"].(string)]), func(r map[string]any) bool {
@@ -585,6 +586,10 @@ func (f *fakeMultiPaaS) answer(w http.ResponseWriter, operation, scope string, v
 				page["totalCount"] = len(rows)
 			}
 			writeData(w, map[string]any{"records": page})
+			return
+		}
+		if operation == "RecordsGroups" {
+			writeData(w, map[string]any{"records": map[string]any{"groups": f.groups}})
 			return
 		}
 		if operation == "RecordsCount" {

@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"math"
 	"net/http"
 	"os"
 	"strings"
@@ -427,6 +428,9 @@ func (e *cliError) headline() string {
 
 // hints are the lines a human-mode refusal adds after its message: what the refusal's details say to do next.
 func (e *cliError) hints() []string {
+	if e.Code == "VALIDATION" {
+		return e.fieldErrorHints()
+	}
 	if strings.HasPrefix(e.command, "site ") {
 		return e.siteHints()
 	}
@@ -457,6 +461,15 @@ func (e *cliError) hints() []string {
 		return lines
 	}
 	return nil
+}
+
+// fieldErrorHints are a VALIDATION refusal's field errors, each on one line.
+func (e *cliError) fieldErrorHints() []string {
+	lines := make([]string, 0, len(e.FieldErrors))
+	for _, f := range e.FieldErrors {
+		lines = append(lines, oneLine(f.Field, math.MaxInt)+": "+oneLine(f.Message, math.MaxInt))
+	}
+	return lines
 }
 
 // routesPendingHints are SITE_ROUTES_PENDING's hints outside the site commands: the change is saved, and how its site

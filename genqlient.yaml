@@ -31,5 +31,8 @@ bindings:
     type: map[string]any
   JSON:
     type: encoding/json.RawMessage
+  # A group key goes to the API as --group-by gave it, so the API is what refuses a bad one.
+  RecordGroupKeyInput:
+    type: encoding/json.RawMessage
   DateTime:
     type: string

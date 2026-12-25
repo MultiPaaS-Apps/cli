@@ -4,17 +4,18 @@ import (
 	"context"
 	"fmt"
 	"io"
+	"math"
 	"strings"
 
 	"github.com/Khan/genqlient/graphql"
 	"github.com/spf13/cobra"
 )
 
-// feedbackCommands are a builder's reports about MultiPaaS itself: send one, list and show their own,
-// and read or set whether Claude may send without asking.
+// feedbackCommands are a builder's reports about MultiPaaS itself: send one, list and show their own, add a note
+// to one, and read or set whether Claude may send without asking.
 func feedbackCommands(command commandFunc) *cobra.Command {
 	return group("feedback", "Report a MultiPaaS bug or feature request, and follow your reports",
-		feedbackSend(command), feedbackList(command), feedbackShow(command), feedbackSettings(command))
+		feedbackSend(command), feedbackList(command), feedbackShow(command), feedbackNote(command), feedbackSettings(command))
 }
 
 // feedbackSend files a report. It is about --app's application, else multipaas.json's, else about no
@@ -116,17 +117,49 @@ func feedbackShow(command commandFunc) *cobra.Command {
 				fmt.Fprintf(out, "client %s\n", report.Client.Name)
 			}
 			fmt.Fprintln(out)
-			table(out, "STATUS\tCHANGED\tNOTE", report.History, func(change MyFeedbackReportMyFeedbackReportFeedbackHistoryFeedbackStatusChange) string {
+			table(out, "STATUS\tCHANGED\tNOTE", report.History, func(entry FeedbackReportPartsHistoryFeedbackStatusChange) string {
 				note := ""
-				if change.Note != nil {
-					note = *change.Note
+				if entry.Note != nil {
+					note = oneLine(*entry.Note, math.MaxInt)
 				}
-				return fmt.Sprintf("%s\t%s\t%s", change.Status, change.ChangedAt, note)
+				return fmt.Sprintf("%s\t%s\t%s", feedbackEntryLabel(entry), entry.ChangedAt, note)
 			})
 		}, nil
 	})
 	cmd.Flags().StringVar(&id, "id", "", "the report's id (from feedback list)")
 	_ = cmd.MarkFlagRequired("id")
+	return cmd
+}
+
+// feedbackNote adds a note to one of the developer's own reports, in any status, sent with no scope.
+func feedbackNote(command commandFunc) *cobra.Command {
+	var id, note, noteFile string
+	cmd := command("note", "Add a note to one of your feedback reports", func(ctx context.Context, s *session) (any, func(io.Writer), error) {
+		text, err := textOrFile(s.env.stdin, note, noteFile, "--note-file")
+		if err != nil {
+			return nil, nil, err
+		}
+		var report FeedbackReportParts
+		err = s.call(ctx, "", func(client graphql.Client) error {
+			response, err := AddMyFeedbackNote(ctx, client, id, text)
+			if err == nil {
+				report = response.AddMyFeedbackNote.FeedbackReportParts
+			}
+			return err
+		})
+		if err != nil {
+			return nil, nil, err
+		}
+		return map[string]any{"feedback": &report}, func(out io.Writer) {
+			fmt.Fprintf(out, "Added a note to %s\n", report.Id)
+		}, nil
+	})
+	cmd.Flags().StringVar(&id, "id", "", "the report's id (from feedback list)")
+	cmd.Flags().StringVar(&note, "note", "", "what to add, at most 2,000 characters")
+	cmd.Flags().StringVar(&noteFile, "note-file", "", "read the note from this file, or from stdin for -")
+	_ = cmd.MarkFlagRequired("id")
+	cmd.MarkFlagsMutuallyExclusive("note", "note-file")
+	cmd.MarkFlagsOneRequired("note", "note-file")
 	return cmd
 }
 
@@ -212,6 +245,17 @@ func feedbackApplication(report FeedbackParts) string {
 		return "sent from a scope that has since been removed"
 	}
 	return "no application"
+}
+
+// feedbackEntryLabel is the status a history entry set, or who wrote it when it is a note that left the status alone.
+func feedbackEntryLabel(entry FeedbackReportPartsHistoryFeedbackStatusChange) string {
+	switch {
+	case entry.StatusChanged:
+		return string(entry.Status)
+	case entry.From == FeedbackAuthorBuilder:
+		return "note from you"
+	}
+	return "note from MultiPaaS"
 }
 
 // feedbackTitle is a report's summary, else the first line of its details.

@@ -435,6 +435,182 @@ func (v *AddDataImportFileResponse) GetAddDataImportFile() AddDataImportFileAddD
 	return v.AddDataImportFile
 }
 
+// AddMyFeedbackNoteAddMyFeedbackNoteFeedback includes the requested fields of the GraphQL type Feedback.
+type AddMyFeedbackNoteAddMyFeedbackNoteFeedback struct {
+	FeedbackReportParts `json:"-"`
+}
+
+// GetHistory returns AddMyFeedbackNoteAddMyFeedbackNoteFeedback.History, and is useful for accessing the field via an interface.
+func (v *AddMyFeedbackNoteAddMyFeedbackNoteFeedback) GetHistory() []FeedbackReportPartsHistoryFeedbackStatusChange {
+	return v.FeedbackReportParts.History
+}
+
+// GetId returns AddMyFeedbackNoteAddMyFeedbackNoteFeedback.Id, and is useful for accessing the field via an interface.
+func (v *AddMyFeedbackNoteAddMyFeedbackNoteFeedback) GetId() string {
+	return v.FeedbackReportParts.FeedbackParts.Id
+}
+
+// GetKind returns AddMyFeedbackNoteAddMyFeedbackNoteFeedback.Kind, and is useful for accessing the field via an interface.
+func (v *AddMyFeedbackNoteAddMyFeedbackNoteFeedback) GetKind() FeedbackKind {
+	return v.FeedbackReportParts.FeedbackParts.Kind
+}
+
+// GetStatus returns AddMyFeedbackNoteAddMyFeedbackNoteFeedback.Status, and is useful for accessing the field via an interface.
+func (v *AddMyFeedbackNoteAddMyFeedbackNoteFeedback) GetStatus() FeedbackStatus {
+	return v.FeedbackReportParts.FeedbackParts.Status
+}
+
+// GetSummary returns AddMyFeedbackNoteAddMyFeedbackNoteFeedback.Summary, and is useful for accessing the field via an interface.
+func (v *AddMyFeedbackNoteAddMyFeedbackNoteFeedback) GetSummary() *string {
+	return v.FeedbackReportParts.FeedbackParts.Summary
+}
+
+// GetDetails returns AddMyFeedbackNoteAddMyFeedbackNoteFeedback.Details, and is useful for accessing the field via an interface.
+func (v *AddMyFeedbackNoteAddMyFeedbackNoteFeedback) GetDetails() string {
+	return v.FeedbackReportParts.FeedbackParts.Details
+}
+
+// GetSource returns AddMyFeedbackNoteAddMyFeedbackNoteFeedback.Source, and is useful for accessing the field via an interface.
+func (v *AddMyFeedbackNoteAddMyFeedbackNoteFeedback) GetSource() FeedbackSource {
+	return v.FeedbackReportParts.FeedbackParts.Source
+}
+
+// GetCliVersion returns AddMyFeedbackNoteAddMyFeedbackNoteFeedback.CliVersion, and is useful for accessing the field via an interface.
+func (v *AddMyFeedbackNoteAddMyFeedbackNoteFeedback) GetCliVersion() *string {
+	return v.FeedbackReportParts.FeedbackParts.CliVersion
+}
+
+// GetApiVersion returns AddMyFeedbackNoteAddMyFeedbackNoteFeedback.ApiVersion, and is useful for accessing the field via an interface.
+func (v *AddMyFeedbackNoteAddMyFeedbackNoteFeedback) GetApiVersion() *string {
+	return v.FeedbackReportParts.FeedbackParts.ApiVersion
+}
+
+// GetPlatformVersion returns AddMyFeedbackNoteAddMyFeedbackNoteFeedback.PlatformVersion, and is useful for accessing the field via an interface.
+func (v *AddMyFeedbackNoteAddMyFeedbackNoteFeedback) GetPlatformVersion() *string {
+	return v.FeedbackReportParts.FeedbackParts.PlatformVersion
+}
+
+// GetApplication returns AddMyFeedbackNoteAddMyFeedbackNoteFeedback.Application, and is useful for accessing the field via an interface.
+func (v *AddMyFeedbackNoteAddMyFeedbackNoteFeedback) GetApplication() *FeedbackPartsApplication {
+	return v.FeedbackReportParts.FeedbackParts.Application
+}
+
+// GetClient returns AddMyFeedbackNoteAddMyFeedbackNoteFeedback.Client, and is useful for accessing the field via an interface.
+func (v *AddMyFeedbackNoteAddMyFeedbackNoteFeedback) GetClient() *FeedbackPartsClient {
+	return v.FeedbackReportParts.FeedbackParts.Client
+}
+
+// GetSentFromRemovedScope returns AddMyFeedbackNoteAddMyFeedbackNoteFeedback.SentFromRemovedScope, and is useful for accessing the field via an interface.
+func (v *AddMyFeedbackNoteAddMyFeedbackNoteFeedback) GetSentFromRemovedScope() bool {
+	return v.FeedbackReportParts.FeedbackParts.SentFromRemovedScope
+}
+
+// GetCreatedAt returns AddMyFeedbackNoteAddMyFeedbackNoteFeedback.CreatedAt, and is useful for accessing the field via an interface.
+func (v *AddMyFeedbackNoteAddMyFeedbackNoteFeedback) GetCreatedAt() string {
+	return v.FeedbackReportParts.FeedbackParts.CreatedAt
+}
+
+// GetUpdatedAt returns AddMyFeedbackNoteAddMyFeedbackNoteFeedback.UpdatedAt, and is useful for accessing the field via an interface.
+func (v *AddMyFeedbackNoteAddMyFeedbackNoteFeedback) GetUpdatedAt() string {
+	return v.FeedbackReportParts.FeedbackParts.UpdatedAt
+}
+
+func (v *AddMyFeedbackNoteAddMyFeedbackNoteFeedback) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*AddMyFeedbackNoteAddMyFeedbackNoteFeedback
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.AddMyFeedbackNoteAddMyFeedbackNoteFeedback = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	err = json.Unmarshal(
+		b, &v.FeedbackReportParts)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+type __premarshalAddMyFeedbackNoteAddMyFeedbackNoteFeedback struct {
+	History []FeedbackReportPartsHistoryFeedbackStatusChange `json:"history"`
+
+	Id string `json:"id"`
+
+	Kind FeedbackKind `json:"kind"`
+
+	Status FeedbackStatus `json:"status"`
+
+	Summary *string `json:"summary"`
+
+	Details string `json:"details"`
+
+	Source FeedbackSource `json:"source"`
+
+	CliVersion *string `json:"cliVersion"`
+
+	ApiVersion *string `json:"apiVersion"`
+
+	PlatformVersion *string `json:"platformVersion"`
+
+	Application *FeedbackPartsApplication `json:"application"`
+
+	Client *FeedbackPartsClient `json:"client"`
+
+	SentFromRemovedScope bool `json:"sentFromRemovedScope"`
+
+	CreatedAt string `json:"createdAt"`
+
+	UpdatedAt string `json:"updatedAt"`
+}
+
+func (v *AddMyFeedbackNoteAddMyFeedbackNoteFeedback) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *AddMyFeedbackNoteAddMyFeedbackNoteFeedback) __premarshalJSON() (*__premarshalAddMyFeedbackNoteAddMyFeedbackNoteFeedback, error) {
+	var retval __premarshalAddMyFeedbackNoteAddMyFeedbackNoteFeedback
+
+	retval.History = v.FeedbackReportParts.History
+	retval.Id = v.FeedbackReportParts.FeedbackParts.Id
+	retval.Kind = v.FeedbackReportParts.FeedbackParts.Kind
+	retval.Status = v.FeedbackReportParts.FeedbackParts.Status
+	retval.Summary = v.FeedbackReportParts.FeedbackParts.Summary
+	retval.Details = v.FeedbackReportParts.FeedbackParts.Details
+	retval.Source = v.FeedbackReportParts.FeedbackParts.Source
+	retval.CliVersion = v.FeedbackReportParts.FeedbackParts.CliVersion
+	retval.ApiVersion = v.FeedbackReportParts.FeedbackParts.ApiVersion
+	retval.PlatformVersion = v.FeedbackReportParts.FeedbackParts.PlatformVersion
+	retval.Application = v.FeedbackReportParts.FeedbackParts.Application
+	retval.Client = v.FeedbackReportParts.FeedbackParts.Client
+	retval.SentFromRemovedScope = v.FeedbackReportParts.FeedbackParts.SentFromRemovedScope
+	retval.CreatedAt = v.FeedbackReportParts.FeedbackParts.CreatedAt
+	retval.UpdatedAt = v.FeedbackReportParts.FeedbackParts.UpdatedAt
+	return &retval, nil
+}
+
+// AddMyFeedbackNoteResponse is returned by AddMyFeedbackNote on success.
+type AddMyFeedbackNoteResponse struct {
+	AddMyFeedbackNote AddMyFeedbackNoteAddMyFeedbackNoteFeedback `json:"addMyFeedbackNote"`
+}
+
+// GetAddMyFeedbackNote returns AddMyFeedbackNoteResponse.AddMyFeedbackNote, and is useful for accessing the field via an interface.
+func (v *AddMyFeedbackNoteResponse) GetAddMyFeedbackNote() AddMyFeedbackNoteAddMyFeedbackNoteFeedback {
+	return v.AddMyFeedbackNote
+}
+
 // AllowDeployerSitePublishingAllowDeployerSitePublishingEnvironment includes the requested fields of the GraphQL type Environment.
 type AllowDeployerSitePublishingAllowDeployerSitePublishingEnvironment struct {
 	Id   string `json:"id"`
@@ -5614,6 +5790,18 @@ type EnvironmentsResponse struct {
 // GetMe returns EnvironmentsResponse.Me, and is useful for accessing the field via an interface.
 func (v *EnvironmentsResponse) GetMe() EnvironmentsMeUser { return v.Me }
 
+type FeedbackAuthor string
+
+const (
+	FeedbackAuthorBuilder   FeedbackAuthor = "builder"
+	FeedbackAuthorMultipaas FeedbackAuthor = "multipaas"
+)
+
+var AllFeedbackAuthor = []FeedbackAuthor{
+	FeedbackAuthorBuilder,
+	FeedbackAuthorMultipaas,
+}
+
 type FeedbackKind string
 
 const (
@@ -5709,6 +5897,175 @@ func (v *FeedbackPartsClient) GetId() string { return v.Id }
 
 // GetName returns FeedbackPartsClient.Name, and is useful for accessing the field via an interface.
 func (v *FeedbackPartsClient) GetName() string { return v.Name }
+
+// FeedbackReportParts includes the GraphQL fields of Feedback requested by the fragment FeedbackReportParts.
+type FeedbackReportParts struct {
+	FeedbackParts `json:"-"`
+	History       []FeedbackReportPartsHistoryFeedbackStatusChange `json:"history"`
+}
+
+// GetHistory returns FeedbackReportParts.History, and is useful for accessing the field via an interface.
+func (v *FeedbackReportParts) GetHistory() []FeedbackReportPartsHistoryFeedbackStatusChange {
+	return v.History
+}
+
+// GetId returns FeedbackReportParts.Id, and is useful for accessing the field via an interface.
+func (v *FeedbackReportParts) GetId() string { return v.FeedbackParts.Id }
+
+// GetKind returns FeedbackReportParts.Kind, and is useful for accessing the field via an interface.
+func (v *FeedbackReportParts) GetKind() FeedbackKind { return v.FeedbackParts.Kind }
+
+// GetStatus returns FeedbackReportParts.Status, and is useful for accessing the field via an interface.
+func (v *FeedbackReportParts) GetStatus() FeedbackStatus { return v.FeedbackParts.Status }
+
+// GetSummary returns FeedbackReportParts.Summary, and is useful for accessing the field via an interface.
+func (v *FeedbackReportParts) GetSummary() *string { return v.FeedbackParts.Summary }
+
+// GetDetails returns FeedbackReportParts.Details, and is useful for accessing the field via an interface.
+func (v *FeedbackReportParts) GetDetails() string { return v.FeedbackParts.Details }
+
+// GetSource returns FeedbackReportParts.Source, and is useful for accessing the field via an interface.
+func (v *FeedbackReportParts) GetSource() FeedbackSource { return v.FeedbackParts.Source }
+
+// GetCliVersion returns FeedbackReportParts.CliVersion, and is useful for accessing the field via an interface.
+func (v *FeedbackReportParts) GetCliVersion() *string { return v.FeedbackParts.CliVersion }
+
+// GetApiVersion returns FeedbackReportParts.ApiVersion, and is useful for accessing the field via an interface.
+func (v *FeedbackReportParts) GetApiVersion() *string { return v.FeedbackParts.ApiVersion }
+
+// GetPlatformVersion returns FeedbackReportParts.PlatformVersion, and is useful for accessing the field via an interface.
+func (v *FeedbackReportParts) GetPlatformVersion() *string { return v.FeedbackParts.PlatformVersion }
+
+// GetApplication returns FeedbackReportParts.Application, and is useful for accessing the field via an interface.
+func (v *FeedbackReportParts) GetApplication() *FeedbackPartsApplication {
+	return v.FeedbackParts.Application
+}
+
+// GetClient returns FeedbackReportParts.Client, and is useful for accessing the field via an interface.
+func (v *FeedbackReportParts) GetClient() *FeedbackPartsClient { return v.FeedbackParts.Client }
+
+// GetSentFromRemovedScope returns FeedbackReportParts.SentFromRemovedScope, and is useful for accessing the field via an interface.
+func (v *FeedbackReportParts) GetSentFromRemovedScope() bool {
+	return v.FeedbackParts.SentFromRemovedScope
+}
+
+// GetCreatedAt returns FeedbackReportParts.CreatedAt, and is useful for accessing the field via an interface.
+func (v *FeedbackReportParts) GetCreatedAt() string { return v.FeedbackParts.CreatedAt }
+
+// GetUpdatedAt returns FeedbackReportParts.UpdatedAt, and is useful for accessing the field via an interface.
+func (v *FeedbackReportParts) GetUpdatedAt() string { return v.FeedbackParts.UpdatedAt }
+
+func (v *FeedbackReportParts) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*FeedbackReportParts
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.FeedbackReportParts = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	err = json.Unmarshal(
+		b, &v.FeedbackParts)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+type __premarshalFeedbackReportParts struct {
+	History []FeedbackReportPartsHistoryFeedbackStatusChange `json:"history"`
+
+	Id string `json:"id"`
+
+	Kind FeedbackKind `json:"kind"`
+
+	Status FeedbackStatus `json:"status"`
+
+	Summary *string `json:"summary"`
+
+	Details string `json:"details"`
+
+	Source FeedbackSource `json:"source"`
+
+	CliVersion *string `json:"cliVersion"`
+
+	ApiVersion *string `json:"apiVersion"`
+
+	PlatformVersion *string `json:"platformVersion"`
+
+	Application *FeedbackPartsApplication `json:"application"`
+
+	Client *FeedbackPartsClient `json:"client"`
+
+	SentFromRemovedScope bool `json:"sentFromRemovedScope"`
+
+	CreatedAt string `json:"createdAt"`
+
+	UpdatedAt string `json:"updatedAt"`
+}
+
+func (v *FeedbackReportParts) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *FeedbackReportParts) __premarshalJSON() (*__premarshalFeedbackReportParts, error) {
+	var retval __premarshalFeedbackReportParts
+
+	retval.History = v.History
+	retval.Id = v.FeedbackParts.Id
+	retval.Kind = v.FeedbackParts.Kind
+	retval.Status = v.FeedbackParts.Status
+	retval.Summary = v.FeedbackParts.Summary
+	retval.Details = v.FeedbackParts.Details
+	retval.Source = v.FeedbackParts.Source
+	retval.CliVersion = v.FeedbackParts.CliVersion
+	retval.ApiVersion = v.FeedbackParts.ApiVersion
+	retval.PlatformVersion = v.FeedbackParts.PlatformVersion
+	retval.Application = v.FeedbackParts.Application
+	retval.Client = v.FeedbackParts.Client
+	retval.SentFromRemovedScope = v.FeedbackParts.SentFromRemovedScope
+	retval.CreatedAt = v.FeedbackParts.CreatedAt
+	retval.UpdatedAt = v.FeedbackParts.UpdatedAt
+	return &retval, nil
+}
+
+// FeedbackReportPartsHistoryFeedbackStatusChange includes the requested fields of the GraphQL type FeedbackStatusChange.
+type FeedbackReportPartsHistoryFeedbackStatusChange struct {
+	Status        FeedbackStatus `json:"status"`
+	StatusChanged bool           `json:"statusChanged"`
+	From          FeedbackAuthor `json:"from"`
+	Note          *string        `json:"note"`
+	ChangedAt     string         `json:"changedAt"`
+}
+
+// GetStatus returns FeedbackReportPartsHistoryFeedbackStatusChange.Status, and is useful for accessing the field via an interface.
+func (v *FeedbackReportPartsHistoryFeedbackStatusChange) GetStatus() FeedbackStatus { return v.Status }
+
+// GetStatusChanged returns FeedbackReportPartsHistoryFeedbackStatusChange.StatusChanged, and is useful for accessing the field via an interface.
+func (v *FeedbackReportPartsHistoryFeedbackStatusChange) GetStatusChanged() bool {
+	return v.StatusChanged
+}
+
+// GetFrom returns FeedbackReportPartsHistoryFeedbackStatusChange.From, and is useful for accessing the field via an interface.
+func (v *FeedbackReportPartsHistoryFeedbackStatusChange) GetFrom() FeedbackAuthor { return v.From }
+
+// GetNote returns FeedbackReportPartsHistoryFeedbackStatusChange.Note, and is useful for accessing the field via an interface.
+func (v *FeedbackReportPartsHistoryFeedbackStatusChange) GetNote() *string { return v.Note }
+
+// GetChangedAt returns FeedbackReportPartsHistoryFeedbackStatusChange.ChangedAt, and is useful for accessing the field via an interface.
+func (v *FeedbackReportPartsHistoryFeedbackStatusChange) GetChangedAt() string { return v.ChangedAt }
 
 // FeedbackSettingFeedbackSetting includes the requested fields of the GraphQL type FeedbackSetting.
 type FeedbackSettingFeedbackSetting struct {
@@ -6874,81 +7231,82 @@ func (v *MyFeedbackMyFeedbackFeedbackPagePageInfo) GetHasMore() bool { return v.
 
 // MyFeedbackReportMyFeedbackReportFeedback includes the requested fields of the GraphQL type Feedback.
 type MyFeedbackReportMyFeedbackReportFeedback struct {
-	FeedbackParts `json:"-"`
-	History       []MyFeedbackReportMyFeedbackReportFeedbackHistoryFeedbackStatusChange `json:"history"`
+	FeedbackReportParts `json:"-"`
 }
 
 // GetHistory returns MyFeedbackReportMyFeedbackReportFeedback.History, and is useful for accessing the field via an interface.
-func (v *MyFeedbackReportMyFeedbackReportFeedback) GetHistory() []MyFeedbackReportMyFeedbackReportFeedbackHistoryFeedbackStatusChange {
-	return v.History
+func (v *MyFeedbackReportMyFeedbackReportFeedback) GetHistory() []FeedbackReportPartsHistoryFeedbackStatusChange {
+	return v.FeedbackReportParts.History
 }
 
 // GetId returns MyFeedbackReportMyFeedbackReportFeedback.Id, and is useful for accessing the field via an interface.
-func (v *MyFeedbackReportMyFeedbackReportFeedback) GetId() string { return v.FeedbackParts.Id }
+func (v *MyFeedbackReportMyFeedbackReportFeedback) GetId() string {
+	return v.FeedbackReportParts.FeedbackParts.Id
+}
 
 // GetKind returns MyFeedbackReportMyFeedbackReportFeedback.Kind, and is useful for accessing the field via an interface.
 func (v *MyFeedbackReportMyFeedbackReportFeedback) GetKind() FeedbackKind {
-	return v.FeedbackParts.Kind
+	return v.FeedbackReportParts.FeedbackParts.Kind
 }
 
 // GetStatus returns MyFeedbackReportMyFeedbackReportFeedback.Status, and is useful for accessing the field via an interface.
 func (v *MyFeedbackReportMyFeedbackReportFeedback) GetStatus() FeedbackStatus {
-	return v.FeedbackParts.Status
+	return v.FeedbackReportParts.FeedbackParts.Status
 }
 
 // GetSummary returns MyFeedbackReportMyFeedbackReportFeedback.Summary, and is useful for accessing the field via an interface.
 func (v *MyFeedbackReportMyFeedbackReportFeedback) GetSummary() *string {
-	return v.FeedbackParts.Summary
+	return v.FeedbackReportParts.FeedbackParts.Summary
 }
 
 // GetDetails returns MyFeedbackReportMyFeedbackReportFeedback.Details, and is useful for accessing the field via an interface.
 func (v *MyFeedbackReportMyFeedbackReportFeedback) GetDetails() string {
-	return v.FeedbackParts.Details
+	return v.FeedbackReportParts.FeedbackParts.Details
 }
 
 // GetSource returns MyFeedbackReportMyFeedbackReportFeedback.Source, and is useful for accessing the field via an interface.
 func (v *MyFeedbackReportMyFeedbackReportFeedback) GetSource() FeedbackSource {
-	return v.FeedbackParts.Source
+	return v.FeedbackReportParts.FeedbackParts.Source
 }
 
 // GetCliVersion returns MyFeedbackReportMyFeedbackReportFeedback.CliVersion, and is useful for accessing the field via an interface.
 func (v *MyFeedbackReportMyFeedbackReportFeedback) GetCliVersion() *string {
-	return v.FeedbackParts.CliVersion
+	return v.FeedbackReportParts.FeedbackParts.CliVersion
 }
 
 // GetApiVersion returns MyFeedbackReportMyFeedbackReportFeedback.ApiVersion, and is useful for accessing the field via an interface.
 func (v *MyFeedbackReportMyFeedbackReportFeedback) GetApiVersion() *string {
-	return v.FeedbackParts.ApiVersion
+	return v.FeedbackReportParts.FeedbackParts.ApiVersion
 }
 
 // GetPlatformVersion returns MyFeedbackReportMyFeedbackReportFeedback.PlatformVersion, and is useful for accessing the field via an interface.
 func (v *MyFeedbackReportMyFeedbackReportFeedback) GetPlatformVersion() *string {
-	return v.FeedbackParts.PlatformVersion
+	return v.FeedbackReportParts.FeedbackParts.PlatformVersion
 }
 
 // GetApplication returns MyFeedbackReportMyFeedbackReportFeedback.Application, and is useful for accessing the field via an interface.
 func (v *MyFeedbackReportMyFeedbackReportFeedback) GetApplication() *FeedbackPartsApplication {
-	return v.FeedbackParts.Application
+	return v.FeedbackReportParts.FeedbackParts.Application
 }
 
 // GetClient returns MyFeedbackReportMyFeedbackReportFeedback.Client, and is useful for accessing the field via an interface.
 func (v *MyFeedbackReportMyFeedbackReportFeedback) GetClient() *FeedbackPartsClient {
-	return v.FeedbackParts.Client
+	return v.FeedbackReportParts.FeedbackParts.Client
 }
 
 // GetSentFromRemovedScope returns MyFeedbackReportMyFeedbackReportFeedback.SentFromRemovedScope, and is useful for accessing the field via an interface.
 func (v *MyFeedbackReportMyFeedbackReportFeedback) GetSentFromRemovedScope() bool {
-	return v.FeedbackParts.SentFromRemovedScope
+	return v.FeedbackReportParts.FeedbackParts.SentFromRemovedScope
 }
 
 // GetCreatedAt returns MyFeedbackReportMyFeedbackReportFeedback.CreatedAt, and is useful for accessing the field via an interface.
 func (v *MyFeedbackReportMyFeedbackReportFeedback) GetCreatedAt() string {
-	return v.FeedbackParts.CreatedAt
+	return v.FeedbackReportParts.FeedbackParts.CreatedAt
 }
 
 // GetUpdatedAt returns MyFeedbackReportMyFeedbackReportFeedback.UpdatedAt, and is useful for accessing the field via an interface.
 func (v *MyFeedbackReportMyFeedbackReportFeedback) GetUpdatedAt() string {
-	return v.FeedbackParts.UpdatedAt
+	return v.FeedbackReportParts.FeedbackParts.UpdatedAt
 }
 
 func (v *MyFeedbackReportMyFeedbackReportFeedback) UnmarshalJSON(b []byte) error {
@@ -6969,7 +7327,7 @@ func (v *MyFeedbackReportMyFeedbackReportFeedback) UnmarshalJSON(b []byte) error
 	}
 
 	err = json.Unmarshal(
-		b, &v.FeedbackParts)
+		b, &v.FeedbackReportParts)
 	if err != nil {
 		return err
 	}
@@ -6977,7 +7335,7 @@ func (v *MyFeedbackReportMyFeedbackReportFeedback) UnmarshalJSON(b []byte) error
 }
 
 type __premarshalMyFeedbackReportMyFeedbackReportFeedback struct {
-	History []MyFeedbackReportMyFeedbackReportFeedbackHistoryFeedbackStatusChange `json:"history"`
+	History []FeedbackReportPartsHistoryFeedbackStatusChange `json:"history"`
 
 	Id string `json:"id"`
 
@@ -7019,44 +7377,22 @@ func (v *MyFeedbackReportMyFeedbackReportFeedback) MarshalJSON() ([]byte, error)
 func (v *MyFeedbackReportMyFeedbackReportFeedback) __premarshalJSON() (*__premarshalMyFeedbackReportMyFeedbackReportFeedback, error) {
 	var retval __premarshalMyFeedbackReportMyFeedbackReportFeedback
 
-	retval.History = v.History
-	retval.Id = v.FeedbackParts.Id
-	retval.Kind = v.FeedbackParts.Kind
-	retval.Status = v.FeedbackParts.Status
-	retval.Summary = v.FeedbackParts.Summary
-	retval.Details = v.FeedbackParts.Details
-	retval.Source = v.FeedbackParts.Source
-	retval.CliVersion = v.FeedbackParts.CliVersion
-	retval.ApiVersion = v.FeedbackParts.ApiVersion
-	retval.PlatformVersion = v.FeedbackParts.PlatformVersion
-	retval.Application = v.FeedbackParts.Application
-	retval.Client = v.FeedbackParts.Client
-	retval.SentFromRemovedScope = v.FeedbackParts.SentFromRemovedScope
-	retval.CreatedAt = v.FeedbackParts.CreatedAt
-	retval.UpdatedAt = v.FeedbackParts.UpdatedAt
+	retval.History = v.FeedbackReportParts.History
+	retval.Id = v.FeedbackReportParts.FeedbackParts.Id
+	retval.Kind = v.FeedbackReportParts.FeedbackParts.Kind
+	retval.Status = v.FeedbackReportParts.FeedbackParts.Status
+	retval.Summary = v.FeedbackReportParts.FeedbackParts.Summary
+	retval.Details = v.FeedbackReportParts.FeedbackParts.Details
+	retval.Source = v.FeedbackReportParts.FeedbackParts.Source
+	retval.CliVersion = v.FeedbackReportParts.FeedbackParts.CliVersion
+	retval.ApiVersion = v.FeedbackReportParts.FeedbackParts.ApiVersion
+	retval.PlatformVersion = v.FeedbackReportParts.FeedbackParts.PlatformVersion
+	retval.Application = v.FeedbackReportParts.FeedbackParts.Application
+	retval.Client = v.FeedbackReportParts.FeedbackParts.Client
+	retval.SentFromRemovedScope = v.FeedbackReportParts.FeedbackParts.SentFromRemovedScope
+	retval.CreatedAt = v.FeedbackReportParts.FeedbackParts.CreatedAt
+	retval.UpdatedAt = v.FeedbackReportParts.FeedbackParts.UpdatedAt
 	return &retval, nil
-}
-
-// MyFeedbackReportMyFeedbackReportFeedbackHistoryFeedbackStatusChange includes the requested fields of the GraphQL type FeedbackStatusChange.
-type MyFeedbackReportMyFeedbackReportFeedbackHistoryFeedbackStatusChange struct {
-	Status    FeedbackStatus `json:"status"`
-	Note      *string        `json:"note"`
-	ChangedAt string         `json:"changedAt"`
-}
-
-// GetStatus returns MyFeedbackReportMyFeedbackReportFeedbackHistoryFeedbackStatusChange.Status, and is useful for accessing the field via an interface.
-func (v *MyFeedbackReportMyFeedbackReportFeedbackHistoryFeedbackStatusChange) GetStatus() FeedbackStatus {
-	return v.Status
-}
-
-// GetNote returns MyFeedbackReportMyFeedbackReportFeedbackHistoryFeedbackStatusChange.Note, and is useful for accessing the field via an interface.
-func (v *MyFeedbackReportMyFeedbackReportFeedbackHistoryFeedbackStatusChange) GetNote() *string {
-	return v.Note
-}
-
-// GetChangedAt returns MyFeedbackReportMyFeedbackReportFeedbackHistoryFeedbackStatusChange.ChangedAt, and is useful for accessing the field via an interface.
-func (v *MyFeedbackReportMyFeedbackReportFeedbackHistoryFeedbackStatusChange) GetChangedAt() string {
-	return v.ChangedAt
 }
 
 // MyFeedbackReportResponse is returned by MyFeedbackReport on success.
@@ -11817,6 +12153,18 @@ type __AddDataImportFileInput struct {
 // GetInput returns __AddDataImportFileInput.Input, and is useful for accessing the field via an interface.
 func (v *__AddDataImportFileInput) GetInput() map[string]any { return v.Input }
 
+// __AddMyFeedbackNoteInput is used internally by genqlient
+type __AddMyFeedbackNoteInput struct {
+	Id   string `json:"id"`
+	Note string `json:"note"`
+}
+
+// GetId returns __AddMyFeedbackNoteInput.Id, and is useful for accessing the field via an interface.
+func (v *__AddMyFeedbackNoteInput) GetId() string { return v.Id }
+
+// GetNote returns __AddMyFeedbackNoteInput.Note, and is useful for accessing the field via an interface.
+func (v *__AddMyFeedbackNoteInput) GetNote() string { return v.Note }
+
 // __AllowDeployerSitePublishingInput is used internally by genqlient
 type __AllowDeployerSitePublishingInput struct {
 	ApplicationId string `json:"applicationId"`
@@ -13016,6 +13364,74 @@ func AddDataImportFile(
 	}
 
 	data_ = &AddDataImportFileResponse{}
+	resp_ := &graphql.Response{Data: data_}
+
+	err_ = client_.MakeRequest(
+		ctx_,
+		req_,
+		resp_,
+	)
+
+	return data_, err_
+}
+
+// The mutation executed by AddMyFeedbackNote.
+const AddMyFeedbackNote_Operation = `
+mutation AddMyFeedbackNote ($id: ID!, $note: String!) {
+	addMyFeedbackNote(id: $id, note: $note) {
+		... FeedbackReportParts
+	}
+}
+fragment FeedbackReportParts on Feedback {
+	... FeedbackParts
+	history {
+		status
+		statusChanged
+		from
+		note
+		changedAt
+	}
+}
+fragment FeedbackParts on Feedback {
+	id
+	kind
+	status
+	summary
+	details
+	source
+	cliVersion
+	apiVersion
+	platformVersion
+	application {
+		id
+		name
+	}
+	client {
+		id
+		name
+	}
+	sentFromRemovedScope
+	createdAt
+	updatedAt
+}
+`
+
+func AddMyFeedbackNote(
+	ctx_ context.Context,
+	client_ graphql.Client,
+	id string,
+	note string,
+) (data_ *AddMyFeedbackNoteResponse, err_ error) {
+	req_ := &graphql.Request{
+		OpName: "AddMyFeedbackNote",
+		Query:  AddMyFeedbackNote_Operation,
+		Variables: &__AddMyFeedbackNoteInput{
+			Id:   id,
+			Note: note,
+		},
+	}
+
+	data_ = &AddMyFeedbackNoteResponse{}
 	resp_ := &graphql.Response{Data: data_}
 
 	err_ = client_.MakeRequest(
@@ -15956,12 +16372,17 @@ func MyFeedback(
 const MyFeedbackReport_Operation = `
 query MyFeedbackReport ($id: ID!) {
 	myFeedbackReport(id: $id) {
-		... FeedbackParts
-		history {
-			status
-			note
-			changedAt
-		}
+		... FeedbackReportParts
+	}
+}
+fragment FeedbackReportParts on Feedback {
+	... FeedbackParts
+	history {
+		status
+		statusChanged
+		from
+		note
+		changedAt
 	}
 }
 fragment FeedbackParts on Feedback {

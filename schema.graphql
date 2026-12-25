@@ -1274,15 +1274,17 @@ type Mutation {
 		Grant the role in every environment of the application, rather than only the current one (application-wide roles only). The caller must not be a deployer, and must be a client admin or hold access.manage.application in every environment, from a platform role, a client role or a grant in every environment. The grantee must be a person. Unless the caller is a client admin granting to someone else, every permission the role carries must be held in every environment.
 		"""
 		everyEnvironment: Boolean = false
-	roleId: ID!, userId: ID!): RoleAssignment!
+		roleId: ID!
+		userId: ID!
+	): RoleAssignment!
 	assignRoleToGroup(groupId: ID!, roleId: ID!): GroupRoleAssignment!
 	cancelScheduledPlanChange: Billing!
-	changePlan(planId: ID!,
+	changePlan(
+		planId: ID!
 		"""
 		The plan's revision as shown to the person choosing; the change is refused if the plan was edited since.
 		"""
 		planRevision: Int
-
 		"""
 		A promotion code to redeem with the change; only for a change that takes effect now.
 		"""
@@ -1295,7 +1297,8 @@ type Mutation {
 	completeSignUp(signUpId: ID!): CompleteSignUpResult!
 	confirmSignUp(input: ConfirmSignUpInput!): ConfirmSignUpResult!
 	createAccessGroup(name: String!): AccessGroup!
-	createAction(definition: JSON!,
+	createAction(
+		definition: JSON!
 		"""
 		With dryRun true, runs every check and returns the action as it would be described, or the same refusal, but saves nothing and mints no API version. The id in the result belongs to no saved action, so show_action and update_action do not find it.
 		"""
@@ -1474,12 +1477,15 @@ type Mutation {
 	setEnvironmentRedirectUris(input: SetEnvironmentRedirectUrisInput!): Environment!
 	setFeedbackSetting(autoSend: Boolean!): FeedbackSetting!
 	setFeedbackStatus(id: ID!, note: String, status: FeedbackStatus!): OperatorFeedback!
-	setPayAsYouGo(enabled: Boolean!, minimumBalanceCents: Int!,
+	setPayAsYouGo(
+		enabled: Boolean!
+		minimumBalanceCents: Int!
 		"""
 		A promotion code to redeem as pay as you go is turned on; refused when it isn't being turned on.
 		"""
 		promotionCode: String
-	topUpCents: Int!): PayAsYouGo!
+		topUpCents: Int!
+	): PayAsYouGo!
 	setPlanEndDate(endsAt: DateTime!, id: ID!): Plan!
 	"""
 	Takes a site down or brings it back. On SITE_ROUTES_PENDING the change is recorded but the edge may not reflect it yet. Calling this again with the same arguments, or the daily reconcile, finishes the route write.
@@ -1514,12 +1520,14 @@ type Mutation {
 	unassignPlatformRole(id: ID!): PlatformRoleAssignment!
 	unassignRole(id: ID!): RoleAssignment!
 	unshareRecord(input: UnshareRecordInput!): RecordShare!
-	updateAction(definition: JSON!,
+	updateAction(
+		definition: JSON!
 		"""
 		With dryRun true, runs every check and returns the action as it would be described, or the same refusal, but saves nothing and mints no API version. The id in the result is the id of the action being updated.
 		"""
 		dryRun: Boolean = false
-	id: ID!): Action!
+		id: ID!
+	): Action!
 	updateAppTenant(input: UpdateAppTenantInput!): AppTenant!
 	updateApplication(input: UpdateApplicationInput!): Application!
 	updateClient(input: UpdateClientInput!): Client!
@@ -2013,7 +2021,10 @@ type Query {
 		Narrows every amount, series, count and by-tenant line to one of the account's apps. Limits and overageCharged stay the account's, so percent is that app's part of the limit.
 		"""
 		applicationId: ID
-	from: DateTime!, granularity: UsageGranularity!, to: DateTime!): AccountUsage!
+		from: DateTime!
+		granularity: UsageGranularity!
+		to: DateTime!
+	): AccountUsage!
 	"""
 	Every live account's plan, its usage this UTC month of each monthly and storage measure against its limits, and the month's estimated AWS cost, closest to a limit first.
 	"""
@@ -2113,17 +2124,17 @@ type Query {
 	"""
 	What a promotion code would do for the account if redeemed at this place, without redeeming it; needs `client.access.manage`, and `client.usage.view` too at the pay as you go place.
 	"""
-	promotionCheck(code: String!,
+	promotionCheck(
+		code: String!
 		"""
 		The pay as you go minimum balance being set, so the check knows whether a top-up opens.
 		"""
 		minimumBalanceCents: Int
-	place: RedeemPlace!,
+		place: RedeemPlace!
 		"""
 		The plan being changed to, for the plan change place.
 		"""
 		planId: ID
-
 		"""
 		The pay as you go top-up being set, so the check can price the first top-up.
 		"""
@@ -2150,22 +2161,21 @@ type Query {
 		A `nextCursor` from this list: returns the page after it, under the same `orderBy`. `page.page` must be 0 with it.
 		"""
 		cursor: String
-	entityId: ID!,
+		entityId: ID!
 		"""
 		Also lists deleted records, each with deletedAt set.
 		"""
 		includeDeleted: Boolean = false
-
 		"""
 		One field to order by. Defaults to newest first.
 		"""
 		orderBy: RecordOrderInput
-	page: PageInput! = {page:0,pageSize:20}, reference: RecordReferenceInput,
+		page: PageInput! = {page:0,pageSize:20}
+		reference: RecordReferenceInput
 		"""
 		Narrow the list to app-tenant records or app-wide records. Defaults to both.
 		"""
 		scope: RecordScope
-
 		"""
 		Conditions every record must meet, keyed by field id or id, createdAt or updatedAt, like {"<field id>": {"lte": 5}}. A related field takes {"some": {…}} or {"none": {…}} and a reference {"is": {…}}, each keyed by the other entity's field ids. Either takes {"includeDeleted": true} beside them to count a deleted record.
 		"""

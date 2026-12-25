@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.33.0](https://github.com/MultiPaaS-Apps/cli/compare/v1.32.0...v1.33.0) (2026-12-25)
+
+
+### Features
+
+* [MP-548] set Skip approval from the CLI ([#235](https://github.com/MultiPaaS-Apps/cli/issues/235)) ([9fb1305](https://github.com/MultiPaaS-Apps/cli/commit/9fb13051b47cce1f859d19bf8a4f8fb1085b14a9))
+
+
+### Bug Fixes
+
+* update the webapp-api schema ([#232](https://github.com/MultiPaaS-Apps/cli/issues/232)) ([cb2d2a2](https://github.com/MultiPaaS-Apps/cli/commit/cb2d2a295f8e427299acc03e95fb6466d5cea22c))
+
 ## [1.32.0](https://github.com/MultiPaaS-Apps/cli/compare/v1.31.0...v1.32.0) (2026-12-23)
 
 

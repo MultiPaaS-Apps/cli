@@ -518,6 +518,10 @@ type BillingPlan {
 	Charged on the 1st of each UTC month.
 	"""
 	priceCents: Int!
+	"""
+	Goes up by one each time the plan is edited. Send it with changePlan.
+	"""
+	revision: Int!
 	unlimited: Boolean!
 }
 """
@@ -1274,6 +1278,11 @@ type Mutation {
 	cancelScheduledPlanChange: Billing!
 	changePlan(planId: ID!,
 		"""
+		The plan's revision as shown to the person choosing; the change is refused if the plan was edited since.
+		"""
+		planRevision: Int
+
+		"""
 		A promotion code to redeem with the change; only for a change that takes effect now.
 		"""
 		promotionCode: String
@@ -1346,7 +1355,7 @@ type Mutation {
 	"""
 	deleteDataImport(importId: ID!): DataImport!
 	deleteDeployer(id: ID!): Deployer!
-	deleteDraftPlan(id: ID!): Plan!
+	deleteDraftPlan(id: ID!): Plan! @deprecated(reason: "Use deletePlan.")
 	deleteEntity(entityId: ID!): Entity!
 	deleteEnumType(enumTypeId: ID!): EnumType!
 	"""
@@ -1359,6 +1368,7 @@ type Mutation {
 	"""
 	deleteInvitation(input: DeleteInvitationInput!): ApplicationInvitation!
 	deleteOAuthClient(id: ID!): OAuthClient!
+	deletePlan(id: ID!): Plan!
 	deletePlatformGroup(id: ID!): PlatformGroup!
 	deletePlatformRole(id: ID!): PlatformRole!
 	deleteRecord(input: DeleteRecordInput!): Record!
@@ -1513,13 +1523,14 @@ type Mutation {
 	updateApplication(input: UpdateApplicationInput!): Application!
 	updateClient(input: UpdateClientInput!): Client!
 	updateClientRole(input: UpdateClientRoleInput!): ClientRole!
-	updateDraftPlan(id: ID!, input: PlanInput!): Plan!
+	updateDraftPlan(id: ID!, input: PlanInput!): Plan! @deprecated(reason: "Use updatePlan.")
 	updateEntity(input: UpdateEntityInput!): Entity!
 	updateEnumType(input: UpdateEnumTypeInput!): EnumType!
 	updateField(input: UpdateFieldInput!): Field!
 	updateInvitation(input: UpdateInvitationInput!): ApplicationInvitation!
 	updateMcpSignIn(input: UpdateMcpSignInInput!): Application!
 	updateOAuthClient(input: UpdateOAuthClientInput!): OAuthClient!
+	updatePlan(id: ID!, input: PlanInput!): Plan!
 	updatePlatformRole(input: UpdatePlatformRoleInput!): PlatformRole!
 	updateRecord(input: UpdateRecordInput!): Record!
 	updateRole(input: UpdateRoleInput!): Role!
@@ -1689,6 +1700,13 @@ type PermissionInfo {
 type Plan {
 	accountCount: Int!
 	aiUnitsPerDollar: Int!
+	"""
+	A draft, or an active plan, not Internal, the default plan or made for one account, that no account is on now.
+	"""
+	deletable: Boolean!
+	"""
+	A draft, or an active plan, not Internal or made for one account, that is in no account's history.
+	"""
 	editable: Boolean!
 	endsAt: DateTime
 	forClient: PlanClient

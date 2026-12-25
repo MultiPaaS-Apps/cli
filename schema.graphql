@@ -591,7 +591,7 @@ type ClientRoleAssignment implements AccessGrant {
 	user: User
 }
 """
-How a sign-up stands after its payment: COMPLETE with the new account, PENDING while Stripe settles, FAILED when the payment can be tried again, or CLOSED when the sign-up is over. The last two say why.
+How a sign-up stands after its payment or card setup: COMPLETE with the new account, PENDING while Stripe settles, FAILED when the payment or card setup can be tried again, or CLOSED when the sign-up is over. The last two say why.
 """
 type CompleteSignUpResult implements Receipt {
 	_receipt: Boolean!
@@ -1092,6 +1092,10 @@ type Feedback {
 	summary: String
 	updatedAt: DateTime!
 }
+enum FeedbackAuthor {
+	builder
+	multipaas
+}
 enum FeedbackKind {
 	bug
 	feature
@@ -1119,8 +1123,10 @@ enum FeedbackStatus {
 }
 type FeedbackStatusChange {
 	changedAt: DateTime!
+	from: FeedbackAuthor!
 	note: String
 	status: FeedbackStatus!
+	statusChanged: Boolean!
 }
 type Field {
 	createdAt: DateTime!
@@ -1248,6 +1254,7 @@ type Mutation {
 	addAccessGroupMember(groupId: ID!, userId: ID!): AccessGroupMember!
 	addClientGroupMember(groupId: ID!, userId: ID!): ClientGroupMember!
 	addDataImportFile(input: AddDataImportFileInput!): DataImportFileUpload!
+	addFeedbackNote(id: ID!, note: String!): OperatorFeedback!
 	addMember(input: AddMemberInput!): TenantMember!
 	addPlatformGroupMember(groupId: ID!, userId: ID!): PlatformGroupMember!
 	allowDeployerSitePublishing(applicationId: ID!, deployerId: ID!, environmentId: ID!): Environment!
@@ -1273,7 +1280,7 @@ type Mutation {
 	): PlanChange!
 	checkDataImport(importId: ID!): DataImport!
 	"""
-	Creates the account of the signed-in person's own paid sign-up, once Stripe says the payment succeeded. Safe to repeat.
+	Creates the account of the signed-in person's own sign-up, once Stripe says its payment succeeded or, when nothing is due, its card was saved. Safe to repeat.
 	"""
 	completeSignUp(signUpId: ID!): CompleteSignUpResult!
 	confirmSignUp(input: ConfirmSignUpInput!): ConfirmSignUpResult!
@@ -1480,7 +1487,7 @@ type Mutation {
 	startCardSetup: CardSetup!
 	startConversation(input: StartConversationInput!): Conversation!
 	"""
-	Prices what the signed-in person pays today, a monthly plan's first month or a $0 plan's first top-up, and opens the payment for it. A later call replaces an earlier one.
+	Prices what the signed-in person pays today, a monthly plan's first month or a $0 plan's first top-up, less a promotion code, and opens the payment for it, or saves the card when nothing is due. A later call replaces an earlier one.
 	"""
 	startSignUpCheckout(input: StartSignUpCheckoutInput!): SignUpCheckout!
 	submitFeedback(input: SubmitFeedbackInput!): Feedback!
@@ -2108,6 +2115,10 @@ type Query {
 	"""
 	promotionLanding(code: String!): PromotionLanding!
 	"""
+	Whether a promotion link opened by someone signed out goes to the sign-up page: sign-up is open here and the code can be used there. Needs no session, and says nothing else about the code.
+	"""
+	promotionOpensSignUp(code: String!): Boolean!
+	"""
 	A page of promotions, newest first, with each one's use count.
 	"""
 	promotions(page: PageInput! = {page:0,pageSize:20}): PromotionPage!
@@ -2392,6 +2403,7 @@ input RequestSignInInput {
 input RequestSignUpInput {
 	email: String!
 	planId: ID
+	promotionCode: String
 }
 input ResendInvitationInput {
 	invitationId: ID!
@@ -2611,6 +2623,10 @@ input StartSignUpCheckoutInput {
 	organization: String
 	planId: ID!
 	"""
+	A promotion code to take off today's charge. It is used up only when the account is created.
+	"""
+	promotionCode: String
+	"""
 	Required on a $0 plan, and refused on any other: the first top-up, charged today. A later top-up adds this much to the balance, or more when the balance is below the minimum.
 	"""
 	topUpCents: Int
@@ -2649,6 +2665,9 @@ type TodayCharge {
 	lines: [TodayChargeLine!]!
 	totalCents: Int!
 }
+"""
+One line of today's charge; a promotion's line is negative.
+"""
 type TodayChargeLine {
 	amountCents: Int!
 	label: String!

@@ -582,6 +582,17 @@ func TestRecordsListGroupByPrintsATable(t *testing.T) {
 	}
 }
 
+func TestRecordsListGroupByPrintsControlCharactersAsEscapes(t *testing.T) {
+	fake := projectFake(t)
+	fake.groups = json.RawMessage(`{"items":[{"keys":["\u001b[2Jok\u0007\b\u007f\u009b"],"count":1,"aggregate":{}}],"hasMore":false}`)
+	got := fake.run(t, "records", "list", "--app", "app-a-000", "--tenant", "tenant-a", "--entity", "entity-1", "--group-by", `{"path": ["f1"]}`)
+	want := "f1                       COUNT\n" +
+		`\x1b[2Jok\a\b\x7f\u009b` + "  1\n"
+	if got.exit != exitOK || got.stdout != want {
+		t.Fatalf("exit %d, printed %q, want %q", got.exit, got.stdout, want)
+	}
+}
+
 func TestRecordsListGroupByPrintsWhyItWasRefused(t *testing.T) {
 	for _, refused := range []struct {
 		name    string

@@ -842,8 +842,18 @@ func shownDescription(description *string, max int) string {
 	return oneLine(*description, max)
 }
 
+// oneLine is text on one line, cut to max characters, with any control character shown as its escape.
 func oneLine(text string, max int) string {
-	text = strings.Join(strings.Fields(text), " ")
+	var shown strings.Builder
+	for _, r := range strings.Join(strings.Fields(text), " ") {
+		if unicode.IsControl(r) {
+			quoted := strconv.QuoteRune(r)
+			shown.WriteString(quoted[1 : len(quoted)-1])
+		} else {
+			shown.WriteRune(r)
+		}
+	}
+	text = shown.String()
 	if runes := []rune(text); len(runes) > max {
 		return string(runes[:max-1]) + "…"
 	}

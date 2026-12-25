@@ -479,6 +479,25 @@ query RecordsAggregate(
   }
 }
 
+# @genqlient(for: "RecordGroupOrderInput.field", omitempty: true)
+query RecordsGroups(
+  $entityId: ID!
+  $page: PageInput!
+  # @genqlient(pointer: true)
+  $reference: RecordReferenceInput
+  $scope: RecordScope
+  $where: JSON
+  $by: [RecordGroupKeyInput!]!
+  $fields: [String!]
+  $limit: Int!
+  # @genqlient(pointer: true)
+  $orderBy: RecordGroupOrderInput
+) {
+  records(entityId: $entityId, page: $page, reference: $reference, scope: $scope, where: $where) {
+    groups(by: $by, fields: $fields, limit: $limit, orderBy: $orderBy)
+  }
+}
+
 mutation CreateRecord($input: CreateRecordInput!) {
   createRecord(input: $input) {
     ...RecordParts

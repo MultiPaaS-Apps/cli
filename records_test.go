@@ -489,6 +489,131 @@ func TestRecordsListAggregateRefusesEmpty(t *testing.T) {
 	}
 }
 
+const wantGroupOrderForms = "--order-by with --group-by takes key, count, sum:FIELD, min:FIELD or max:FIELD"
+
+func TestRecordsListGroupBySendsTheKeysTotalsOrderAndLimit(t *testing.T) {
+	fake := projectFake(t)
+	fake.groups = json.RawMessage(`{"items":[],"hasMore":false}`)
+	got := fake.run(t, "records", "list", "--app", "app-a-000", "--tenant", "tenant-a", "--entity", "entity-1",
+		"--where", `{"f1": {"gte": 2}}`, "--group-by", `{"path": ["ref", "f1"], "includeDeleted": true}`,
+		"--group-by", `{"path": ["createdAt"], "period": "MONTH", "timeZone": "America/Chicago"}`,
+		"--aggregate", "f2", "--aggregate", "updatedAt", "--order-by", "sum:f2:desc", "--limit", "5", "--json")
+	if got.exit != exitOK || len(fake.recordReads) != 1 || fake.recordReads[0].operation != "RecordsGroups" {
+		t.Fatalf("exit %d after reads %v: %s", got.exit, fake.recordReads, got.stdout)
+	}
+	sent := fake.recordReads[0].variables
+	wantBy := []any{
+		map[string]any{"path": []any{"ref", "f1"}, "includeDeleted": true},
+		map[string]any{"path": []any{"createdAt"}, "period": "MONTH", "timeZone": "America/Chicago"},
+	}
+	if !reflect.DeepEqual(sent["by"], wantBy) || !reflect.DeepEqual(sent["fields"], []any{"f2", "updatedAt"}) ||
+		!reflect.DeepEqual(sent["orderBy"], map[string]any{"by": "SUM", "field": "f2", "direction": "DESC"}) ||
+		sent["limit"] != 5.0 || !reflect.DeepEqual(sent["where"], map[string]any{"f1": map[string]any{"gte": 2.0}}) {
+		t.Fatalf("sent %v", sent)
+	}
+	if query := fake.recordReads[0].query; strings.Contains(query, "items") || strings.Contains(query, "totalCount") {
+		t.Fatalf("query %s", query)
+	}
+	for i, order := range []struct {
+		flag string
+		want map[string]any
+	}{
+		{"key", map[string]any{"by": "KEY", "direction": "ASC"}},
+		{"count:desc", map[string]any{"by": "COUNT", "direction": "DESC"}},
+		{"min:createdAt:asc", map[string]any{"by": "MIN", "field": "createdAt", "direction": "ASC"}},
+		{"max:f2", map[string]any{"by": "MAX", "field": "f2", "direction": "ASC"}},
+	} {
+		got := fake.run(t, "records", "list", "--app", "app-a-000", "--tenant", "tenant-a", "--entity", "entity-1",
+			"--group-by", `{"path": ["f1"]}`, "--order-by", order.flag, "--json")
+		if got.exit != exitOK {
+			t.Fatalf("%s: exit %d: %s", order.flag, got.exit, got.stdout)
+		}
+		if sent := fake.recordReads[i+1].variables["orderBy"]; !reflect.DeepEqual(sent, order.want) {
+			t.Fatalf("%s sent orderBy %v", order.flag, sent)
+		}
+	}
+}
+
+func TestRecordsListGroupByAsksFor100GroupsAndPrintsTheAnswerAsJSON(t *testing.T) {
+	fake := projectFake(t)
+	fake.groups = json.RawMessage(`{"items":[{"keys":["a"],"count":2,"aggregate":{}}],"hasMore":true}`)
+	got := fake.run(t, "records", "list", "--app", "app-a-000", "--tenant", "tenant-a", "--entity", "entity-1",
+		"--group-by", `{"path": ["f1"]}`, "--json")
+	if got.exit != exitOK || len(fake.recordReads) != 1 {
+		t.Fatalf("exit %d after reads %v: %s", got.exit, fake.recordReads, got.stdout)
+	}
+	sent := fake.recordReads[0].variables
+	if sent["limit"] != 100.0 || sent["orderBy"] != nil || sent["fields"] != nil {
+		t.Fatalf("sent %v", sent)
+	}
+	if compact(got.stdout) != string(fake.groups) {
+		t.Fatalf("printed %s", got.stdout)
+	}
+}
+
+func TestRecordsListGroupByPrintsATable(t *testing.T) {
+	fake := projectFake(t)
+	fake.groups = json.RawMessage(`{"items":[
+		{"keys":["a",{"start":"2026-01-01T06:00:00.000Z","end":"2026-02-01T06:00:00.000Z","date":"2026-01-01"}],"count":2,"aggregate":{"f2":{"sum":7,"min":2,"max":5}}},
+		{"keys":[null,null],"count":1,"aggregate":{"f2":{"sum":0,"min":null,"max":null}}},
+		{"keys":["",false],"count":3,"aggregate":{"f2":{"sum":1,"min":1,"max":1}}}],"hasMore":true}`)
+	args := []string{"records", "list", "--app", "app-a-000", "--tenant", "tenant-a", "--entity", "entity-1",
+		"--group-by", `{"path": ["ref", "f1"]}`, "--group-by", `{"path": ["createdAt"], "period": "MONTH", "timeZone": "America/Chicago"}`}
+	got := fake.run(t, args...)
+	want := "ref.f1  createdAt   COUNT  AGGREGATE\n" +
+		"a       2026-01-01  2      {\"f2\":{\"sum\":7,\"min\":2,\"max\":5}}\n" +
+		"null    null        1      {\"f2\":{\"sum\":0,\"min\":null,\"max\":null}}\n" +
+		"        false       3      {\"f2\":{\"sum\":1,\"min\":1,\"max\":1}}\n" +
+		"More groups were left out: raise --limit, 5000 at most, or narrow the records with --where.\n"
+	if got.exit != exitOK || got.stdout != want {
+		t.Fatalf("exit %d, printed %q", got.exit, got.stdout)
+	}
+	fake.groups = json.RawMessage(`{"items":[{"keys":[12],"count":1,"aggregate":{}}],"hasMore":false}`)
+	got = fake.run(t, args[:10]...)
+	if got.exit != exitOK || got.stdout != "ref.f1  COUNT\n12      1\n" {
+		t.Fatalf("exit %d, printed %q", got.exit, got.stdout)
+	}
+	fake.groups = json.RawMessage(`{"items":[{"keys":["x\t99","12 Main St\nApt 4"],"count":4,"aggregate":{}}],"hasMore":false}`)
+	got = fake.run(t, append(args[:8:8], "--group-by", `{"path": "f1"}`, "--group-by", `{"path": ["f2"]}`)...)
+	want = "f1    f2                COUNT\n" +
+		"x 99  12 Main St Apt 4  4\n"
+	if got.exit != exitOK || got.stdout != want {
+		t.Fatalf("exit %d, printed %q", got.exit, got.stdout)
+	}
+}
+
+func TestRecordsListGroupByPrintsWhyItWasRefused(t *testing.T) {
+	for _, refused := range []struct {
+		name    string
+		flags   []string
+		field   map[string]any
+		printed string
+	}{
+		{"an_unknown_time_zone",
+			[]string{"--group-by", `{"path": ["createdAt"], "period": "MONTH", "timeZone": "Mars/Base"}`},
+			map[string]any{"field": "by", "rule": "timeZone", "message": "Mars/Base is not an IANA time zone"},
+			"multipaas: validation failed for field: by (VALIDATION)\nby: Mars/Base is not an IANA time zone\n"},
+		{"a_time_zone_on_two_lines",
+			[]string{"--group-by", `{"path": ["createdAt"], "period": "MONTH", "timeZone": "Mars\tBase\nX"}`},
+			map[string]any{"field": "by", "rule": "timeZone", "message": "Mars\tBase\nX is not an IANA time zone"},
+			"multipaas: validation failed for field: by (VALIDATION)\nby: Mars Base X is not an IANA time zone\n"},
+		// The server's own message names the field as typed, so only the field's line is one line.
+		{"a_where_key_with_a_tab",
+			[]string{"--group-by", `{"path": ["f1"]}`, "--where", `{"a\tb": {"eq": 1}}`},
+			map[string]any{"field": "a\tb", "rule": "unknown", "message": "a\tb isn't a current field of this entity, or id, createdAt or updatedAt"},
+			"multipaas: validation failed for field: a\tb (VALIDATION)\na b: a b isn't a current field of this entity, or id, createdAt or updatedAt\n"},
+	} {
+		t.Run(refused.name, func(t *testing.T) {
+			fake := projectFake(t)
+			fake.refuseRecords = []map[string]any{refused.field}
+			got := fake.run(t, append([]string{"records", "list", "--app", "app-a-000", "--tenant", "tenant-a", "--entity", "entity-1"}, refused.flags...)...)
+			if got.exit != exitRefused || got.stderr != refused.printed {
+				t.Fatalf("exit %d, stderr %q, want %q", got.exit, got.stderr, refused.printed)
+			}
+		})
+	}
+}
+
 func TestRecordsListRefusesBadFlags(t *testing.T) {
 	fake := projectFake(t)
 	for _, refused := range []struct {
@@ -505,6 +630,20 @@ func TestRecordsListRefusesBadFlags(t *testing.T) {
 		{"where_empty", []string{"--where", ""}, "--where is empty"},
 		{"order_by_empty", []string{"--order-by", ""}, "--order-by is empty"},
 		{"count_with_empty_order_by", []string{"--count", "--order-by", ""}, "--order-by is empty"},
+		{"group_by_empty", []string{"--group-by", ""}, "--group-by is empty"},
+		{"group_by_array", []string{"--group-by", `[1]`}, "--group-by must be a JSON object"},
+		{"group_by_null", []string{"--group-by", `null`}, "--group-by must be a JSON object"},
+		{"group_by_unterminated", []string{"--group-by", `{`}, "--group-by must be a JSON object"},
+		{"group_by_second_bad", []string{"--group-by", `{"path": ["f1"]}`, "--group-by", `"f2"`}, "--group-by must be a JSON object"},
+		{"group_by_with_count", []string{"--group-by", `{"path": ["f1"]}`, "--count"}, "--group-by takes no --count"},
+		{"limit_without_group_by", []string{"--limit", "5"}, "--limit needs --group-by"},
+		{"group_order_field_alone", []string{"--group-by", `{"path": ["f1"]}`, "--order-by", "f1"}, wantGroupOrderForms},
+		{"group_order_no_field", []string{"--group-by", `{"path": ["f1"]}`, "--order-by", "sum"}, wantGroupOrderForms},
+		{"group_order_empty_field", []string{"--group-by", `{"path": ["f1"]}`, "--order-by", "min::desc"}, wantGroupOrderForms},
+		{"group_order_unknown_direction", []string{"--group-by", `{"path": ["f1"]}`, "--order-by", "key:sideways"}, wantGroupOrderForms},
+		{"group_order_field_for_count", []string{"--group-by", `{"path": ["f1"]}`, "--order-by", "count:f1"}, wantGroupOrderForms},
+		{"group_order_too_long", []string{"--group-by", `{"path": ["f1"]}`, "--order-by", "max:f1:asc:asc"}, wantGroupOrderForms},
+		{"group_order_empty", []string{"--group-by", `{"path": ["f1"]}`, "--order-by", ""}, "--order-by is empty: with --group-by"},
 	} {
 		t.Run(refused.name, func(t *testing.T) {
 			got := fake.run(t, append([]string{"records", "list", "--app", "app-a-000", "--tenant", "tenant-a", "--entity", "entity-1", "--json"}, refused.flags...)...)

@@ -731,6 +731,7 @@ input CreateOAuthClientInput {
 	name: String!
 	redirectUris: [String!]!
 	signInDays: Int
+	skipApproval: Boolean
 }
 input CreatePlatformRoleInput {
 	name: String!
@@ -1528,6 +1529,7 @@ type OAuthAuthorizationRequest {
 	clientHost: String
 	clientName: String!
 	environmentName: String
+	skipsApproval: Boolean!
 }
 type OAuthClient {
 	alwaysAllowChanges: Boolean!
@@ -1539,6 +1541,10 @@ type OAuthClient {
 	How many days a sign-in through the client lasts, from 1 to 365, counted from the sign-in. Refreshing never extends it.
 	"""
 	signInDays: Int!
+	"""
+	Whether a sign-in that returns to one of the client's approved web addresses goes straight back, with no approval page. One that returns to the user's own computer still asks.
+	"""
+	skipApproval: Boolean!
 }
 type OAuthRedirect implements Receipt {
 	_receipt: Boolean!
@@ -2736,6 +2742,7 @@ input UpdateOAuthClientInput {
 	name: String!
 	redirectUris: [String!]!
 	signInDays: Int
+	skipApproval: Boolean
 }
 input UpdatePlatformRoleInput {
 	id: ID!

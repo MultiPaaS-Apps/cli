@@ -1260,6 +1260,7 @@ type Mutation {
 	addDataImportFile(input: AddDataImportFileInput!): DataImportFileUpload!
 	addFeedbackNote(id: ID!, note: String!): OperatorFeedback!
 	addMember(input: AddMemberInput!): TenantMember!
+	addMyFeedbackNote(id: ID!, note: String!): Feedback!
 	addPlatformGroupMember(groupId: ID!, userId: ID!): PlatformGroupMember!
 	allowDeployerSitePublishing(applicationId: ID!, deployerId: ID!, environmentId: ID!): Environment!
 	approveOAuthAuthorization(input: ApproveOAuthAuthorizationInput!): OAuthRedirect!

@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.34.0](https://github.com/MultiPaaS-Apps/cli/compare/v1.33.0...v1.34.0) (2026-12-25)
+
+
+### Features
+
+* [MP-560] group and total records in records list ([#236](https://github.com/MultiPaaS-Apps/cli/issues/236)) ([f075632](https://github.com/MultiPaaS-Apps/cli/commit/f075632bcc3af5725581026988573c8dc4d97a80))
+
+
+### Bug Fixes
+
+* update the webapp-api schema ([#234](https://github.com/MultiPaaS-Apps/cli/issues/234)) ([27261ac](https://github.com/MultiPaaS-Apps/cli/commit/27261ac5f9877101a1b2cb73701a9e300102b9b9))
+
 ## [1.33.0](https://github.com/MultiPaaS-Apps/cli/compare/v1.32.0...v1.33.0) (2026-12-25)
 
 

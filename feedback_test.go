@@ -3,6 +3,7 @@ package main
 import (
 	"maps"
 	"os"
+	"path/filepath"
 	"reflect"
 	"regexp"
 	"strings"
@@ -285,6 +286,128 @@ func TestFeedbackShowUnknownIsNotFound(t *testing.T) {
 	assertFailure(t, fake.run(t, "feedback", "show", "--id", "feedback-9", "--json"), exitRefused, "NOT_FOUND")
 }
 
+func TestFeedbackShowSaysWhoWroteEachNote(t *testing.T) {
+	fake := projectFake(t)
+	fake.feedback = append(fake.feedback, seededFeedback("feedback-1", map[string]any{"status": "planned", "history": []map[string]any{
+		feedbackEntry("received", true, "builder", nil),
+		feedbackEntry("received", false, "multipaas", "Does every file fail?"),
+		feedbackEntry("received", false, "builder", "Only the big ones.\nOver 5 MB."),
+		feedbackEntry("planned", true, "multipaas", "Thanks"),
+	}}))
+
+	human := fake.run(t, "feedback", "show", "--id", "feedback-1")
+	if human.exit != exitOK {
+		t.Fatalf("exit %d: %s", human.exit, human.stderr)
+	}
+	at := "2026-10-11T00:00:00.000Z"
+	wantTable := "STATUS               CHANGED                   NOTE\n" +
+		"received             " + at + "  \n" +
+		"note from MultiPaaS  " + at + "  Does every file fail?\n" +
+		"note from you        " + at + "  Only the big ones. Over 5 MB.\n" +
+		"planned              " + at + "  Thanks\n"
+	if !strings.HasSuffix(human.stdout, "\n\n"+wantTable) {
+		t.Fatalf("printed:\n%s\nwant it to end:\n%s", human.stdout, wantTable)
+	}
+
+	got := fake.run(t, "feedback", "show", "--id", "feedback-1", "--json")
+	var shown struct {
+		Feedback struct{ History []map[string]any }
+	}
+	decode(t, got.stdout, &shown)
+	want := []map[string]any{
+		feedbackEntry("received", true, "builder", nil),
+		feedbackEntry("received", false, "multipaas", "Does every file fail?"),
+		feedbackEntry("received", false, "builder", "Only the big ones.\nOver 5 MB."),
+		feedbackEntry("planned", true, "multipaas", "Thanks"),
+	}
+	if !reflect.DeepEqual(shown.Feedback.History, want) {
+		t.Fatalf("history %v, want %v", shown.Feedback.History, want)
+	}
+}
+
+func TestFeedbackNoteAddsANoteAndKeepsTheStatus(t *testing.T) {
+	fake := projectFake(t)
+	fake.feedback = append(fake.feedback, seededFeedback("feedback-1", map[string]any{"status": "fixed"}))
+
+	got := fake.run(t, "feedback", "note", "--id", "feedback-1", "--note", "Only the big ones.", "--json")
+	if got.exit != exitOK {
+		t.Fatalf("exit %d: %s", got.exit, got.stdout)
+	}
+	if want := []map[string]any{{"id": "feedback-1", "note": "Only the big ones."}}; !reflect.DeepEqual(fake.mutations, want) {
+		t.Fatalf("sent %v, want %v", fake.mutations, want)
+	}
+	if last := fake.scopes[len(fake.scopes)-1]; last != "" {
+		t.Fatalf("scope %q", last)
+	}
+	shown := fake.run(t, "feedback", "show", "--id", "feedback-1", "--json")
+	if got.stdout != shown.stdout {
+		t.Fatalf("note printed %s\nshow printed %s", got.stdout, shown.stdout)
+	}
+	var printed struct {
+		Feedback struct {
+			Status  string
+			History []map[string]any
+		}
+	}
+	decode(t, got.stdout, &printed)
+	want := []map[string]any{feedbackEntry("received", true, "builder", nil), feedbackEntry("fixed", false, "builder", "Only the big ones.")}
+	if printed.Feedback.Status != "fixed" || !reflect.DeepEqual(printed.Feedback.History, want) {
+		t.Fatalf("printed %s", got.stdout)
+	}
+}
+
+func TestFeedbackNoteReadsTheNoteFromStdinOrAFile(t *testing.T) {
+	fake := projectFake(t)
+	fake.feedback = append(fake.feedback, seededFeedback("feedback-1", nil))
+	file := filepath.Join(t.TempDir(), "note.txt")
+	if err := os.WriteFile(file, []byte("from a file\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	for _, given := range []struct{ path, want string }{{"-", "line one\nline two\n"}, {file, "from a file\n"}} {
+		fake.mutations = nil
+		got := fake.runWithStdin(t, "line one\nline two\n", "feedback", "note", "--id", "feedback-1", "--note-file", given.path)
+		if got.exit != exitOK || got.stdout != "Added a note to feedback-1\n" {
+			t.Fatalf("%s: exit %d: %q %s", given.path, got.exit, got.stdout, got.stderr)
+		}
+		if want := []map[string]any{{"id": "feedback-1", "note": given.want}}; !reflect.DeepEqual(fake.mutations, want) {
+			t.Fatalf("%s: sent %v, want %v", given.path, fake.mutations, want)
+		}
+	}
+}
+
+func TestFeedbackNoteRefusalsSayWhy(t *testing.T) {
+	fake := projectFake(t)
+	fake.feedback = append(fake.feedback, seededFeedback("feedback-1", nil))
+
+	for _, refused := range []struct{ id, note, want string }{
+		{"feedback-1", " ", "multipaas: validation failed for field: note (VALIDATION)\nnote: Note must not be blank\n"},
+		{"feedback-1", "too-long", "multipaas: validation failed for field: note (VALIDATION)\nnote: Note must be at most 2000 characters\n"},
+		{"feedback-1", "throttle", "multipaas: You've sent a lot of feedback in the last hour. Try again later. (RATE_LIMITED)\n"},
+		{"feedback-9", "N", "multipaas: Feedback not found (NOT_FOUND)\n"},
+	} {
+		got := fake.run(t, "feedback", "note", "--id", refused.id, "--note", refused.note)
+		if got.exit != exitRefused || got.stdout != "" || got.stderr != refused.want {
+			t.Fatalf("%s %q: exit %d: %q, want %q", refused.id, refused.note, got.exit, got.stderr, refused.want)
+		}
+	}
+}
+
+func TestFeedbackNoteNeedsAnIDAndOneNote(t *testing.T) {
+	fake := projectFake(t)
+
+	for _, args := range [][]string{
+		{"--note", "N"},
+		{"--id", "feedback-1"},
+		{"--id", "feedback-1", "--note", "N", "--note-file", "-"},
+	} {
+		assertFailure(t, fake.run(t, append([]string{"feedback", "note", "--json"}, args...)...), exitRefused, "CLI_ERROR")
+	}
+	if len(fake.mutations) != 0 {
+		t.Fatalf("sent %v", fake.mutations)
+	}
+}
+
 func TestFeedbackSettingsDefaultsOff(t *testing.T) {
 	fake := projectFake(t)
 
@@ -333,6 +456,7 @@ func seededFeedback(id string, overrides map[string]any) map[string]any {
 		"id": id, "kind": "feature", "status": "received", "summary": nil, "details": "D", "source": "web", "cliVersion": nil, "apiVersion": nil,
 		"platformVersion": nil, "application": nil, "client": nil, "sentFromRemovedScope": false,
 		"createdAt": "2026-10-11T00:00:00.000Z", "updatedAt": "2026-10-11T00:00:00.000Z",
+		"history": []map[string]any{feedbackEntry("received", true, "builder", nil)},
 	}
 	maps.Copy(report, overrides)
 	return report

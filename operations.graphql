@@ -899,6 +899,18 @@ fragment FeedbackParts on Feedback {
   updatedAt
 }
 
+fragment FeedbackReportParts on Feedback {
+  ...FeedbackParts
+  history {
+    status
+    statusChanged
+    from
+    # @genqlient(pointer: true)
+    note
+    changedAt
+  }
+}
+
 mutation SubmitFeedback($input: SubmitFeedbackInput!) {
   submitFeedback(input: $input) {
     ...FeedbackParts
@@ -931,13 +943,13 @@ mutation SetFeedbackSetting($autoSend: Boolean!) {
 query MyFeedbackReport($id: ID!) {
   # @genqlient(pointer: true)
   myFeedbackReport(id: $id) {
-    ...FeedbackParts
-    history {
-      status
-      # @genqlient(pointer: true)
-      note
-      changedAt
-    }
+    ...FeedbackReportParts
+  }
+}
+
+mutation AddMyFeedbackNote($id: ID!, $note: String!) {
+  addMyFeedbackNote(id: $id, note: $note) {
+    ...FeedbackReportParts
   }
 }
 

@@ -695,9 +695,9 @@ func (f *fakeMultiPaaS) answer(w http.ResponseWriter, operation, scope string, v
 			writeData(w, map[string]any{"myFeedbackReport": nil})
 			return
 		}
-		report := maps.Clone(f.feedback[i])
-		report["history"] = []map[string]any{{"status": "received", "note": nil, "changedAt": "2026-10-11T00:00:00.000Z"}}
-		writeData(w, map[string]any{"myFeedbackReport": report})
+		writeData(w, map[string]any{"myFeedbackReport": f.feedback[i]})
+	case "AddMyFeedbackNote":
+		f.addMyFeedbackNote(w, variables)
 	default:
 		http.Error(w, "unknown operation "+operation, http.StatusBadRequest)
 	}
@@ -1759,9 +1759,44 @@ func (f *fakeMultiPaaS) submitFeedback(w http.ResponseWriter, parts []string, va
 		"summary": summary, "details": details, "source": source, "cliVersion": f.cliVersion, "apiVersion": input["apiVersion"],
 		"platformVersion": "1.0.0", "application": application, "client": client, "sentFromRemovedScope": false,
 		"createdAt": "2026-10-11T00:00:00.000Z", "updatedAt": "2026-10-11T00:00:00.000Z",
+		"history": []map[string]any{feedbackEntry("received", true, "builder", nil)},
 	}
 	f.feedback = append(f.feedback, report)
 	writeData(w, map[string]any{"submitFeedback": report})
+}
+
+// addMyFeedbackNote adds a note to a report as the server does: a blank note and "too-long" are refused as
+// VALIDATION, "throttle" as RATE_LIMITED, and an id that isn't one of the user's reports as NOT_FOUND.
+func (f *fakeMultiPaaS) addMyFeedbackNote(w http.ResponseWriter, variables map[string]any) {
+	f.mutations = append(f.mutations, variables)
+	note, _ := variables["note"].(string)
+	note = strings.TrimSpace(note)
+	switch note {
+	case "":
+		graphQLValidation(w, "validation failed for field: note", []map[string]any{{"field": "note", "rule": "required", "message": "Note must not be blank"}})
+		return
+	case "too-long":
+		graphQLValidation(w, "validation failed for field: note", []map[string]any{{"field": "note", "rule": "maxLength", "message": "Note must be at most 2000 characters"}})
+		return
+	case "throttle":
+		graphQLRefusal(w, "RATE_LIMITED", "You've sent a lot of feedback in the last hour. Try again later.")
+		return
+	}
+	i := slices.IndexFunc(f.feedback, func(r map[string]any) bool { return r["id"] == variables["id"] })
+	if i < 0 {
+		graphQLRefusal(w, "NOT_FOUND", "Feedback not found")
+		return
+	}
+	report := f.feedback[i]
+	history, _ := report["history"].([]map[string]any)
+	status, _ := report["status"].(string)
+	report["history"] = append(history, feedbackEntry(status, false, "builder", note))
+	writeData(w, map[string]any{"addMyFeedbackNote": report})
+}
+
+// feedbackEntry is one entry of a report's history.
+func feedbackEntry(status string, statusChanged bool, from string, note any) map[string]any {
+	return map[string]any{"status": status, "statusChanged": statusChanged, "from": from, "note": note, "changedAt": "2026-10-11T00:00:00.000Z"}
 }
 
 // clientName is the name of client id, as apps list shows it.

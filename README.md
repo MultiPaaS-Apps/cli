@@ -71,6 +71,7 @@ multipaas envs redirect-uris list --app <app id> --env <env id>
 multipaas feedback send --kind bug|feature [--summary S] (--details D | --details-file F) [--app APP_ID | --general]
 multipaas feedback list
 multipaas feedback show --id ID
+multipaas feedback note --id ID (--note N | --note-file F)
 multipaas feedback settings [--auto-send on|off]
 multipaas logout
 multipaas api --query '{ me { email } }'                  # any GraphQL, as you
@@ -90,7 +91,7 @@ In a directory with `multipaas.json`, `--app` and `--tenant` default to its `app
 
 `site deploy|status|remove` publish a directory of static files at an environment's site URL; see [Sites](#sites).
 
-`feedback send|list|show|settings` report a bug or feature request to MultiPaaS and follow the status of your reports; see [Feedback](#feedback).
+`feedback send|list|show|note|settings` report a bug or feature request to MultiPaaS, follow the status of your reports and add notes to them; see [Feedback](#feedback).
 
 Every command takes `--json`, which prints exactly one JSON document on stdout, and `--profile` (see [Profiles](#profiles)).
 
@@ -272,7 +273,15 @@ neither the application nor your client. `--general` sends no scope, so it works
 application is no longer yours to reach.
 
 `feedback list` prints your reports, newest first, with their status. `feedback show --id ID` prints one with
-its status history. With `--json` they print `[{...}]` and `{"feedback": {...}}`; an id that isn't yours is `NOT_FOUND`.
+its history: each status it was given, with any note that came with it, and each note added on its own, marked
+`note from you` or `note from MultiPaaS`. With `--json` they print `[{...}]` and `{"feedback": {...}}`; an id that isn't
+yours is `NOT_FOUND`. In the JSON, a history entry with `statusChanged` false is a note, and `from` says who wrote it:
+`builder` or `multipaas`.
+
+`feedback note --id ID` adds a note to one of your reports, whatever its status, and leaves the status as it is. The
+note comes from `--note`, or from a file with `--note-file F`, or from standard input with `--note-file -`. It can be at
+most 2,000 characters, and you can add 20 an hour. With `--json` it prints what `feedback show --json` prints. If it
+fails without saying why the note was refused, check `feedback show` before trying again: the note may have been added.
 
 `feedback settings` prints whether Claude may send your feedback without asking first, and `feedback settings --auto-send on`
 (or `off`) changes it. It starts off.

@@ -1263,7 +1263,7 @@ func (f *fakeMultiPaaS) manageOAuth(w http.ResponseWriter, operation string, par
 	case "OAuthClients":
 		writeData(w, map[string]any{"oauthClients": append([]map[string]any{}, f.oauthClients...)})
 	case "CreateOAuthClient":
-		created := map[string]any{"id": fmt.Sprintf("oauth-client-%d", len(f.oauthClients)+1), "name": input["name"], "redirectUris": input["redirectUris"], "alwaysAllowChanges": input["alwaysAllowChanges"] == true, "signInDays": cmp.Or(input["signInDays"], any(7)), "createdAt": "2026-10-11T00:00:00.000Z"}
+		created := map[string]any{"id": fmt.Sprintf("oauth-client-%d", len(f.oauthClients)+1), "name": input["name"], "redirectUris": input["redirectUris"], "alwaysAllowChanges": input["alwaysAllowChanges"] == true, "skipApproval": input["skipApproval"] == true, "signInDays": cmp.Or(input["signInDays"], any(7)), "createdAt": "2026-10-11T00:00:00.000Z"}
 		f.oauthClients = append(f.oauthClients, created)
 		writeData(w, map[string]any{"createOAuthClient": created})
 	case "UpdateOAuthClient":
@@ -1276,6 +1276,9 @@ func (f *fakeMultiPaaS) manageOAuth(w http.ResponseWriter, operation string, par
 		updated["name"], updated["redirectUris"] = input["name"], input["redirectUris"]
 		if v, ok := input["alwaysAllowChanges"]; ok {
 			updated["alwaysAllowChanges"] = v
+		}
+		if v, ok := input["skipApproval"]; ok {
+			updated["skipApproval"] = v
 		}
 		if v, ok := input["signInDays"]; ok {
 			updated["signInDays"] = v

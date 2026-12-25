@@ -3,6 +3,7 @@ package main
 import (
 	"os"
 	"reflect"
+	"regexp"
 	"strings"
 	"testing"
 )
@@ -173,5 +174,70 @@ func TestOAuthClientHumanOutputShowsAlwaysAllowChanges(t *testing.T) {
 	updated := fake.run(t, "oauth-client", "update", "--app", "app-a-000", "--id", "oauth-client-1", "--name", "Web app")
 	if updated.exit != exitOK || !strings.Contains(updated.stdout, "always allows changes") {
 		t.Fatalf("update exit %d: %s", updated.exit, updated.stdout)
+	}
+}
+
+func TestOAuthClientCreateSkipApprovalSendsItAndShowsIt(t *testing.T) {
+	fake := projectFake(t)
+	got := fake.run(t, "oauth-client", "create", "--app", "app-a-000", "--name", "Web", "--redirect-uri", "https://app.example.com/callback",
+		"--skip-approval", "--json")
+	if got.exit != exitOK {
+		t.Fatalf("exit %d: %s", got.exit, got.stdout)
+	}
+	want := map[string]any{"input": map[string]any{"name": "Web", "redirectUris": []any{"https://app.example.com/callback"}, "skipApproval": true}}
+	if !reflect.DeepEqual(fake.mutations[0], want) {
+		t.Fatalf("sent %v, want %v", fake.mutations[0], want)
+	}
+	if !strings.Contains(got.stdout, `"skipApproval": true`) {
+		t.Fatalf("--json output does not show skipApproval on: %s", got.stdout)
+	}
+}
+
+func TestOAuthClientUpdateSkipApprovalFalseTurnsItOffAndKeepsTheRest(t *testing.T) {
+	fake := projectFake(t)
+	fake.oauthClients = []map[string]any{{"id": "oauth-client-1", "name": "Web", "redirectUris": []any{"https://app.example.com/callback"}, "alwaysAllowChanges": true, "skipApproval": true, "createdAt": "x"}}
+	got := fake.run(t, "oauth-client", "update", "--app", "app-a-000", "--id", "oauth-client-1", "--skip-approval=false", "--json")
+	if got.exit != exitOK {
+		t.Fatalf("exit %d: %s", got.exit, got.stdout)
+	}
+	want := map[string]any{"input": map[string]any{"id": "oauth-client-1", "name": "Web", "redirectUris": []any{"https://app.example.com/callback"}, "skipApproval": false}}
+	if !reflect.DeepEqual(fake.mutations[0], want) {
+		t.Fatalf("sent %v, want %v", fake.mutations[0], want)
+	}
+}
+
+func TestOAuthClientUpdateWithoutTheFlagSendsNoSkipApproval(t *testing.T) {
+	fake := projectFake(t)
+	fake.oauthClients = []map[string]any{{"id": "oauth-client-1", "name": "Web", "redirectUris": []any{"https://app.example.com/callback"}, "alwaysAllowChanges": true, "skipApproval": true, "createdAt": "x"}}
+	got := fake.run(t, "oauth-client", "update", "--app", "app-a-000", "--id", "oauth-client-1", "--name", "Web app", "--json")
+	if got.exit != exitOK {
+		t.Fatalf("exit %d: %s", got.exit, got.stdout)
+	}
+	want := map[string]any{"input": map[string]any{"id": "oauth-client-1", "name": "Web app", "redirectUris": []any{"https://app.example.com/callback"}}}
+	if !reflect.DeepEqual(fake.mutations[0], want) {
+		t.Fatalf("sent %v, want %v", fake.mutations[0], want)
+	}
+}
+
+func TestOAuthClientHumanOutputShowsSkipApproval(t *testing.T) {
+	fake := projectFake(t)
+	fake.oauthClients = []map[string]any{
+		{"id": "oauth-client-1", "name": "Web", "redirectUris": []any{"https://app.example.com/callback"}, "alwaysAllowChanges": true, "skipApproval": true, "signInDays": 7, "createdAt": "x"},
+		{"id": "oauth-client-2", "name": "Tool", "redirectUris": []any{"https://tool.example.com/callback"}, "alwaysAllowChanges": true, "skipApproval": false, "signInDays": 7, "createdAt": "x"},
+	}
+	listed := fake.run(t, "oauth-client", "list", "--app", "app-a-000")
+	if listed.exit != exitOK || !regexp.MustCompile(`ALWAYS ALLOW CHANGES +SKIP APPROVAL`).MatchString(listed.stdout) ||
+		!regexp.MustCompile(`oauth-client-1 +true +true +7`).MatchString(listed.stdout) ||
+		!regexp.MustCompile(`oauth-client-2 +true +false +7`).MatchString(listed.stdout) {
+		t.Fatalf("list exit %d: %s", listed.exit, listed.stdout)
+	}
+	line := "skips approval: people go straight back to your app, after picking an app-tenant if they have more than one; a sign-in that returns to their own computer, such as localhost, still asks for approval\n"
+	kept := fake.run(t, "oauth-client", "update", "--app", "app-a-000", "--id", "oauth-client-2", "--name", "Tool two")
+	if kept.exit != exitOK || strings.Contains(kept.stdout, "skips approval") {
+		t.Fatalf("update of a client that asks, exit %d: %s", kept.exit, kept.stdout)
+	}
+	turnedOn := fake.run(t, "oauth-client", "update", "--app", "app-a-000", "--id", "oauth-client-2", "--skip-approval")
+	if turnedOn.exit != exitOK || !strings.Contains(turnedOn.stdout, line) {
+		t.Fatalf("update --skip-approval exit %d: %s", turnedOn.exit, turnedOn.stdout)
 	}
 }

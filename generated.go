@@ -2701,6 +2701,11 @@ func (v *CreateOAuthClientCreateOAuthClient) GetAlwaysAllowChanges() bool {
 	return v.OAuthClientParts.AlwaysAllowChanges
 }
 
+// GetSkipApproval returns CreateOAuthClientCreateOAuthClient.SkipApproval, and is useful for accessing the field via an interface.
+func (v *CreateOAuthClientCreateOAuthClient) GetSkipApproval() bool {
+	return v.OAuthClientParts.SkipApproval
+}
+
 // GetSignInDays returns CreateOAuthClientCreateOAuthClient.SignInDays, and is useful for accessing the field via an interface.
 func (v *CreateOAuthClientCreateOAuthClient) GetSignInDays() int {
 	return v.OAuthClientParts.SignInDays
@@ -2745,6 +2750,8 @@ type __premarshalCreateOAuthClientCreateOAuthClient struct {
 
 	AlwaysAllowChanges bool `json:"alwaysAllowChanges"`
 
+	SkipApproval bool `json:"skipApproval"`
+
 	SignInDays int `json:"signInDays"`
 
 	CreatedAt string `json:"createdAt"`
@@ -2765,6 +2772,7 @@ func (v *CreateOAuthClientCreateOAuthClient) __premarshalJSON() (*__premarshalCr
 	retval.Name = v.OAuthClientParts.Name
 	retval.RedirectUris = v.OAuthClientParts.RedirectUris
 	retval.AlwaysAllowChanges = v.OAuthClientParts.AlwaysAllowChanges
+	retval.SkipApproval = v.OAuthClientParts.SkipApproval
 	retval.SignInDays = v.OAuthClientParts.SignInDays
 	retval.CreatedAt = v.OAuthClientParts.CreatedAt
 	return &retval, nil
@@ -2775,6 +2783,7 @@ type CreateOAuthClientInput struct {
 	Name               string   `json:"name"`
 	RedirectUris       []string `json:"redirectUris"`
 	SignInDays         *int     `json:"signInDays,omitempty"`
+	SkipApproval       *bool    `json:"skipApproval,omitempty"`
 }
 
 // GetAlwaysAllowChanges returns CreateOAuthClientInput.AlwaysAllowChanges, and is useful for accessing the field via an interface.
@@ -2788,6 +2797,9 @@ func (v *CreateOAuthClientInput) GetRedirectUris() []string { return v.RedirectU
 
 // GetSignInDays returns CreateOAuthClientInput.SignInDays, and is useful for accessing the field via an interface.
 func (v *CreateOAuthClientInput) GetSignInDays() *int { return v.SignInDays }
+
+// GetSkipApproval returns CreateOAuthClientInput.SkipApproval, and is useful for accessing the field via an interface.
+func (v *CreateOAuthClientInput) GetSkipApproval() *bool { return v.SkipApproval }
 
 // CreateOAuthClientResponse is returned by CreateOAuthClient on success.
 type CreateOAuthClientResponse struct {
@@ -7109,6 +7121,8 @@ type OAuthClientParts struct {
 	Name               string   `json:"name"`
 	RedirectUris       []string `json:"redirectUris"`
 	AlwaysAllowChanges bool     `json:"alwaysAllowChanges"`
+	// Whether a sign-in that returns to one of the client's approved web addresses goes straight back, with no approval page. One that returns to the user's own computer still asks.
+	SkipApproval bool `json:"skipApproval"`
 	// How many days a sign-in through the client lasts, from 1 to 365, counted from the sign-in. Refreshing never extends it.
 	SignInDays int    `json:"signInDays"`
 	CreatedAt  string `json:"createdAt"`
@@ -7125,6 +7139,9 @@ func (v *OAuthClientParts) GetRedirectUris() []string { return v.RedirectUris }
 
 // GetAlwaysAllowChanges returns OAuthClientParts.AlwaysAllowChanges, and is useful for accessing the field via an interface.
 func (v *OAuthClientParts) GetAlwaysAllowChanges() bool { return v.AlwaysAllowChanges }
+
+// GetSkipApproval returns OAuthClientParts.SkipApproval, and is useful for accessing the field via an interface.
+func (v *OAuthClientParts) GetSkipApproval() bool { return v.SkipApproval }
 
 // GetSignInDays returns OAuthClientParts.SignInDays, and is useful for accessing the field via an interface.
 func (v *OAuthClientParts) GetSignInDays() int { return v.SignInDays }
@@ -7151,6 +7168,11 @@ func (v *OAuthClientsOauthClientsOAuthClient) GetRedirectUris() []string {
 // GetAlwaysAllowChanges returns OAuthClientsOauthClientsOAuthClient.AlwaysAllowChanges, and is useful for accessing the field via an interface.
 func (v *OAuthClientsOauthClientsOAuthClient) GetAlwaysAllowChanges() bool {
 	return v.OAuthClientParts.AlwaysAllowChanges
+}
+
+// GetSkipApproval returns OAuthClientsOauthClientsOAuthClient.SkipApproval, and is useful for accessing the field via an interface.
+func (v *OAuthClientsOauthClientsOAuthClient) GetSkipApproval() bool {
+	return v.OAuthClientParts.SkipApproval
 }
 
 // GetSignInDays returns OAuthClientsOauthClientsOAuthClient.SignInDays, and is useful for accessing the field via an interface.
@@ -7197,6 +7219,8 @@ type __premarshalOAuthClientsOauthClientsOAuthClient struct {
 
 	AlwaysAllowChanges bool `json:"alwaysAllowChanges"`
 
+	SkipApproval bool `json:"skipApproval"`
+
 	SignInDays int `json:"signInDays"`
 
 	CreatedAt string `json:"createdAt"`
@@ -7217,6 +7241,7 @@ func (v *OAuthClientsOauthClientsOAuthClient) __premarshalJSON() (*__premarshalO
 	retval.Name = v.OAuthClientParts.Name
 	retval.RedirectUris = v.OAuthClientParts.RedirectUris
 	retval.AlwaysAllowChanges = v.OAuthClientParts.AlwaysAllowChanges
+	retval.SkipApproval = v.OAuthClientParts.SkipApproval
 	retval.SignInDays = v.OAuthClientParts.SignInDays
 	retval.CreatedAt = v.OAuthClientParts.CreatedAt
 	return &retval, nil
@@ -11355,6 +11380,7 @@ type UpdateOAuthClientInput struct {
 	Name               string   `json:"name"`
 	RedirectUris       []string `json:"redirectUris"`
 	SignInDays         *int     `json:"signInDays,omitempty"`
+	SkipApproval       *bool    `json:"skipApproval,omitempty"`
 }
 
 // GetAlwaysAllowChanges returns UpdateOAuthClientInput.AlwaysAllowChanges, and is useful for accessing the field via an interface.
@@ -11371,6 +11397,9 @@ func (v *UpdateOAuthClientInput) GetRedirectUris() []string { return v.RedirectU
 
 // GetSignInDays returns UpdateOAuthClientInput.SignInDays, and is useful for accessing the field via an interface.
 func (v *UpdateOAuthClientInput) GetSignInDays() *int { return v.SignInDays }
+
+// GetSkipApproval returns UpdateOAuthClientInput.SkipApproval, and is useful for accessing the field via an interface.
+func (v *UpdateOAuthClientInput) GetSkipApproval() *bool { return v.SkipApproval }
 
 // UpdateOAuthClientResponse is returned by UpdateOAuthClient on success.
 type UpdateOAuthClientResponse struct {
@@ -11401,6 +11430,11 @@ func (v *UpdateOAuthClientUpdateOAuthClient) GetRedirectUris() []string {
 // GetAlwaysAllowChanges returns UpdateOAuthClientUpdateOAuthClient.AlwaysAllowChanges, and is useful for accessing the field via an interface.
 func (v *UpdateOAuthClientUpdateOAuthClient) GetAlwaysAllowChanges() bool {
 	return v.OAuthClientParts.AlwaysAllowChanges
+}
+
+// GetSkipApproval returns UpdateOAuthClientUpdateOAuthClient.SkipApproval, and is useful for accessing the field via an interface.
+func (v *UpdateOAuthClientUpdateOAuthClient) GetSkipApproval() bool {
+	return v.OAuthClientParts.SkipApproval
 }
 
 // GetSignInDays returns UpdateOAuthClientUpdateOAuthClient.SignInDays, and is useful for accessing the field via an interface.
@@ -11447,6 +11481,8 @@ type __premarshalUpdateOAuthClientUpdateOAuthClient struct {
 
 	AlwaysAllowChanges bool `json:"alwaysAllowChanges"`
 
+	SkipApproval bool `json:"skipApproval"`
+
 	SignInDays int `json:"signInDays"`
 
 	CreatedAt string `json:"createdAt"`
@@ -11467,6 +11503,7 @@ func (v *UpdateOAuthClientUpdateOAuthClient) __premarshalJSON() (*__premarshalUp
 	retval.Name = v.OAuthClientParts.Name
 	retval.RedirectUris = v.OAuthClientParts.RedirectUris
 	retval.AlwaysAllowChanges = v.OAuthClientParts.AlwaysAllowChanges
+	retval.SkipApproval = v.OAuthClientParts.SkipApproval
 	retval.SignInDays = v.OAuthClientParts.SignInDays
 	retval.CreatedAt = v.OAuthClientParts.CreatedAt
 	return &retval, nil
@@ -14066,6 +14103,7 @@ fragment OAuthClientParts on OAuthClient {
 	name
 	redirectUris
 	alwaysAllowChanges
+	skipApproval
 	signInDays
 	createdAt
 }
@@ -15931,6 +15969,7 @@ fragment OAuthClientParts on OAuthClient {
 	name
 	redirectUris
 	alwaysAllowChanges
+	skipApproval
 	signInDays
 	createdAt
 }
@@ -18044,6 +18083,7 @@ fragment OAuthClientParts on OAuthClient {
 	name
 	redirectUris
 	alwaysAllowChanges
+	skipApproval
 	signInDays
 	createdAt
 }

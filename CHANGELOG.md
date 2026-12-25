@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.35.0](https://github.com/MultiPaaS-Apps/cli/compare/v1.34.0...v1.35.0) (2026-12-25)
+
+
+### Features
+
+* [MP-570] add notes to your feedback reports from the CLI ([#242](https://github.com/MultiPaaS-Apps/cli/issues/242)) ([6d86a32](https://github.com/MultiPaaS-Apps/cli/commit/6d86a326d32d68434f8e2594db182830a0918255))
+
+
+### Bug Fixes
+
+* update the webapp-api schema ([#238](https://github.com/MultiPaaS-Apps/cli/issues/238)) ([06b8194](https://github.com/MultiPaaS-Apps/cli/commit/06b8194f04f452006b86656153f10b659bb7235c))
+* update the webapp-api schema ([#240](https://github.com/MultiPaaS-Apps/cli/issues/240)) ([fe59de9](https://github.com/MultiPaaS-Apps/cli/commit/fe59de9cb2ee7eb8abda3eb290ed049fd8650927))
+* update the webapp-api schema ([#243](https://github.com/MultiPaaS-Apps/cli/issues/243)) ([b66a24f](https://github.com/MultiPaaS-Apps/cli/commit/b66a24f632ff214e70bf1981f194ae8811b7618c))
+
 ## [1.34.0](https://github.com/MultiPaaS-Apps/cli/compare/v1.33.0...v1.34.0) (2026-12-25)
 
 

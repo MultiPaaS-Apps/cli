@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.36.0](https://github.com/MultiPaaS-Apps/cli/compare/v1.35.1...v1.36.0) (2026-12-26)
+
+
+### Features
+
+* [MP-468] print an action's schedule, next run and role in actions show ([#248](https://github.com/MultiPaaS-Apps/cli/issues/248)) ([2eb61e8](https://github.com/MultiPaaS-Apps/cli/commit/2eb61e84307b0f3a63781361fc2f2e49596c687f))
+
 ## [1.35.1](https://github.com/MultiPaaS-Apps/cli/compare/v1.35.0...v1.35.1) (2026-12-26)
 
 

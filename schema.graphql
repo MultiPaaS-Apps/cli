@@ -89,8 +89,8 @@ type AccountUsage {
 	"""
 	Action runs started per bucket.
 	"""
-	actionRunSeries: [UsagePoint!]!
-	actionRuns: ActionRunUsage!
+	actionRunSeries: [UsagePoint!]! @deprecated(reason: "Plans limit record changes instead.")
+	actionRuns: ActionRunUsage! @deprecated(reason: "Plans limit record changes instead.")
 	aiSeries: [UsagePoint!]!
 	counts: [CountedUsage!]!
 	dbStorageSeries: [UsagePoint!]!
@@ -102,17 +102,21 @@ type AccountUsage {
 	Whether this stage can charge cards.
 	"""
 	payAsYouGoAvailable: Boolean!
+	"""
+	Record changes per bucket.
+	"""
+	recordChangeSeries: [UsagePoint!]!
 	series: [UsagePoint!]!
 	unlimited: Boolean!
 }
 enum AccountUsageMeasure {
-	action_runs_month
 	ai_units_month
 	api_requests_month
 	db_storage_bytes
 	file_download_bytes
 	file_storage_bytes
 	import_bytes
+	record_changes_month
 }
 type AccountUsageSummary {
 	clientId: ID!
@@ -1601,6 +1605,7 @@ enum OverageMeasure {
 	file_download_bytes
 	file_storage_bytes
 	import_bytes
+	record_changes_month
 }
 input PageContextInput {
 	appTenantId: ID
@@ -1797,7 +1802,7 @@ type PlanClient {
 	name: String!
 }
 type PlanCostAssumptions {
-	actionRunDollars: Float!
+	actionRunDollars: Float! @deprecated(reason: "Plans limit record changes instead.")
 	aiModels: [AiModelCost!]!
 	apiDollarsPerMillionRequests: Float!
 	dbStorageDollarsPerGbMonth: Float!
@@ -1805,6 +1810,7 @@ type PlanCostAssumptions {
 	estimateAiModel: String!
 	fileStorageDollarsPerGbMonth: Float!
 	importDollarsPerGb: Float!
+	recordChangeDollars: Float!
 }
 type PlanCostLine {
 	dollars: Float!
@@ -1834,7 +1840,6 @@ input PlanLimitInput {
 	overageUnitQuantity: Float
 }
 enum PlanMeasure {
-	action_runs_month
 	ai_units_day
 	ai_units_month
 	api_requests_day
@@ -1844,6 +1849,7 @@ enum PlanMeasure {
 	file_download_bytes
 	file_storage_bytes
 	import_bytes
+	record_changes_month
 }
 type PlanPage {
 	items: [Plan!]!
@@ -2842,6 +2848,7 @@ enum UsageMeasure {
 	file_download_bytes
 	file_storage_bytes
 	import_bytes
+	record_changes_month
 }
 type UsagePoint {
 	at: DateTime!

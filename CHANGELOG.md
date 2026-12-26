@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.35.1](https://github.com/MultiPaaS-Apps/cli/compare/v1.35.0...v1.35.1) (2026-12-26)
+
+
+### Bug Fixes
+
+* [MP-554] send only the settings a sign-in client update is given ([#246](https://github.com/MultiPaaS-Apps/cli/issues/246)) ([36aa463](https://github.com/MultiPaaS-Apps/cli/commit/36aa46351930e41e6f811f73e67788cbe96421cc))
+* update the webapp-api schema ([#244](https://github.com/MultiPaaS-Apps/cli/issues/244)) ([1d551fd](https://github.com/MultiPaaS-Apps/cli/commit/1d551fd325d70a6af4b561796f330f8f81800103))
+
 ## [1.35.0](https://github.com/MultiPaaS-Apps/cli/compare/v1.34.0...v1.35.0) (2026-12-25)
 
 

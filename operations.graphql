@@ -565,6 +565,8 @@ mutation CreateOAuthClient(
   }
 }
 
+# @genqlient(for: "UpdateOAuthClientInput.name", omitempty: true, pointer: true)
+# @genqlient(for: "UpdateOAuthClientInput.redirectUris", omitempty: true)
 # @genqlient(for: "UpdateOAuthClientInput.signInDays", omitempty: true, pointer: true)
 # @genqlient(for: "UpdateOAuthClientInput.alwaysAllowChanges", omitempty: true, pointer: true)
 # @genqlient(for: "UpdateOAuthClientInput.skipApproval", omitempty: true, pointer: true)

@@ -4,7 +4,6 @@ import (
 	"context"
 	"fmt"
 	"io"
-	"slices"
 	"strconv"
 	"strings"
 
@@ -98,17 +97,9 @@ func oauthClientUpdate(command commandFunc) *cobra.Command {
 	cmd = command("update", "Rename a sign-in client, replace its redirect URIs, or set whether it always allows changes, whether it skips approval and how long its sign-ins last; what is not given is kept", func(ctx context.Context, s *session) (any, func(io.Writer), error) {
 		var updated OAuthClientParts
 		err := s.inApp(ctx, appID, func(client graphql.Client) error {
-			listed, err := OAuthClients(ctx, client)
-			if err != nil {
-				return err
-			}
-			i := slices.IndexFunc(listed.OauthClients, func(c OAuthClientsOauthClientsOAuthClient) bool { return c.Id == id })
-			if i < 0 {
-				return &cliError{exit: exitRefused, Code: "NOT_FOUND", Message: "no sign-in client " + id + " in application " + appID}
-			}
-			input := UpdateOAuthClientInput{Id: id, Name: listed.OauthClients[i].Name, RedirectUris: listed.OauthClients[i].RedirectUris}
+			input := UpdateOAuthClientInput{Id: id}
 			if cmd.Flags().Changed("name") {
-				input.Name = name
+				input.Name = &name
 			}
 			if cmd.Flags().Changed("redirect-uri") {
 				input.RedirectUris = redirects

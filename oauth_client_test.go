@@ -44,26 +44,46 @@ func TestOAuthClientCreateNamesTheNewClientWhenItCannotSaveIt(t *testing.T) {
 	}
 }
 
-func TestOAuthClientUpdateSendsBackWhatWasNotGiven(t *testing.T) {
+func TestOAuthClientUpdateGivenOnlyANameSendsOnlyTheName(t *testing.T) {
 	fake := projectFake(t)
 	fake.oauthClients = []map[string]any{{"id": "oauth-client-1", "name": "Web", "redirectUris": []any{"https://app.example.com/callback"}, "createdAt": "x"}}
 	got := fake.run(t, "oauth-client", "update", "--app", "app-a-000", "--id", "oauth-client-1", "--name", "Web app", "--json")
 	if got.exit != exitOK {
 		t.Fatalf("exit %d: %s", got.exit, got.stdout)
 	}
-	want := map[string]any{"input": map[string]any{"id": "oauth-client-1", "name": "Web app", "redirectUris": []any{"https://app.example.com/callback"}}}
+	want := map[string]any{"input": map[string]any{"id": "oauth-client-1", "name": "Web app"}}
 	if !reflect.DeepEqual(fake.mutations[0], want) {
 		t.Fatalf("sent %v, want %v", fake.mutations[0], want)
 	}
 }
 
-func TestUpdatingAClientTheApplicationDoesNotHaveIsNotFoundAndSendsNothing(t *testing.T) {
+func TestOAuthClientUpdateGivenOnlyRedirectURIsSendsOnlyThem(t *testing.T) {
+	fake := projectFake(t)
+	fake.oauthClients = []map[string]any{{"id": "oauth-client-1", "name": "Web", "redirectUris": []any{"https://app.example.com/callback"}, "createdAt": "x"}}
+	got := fake.run(t, "oauth-client", "update", "--app", "app-a-000", "--id", "oauth-client-1", "--redirect-uri", "https://b.example.com/callback", "--json")
+	if got.exit != exitOK {
+		t.Fatalf("exit %d: %s", got.exit, got.stdout)
+	}
+	want := map[string]any{"input": map[string]any{"id": "oauth-client-1", "redirectUris": []any{"https://b.example.com/callback"}}}
+	if !reflect.DeepEqual(fake.mutations[0], want) {
+		t.Fatalf("sent %v, want %v", fake.mutations[0], want)
+	}
+}
+
+func TestOAuthClientUpdateSendsAnEmptyName(t *testing.T) {
+	fake := projectFake(t)
+	fake.oauthClients = []map[string]any{{"id": "oauth-client-1", "name": "Web", "redirectUris": []any{"https://app.example.com/callback"}, "createdAt": "x"}}
+	fake.run(t, "oauth-client", "update", "--app", "app-a-000", "--id", "oauth-client-1", "--name", "", "--json")
+	want := map[string]any{"input": map[string]any{"id": "oauth-client-1", "name": ""}}
+	if len(fake.mutations) != 1 || !reflect.DeepEqual(fake.mutations[0], want) {
+		t.Fatalf("sent %v, want %v", fake.mutations, want)
+	}
+}
+
+func TestUpdatingAClientTheApplicationDoesNotHaveIsNotFound(t *testing.T) {
 	fake := projectFake(t)
 	got := fake.run(t, "oauth-client", "update", "--app", "app-a-000", "--id", "oauth-client-9", "--name", "Web", "--json")
 	assertFailure(t, got, exitRefused, "NOT_FOUND")
-	if len(fake.mutations) != 0 {
-		t.Fatalf("sent %v", fake.mutations)
-	}
 }
 
 func TestWithoutManageOAuthTheClientCommandsAreRefusedUnauthorized(t *testing.T) {
@@ -96,7 +116,7 @@ func TestOAuthClientUpdateAlwaysAllowChangesFalseTurnsItOffAndKeepsTheRest(t *te
 	if got.exit != exitOK {
 		t.Fatalf("exit %d: %s", got.exit, got.stdout)
 	}
-	want := map[string]any{"input": map[string]any{"id": "oauth-client-1", "name": "Web", "redirectUris": []any{"https://app.example.com/callback"}, "alwaysAllowChanges": false}}
+	want := map[string]any{"input": map[string]any{"id": "oauth-client-1", "alwaysAllowChanges": false}}
 	if !reflect.DeepEqual(fake.mutations[0], want) {
 		t.Fatalf("sent %v, want %v", fake.mutations[0], want)
 	}
@@ -125,7 +145,7 @@ func TestOAuthClientCreateAndUpdateSendTheSignInLengthOnlyWhenTheFlagIsGiven(t *
 	}
 
 	zero := fake.run(t, "oauth-client", "update", "--app", "app-a-000", "--id", "oauth-client-1", "--sign-in-days", "0", "--json")
-	wantUpdate := map[string]any{"input": map[string]any{"id": "oauth-client-1", "name": "Web", "redirectUris": []any{"https://app.example.com/callback"}, "signInDays": float64(0)}}
+	wantUpdate := map[string]any{"input": map[string]any{"id": "oauth-client-1", "signInDays": float64(0)}}
 	if !reflect.DeepEqual(fake.mutations[2], wantUpdate) {
 		t.Fatalf("update sent %v, want %v", fake.mutations[2], wantUpdate)
 	}
@@ -200,7 +220,7 @@ func TestOAuthClientUpdateSkipApprovalFalseTurnsItOffAndKeepsTheRest(t *testing.
 	if got.exit != exitOK {
 		t.Fatalf("exit %d: %s", got.exit, got.stdout)
 	}
-	want := map[string]any{"input": map[string]any{"id": "oauth-client-1", "name": "Web", "redirectUris": []any{"https://app.example.com/callback"}, "skipApproval": false}}
+	want := map[string]any{"input": map[string]any{"id": "oauth-client-1", "skipApproval": false}}
 	if !reflect.DeepEqual(fake.mutations[0], want) {
 		t.Fatalf("sent %v, want %v", fake.mutations[0], want)
 	}
@@ -213,7 +233,7 @@ func TestOAuthClientUpdateWithoutTheFlagSendsNoSkipApproval(t *testing.T) {
 	if got.exit != exitOK {
 		t.Fatalf("exit %d: %s", got.exit, got.stdout)
 	}
-	want := map[string]any{"input": map[string]any{"id": "oauth-client-1", "name": "Web app", "redirectUris": []any{"https://app.example.com/callback"}}}
+	want := map[string]any{"input": map[string]any{"id": "oauth-client-1", "name": "Web app"}}
 	if !reflect.DeepEqual(fake.mutations[0], want) {
 		t.Fatalf("sent %v, want %v", fake.mutations[0], want)
 	}

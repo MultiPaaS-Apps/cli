@@ -11764,8 +11764,8 @@ func (v *UpdateMcpSignInUpdateMcpSignInApplication) GetMcpSignInDays() int { ret
 type UpdateOAuthClientInput struct {
 	AlwaysAllowChanges *bool    `json:"alwaysAllowChanges,omitempty"`
 	Id                 string   `json:"id"`
-	Name               string   `json:"name"`
-	RedirectUris       []string `json:"redirectUris"`
+	Name               *string  `json:"name,omitempty"`
+	RedirectUris       []string `json:"redirectUris,omitempty"`
 	SignInDays         *int     `json:"signInDays,omitempty"`
 	SkipApproval       *bool    `json:"skipApproval,omitempty"`
 }
@@ -11777,7 +11777,7 @@ func (v *UpdateOAuthClientInput) GetAlwaysAllowChanges() *bool { return v.Always
 func (v *UpdateOAuthClientInput) GetId() string { return v.Id }
 
 // GetName returns UpdateOAuthClientInput.Name, and is useful for accessing the field via an interface.
-func (v *UpdateOAuthClientInput) GetName() string { return v.Name }
+func (v *UpdateOAuthClientInput) GetName() *string { return v.Name }
 
 // GetRedirectUris returns UpdateOAuthClientInput.RedirectUris, and is useful for accessing the field via an interface.
 func (v *UpdateOAuthClientInput) GetRedirectUris() []string { return v.RedirectUris }

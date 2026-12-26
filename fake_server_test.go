@@ -1278,7 +1278,12 @@ func (f *fakeMultiPaaS) manageOAuth(w http.ResponseWriter, operation string, par
 			return
 		}
 		updated := maps.Clone(f.oauthClients[i])
-		updated["name"], updated["redirectUris"] = input["name"], input["redirectUris"]
+		if v, ok := input["name"]; ok {
+			updated["name"] = v
+		}
+		if v, ok := input["redirectUris"]; ok {
+			updated["redirectUris"] = v
+		}
 		if v, ok := input["alwaysAllowChanges"]; ok {
 			updated["alwaysAllowChanges"] = v
 		}

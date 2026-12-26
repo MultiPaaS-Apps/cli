@@ -962,6 +962,8 @@ fragment ActionParts on Action {
   description
   trigger
   runAs
+  # @genqlient(pointer: true)
+  nextRunAt
   definition
   steps {
     key

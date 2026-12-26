@@ -118,6 +118,69 @@ func TestActionsShowPrintsTheTriggerAndEachStep(t *testing.T) {
 	}
 }
 
+// scheduledDefinition runs as its own role on a schedule, in timeZone when one is given.
+func scheduledDefinition(timeZone string) string {
+	zone := ""
+	if timeZone != "" {
+		zone = `,"timeZone":"` + timeZone + `"`
+	}
+	return `{"key":"nightlyClose","name":"Nightly close","description":"","trigger":{"kind":"schedule","cron":"0 6 * * *"` + zone + `},"runAs":{"kind":"ownRole","role":"support","reach":"allTenants"},"steps":[{"key":"find","name":"Find the tickets","description":"Looks them up","kind":"find","entity":"Ticket"}]}`
+}
+
+func TestActionsShowPrintsAScheduleItsNextRunAndItsOwnRole(t *testing.T) {
+	fake := projectFake(t)
+	fake.environments["app-a-000"] = append(fake.environments["app-a-000"], fakeEnv{id: "env-two", name: "Staging"})
+	fake.actionNextRunAt = "2026-12-26T06:00:00.000Z"
+	fake.run(t, "actions", "create", "--app", "app-a-000", "--file", definitionFile(t, scheduledDefinition("")), "--json")
+
+	got := fake.run(t, "actions", "show", "nightlyClose", "--app", "app-a-000", "--env", "env-two")
+	want := "Trigger: schedule 0 6 * * * (UTC)\nNext run: 2026-12-26T06:00:00.000Z\nRuns as its own role, support, across every tenant\n"
+	if got.exit != exitOK || !strings.Contains(got.stdout, want) {
+		t.Fatalf("exit %d: show lacks %q: %s %s", got.exit, want, got.stdout, got.stderr)
+	}
+	if last := fake.actionReads[len(fake.actionReads)-1]; last["scope"] != "env:env-two" {
+		t.Fatalf("show read %v", last)
+	}
+	asJSON := fake.run(t, "actions", "show", "nightlyClose", "--app", "app-a-000", "--env", "env-two", "--json")
+	if !strings.Contains(compact(asJSON.stdout), `"nextRunAt":"2026-12-26T06:00:00.000Z"`) {
+		t.Fatalf("printed %s", asJSON.stdout)
+	}
+
+	fake.actionNextRunAt = nil
+	fake.run(t, "actions", "update", "nightlyClose", "--app", "app-a-000", "--file", definitionFile(t, scheduledDefinition("Europe/Paris")), "--json")
+	unarmed := fake.run(t, "actions", "show", "nightlyClose", "--app", "app-a-000")
+	want = "Trigger: schedule 0 6 * * * (Europe/Paris)\nNext run: not set yet\n"
+	if !strings.Contains(unarmed.stdout, want) {
+		t.Fatalf("show lacks %q: %s", want, unarmed.stdout)
+	}
+}
+
+func TestActionsShowPrintsAnOwnRoleInTheRecordsTenantAndNoNextRun(t *testing.T) {
+	fake := projectFake(t)
+	definition := `{"key":"tagTicket","name":"Tag ticket","description":"","trigger":{"kind":"dataChange","entity":"Ticket","on":["create"]},"runAs":{"kind":"ownRole","role":"support","reach":"triggerTenant"},"steps":[{"key":"find","name":"Find the ticket","description":"Looks it up","kind":"find","entity":"Ticket"}]}`
+	fake.run(t, "actions", "create", "--app", "app-a-000", "--file", definitionFile(t, definition), "--json")
+
+	got := fake.run(t, "actions", "show", "tagTicket", "--app", "app-a-000")
+	want := "Trigger: dataChange\nRuns as its own role, support, in the record's tenant\n"
+	if !strings.Contains(got.stdout, want) || strings.Contains(got.stdout, "Next run") {
+		t.Fatalf("show lacks %q or names a next run: %s", want, got.stdout)
+	}
+}
+
+func TestActionsRunsNamesARunsUserThatHasNoEmail(t *testing.T) {
+	fake := projectFake(t)
+	fake.run(t, "actions", "create", "--app", "app-a-000", "--file", definitionFile(t, actionDefinition), "--json")
+	fake.actionRuns = []map[string]any{
+		{"actionId": "action-1", "id": "run-1", "status": "SUCCEEDED", "triggerKind": "schedule", "trigger": map[string]any{},
+			"runAs": map[string]any{"id": "user-9", "email": nil, "name": "action closeTicket"}, "attempts": []map[string]any{}, "recordsChanged": 1, "createdAt": "2026-11-26T10:00:00Z", "finishedAt": "2026-11-26T10:00:01Z"},
+	}
+
+	got := fake.run(t, "actions", "runs", "closeTicket", "--app", "app-a-000")
+	if got.exit != exitOK || !strings.Contains(got.stdout, "action closeTicket") {
+		t.Fatalf("exit %d: %s %s", got.exit, got.stdout, got.stderr)
+	}
+}
+
 func TestActionsUpdateReplacesTheDefinitionByTheStableId(t *testing.T) {
 	fake := projectFake(t)
 	fake.run(t, "actions", "create", "--app", "app-a-000", "--file", definitionFile(t, actionDefinition), "--json")

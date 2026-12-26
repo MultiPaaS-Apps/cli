@@ -2787,8 +2787,8 @@ input UpdateMcpSignInInput {
 input UpdateOAuthClientInput {
 	alwaysAllowChanges: Boolean
 	id: ID!
-	name: String!
-	redirectUris: [String!]!
+	name: String
+	redirectUris: [String!]
 	signInDays: Int
 	skipApproval: Boolean
 }

@@ -40,10 +40,10 @@ func actionList(command commandFunc) *cobra.Command {
 }
 
 func actionShow(command commandFunc) *cobra.Command {
-	var appID, key string
+	var appID, envID, key string
 	cmd := command("show <key>", "Show an action: its trigger, who it runs as and its steps", func(ctx context.Context, s *session) (any, func(io.Writer), error) {
 		var found ActionParts
-		err := s.inApp(ctx, appID, func(client graphql.Client) error {
+		err := s.inEnv(ctx, appID, envID, func(client graphql.Client) error {
 			var err error
 			found, err = actionByKey(ctx, client, key)
 			return err
@@ -52,6 +52,7 @@ func actionShow(command commandFunc) *cobra.Command {
 	})
 	cmd.Args = oneID(&key)
 	appFlag(cmd, &appID)
+	envFlagFromProject(cmd, &appID, &envID, nil)
 	return cmd
 }
 
@@ -157,7 +158,8 @@ type runAttemptView struct {
 	FinishedAt *string `json:"finishedAt"`
 }
 
-// runUser is who a run ran as; a run's runAs is null once that user can no longer be resolved.
+// runUser is who a run ran as; a run's runAs is null when the caller can't resolve that user, such as one who has
+// gone or one outside the caller's view.
 type runUser struct {
 	ID    string `json:"id"`
 	Email string `json:"email"`
@@ -307,8 +309,10 @@ func readDefinition(s *session, file string) (json.RawMessage, error) {
 
 // trigger is the part of an action's trigger the CLI prints; the server owns the rest of its shape.
 type trigger struct {
-	Kind   string         `json:"kind"`
-	Inputs []triggerInput `json:"inputs"`
+	Kind     string         `json:"kind"`
+	Inputs   []triggerInput `json:"inputs"`
+	Cron     string         `json:"cron"`
+	TimeZone string         `json:"timeZone"`
 }
 
 type triggerInput struct {
@@ -321,6 +325,29 @@ func triggerOf(w ActionParts) trigger {
 	var t trigger
 	_ = json.Unmarshal(w.Trigger, &t)
 	return t
+}
+
+// runAs is who an action's runs act as.
+type runAs struct {
+	Kind  string `json:"kind"`
+	Role  string `json:"role"`
+	Reach string `json:"reach"`
+}
+
+func runAsOf(w ActionParts) runAs {
+	var r runAs
+	_ = json.Unmarshal(w.RunAs, &r)
+	return r
+}
+
+// reachWords says where an own role reaches; a reach this CLI doesn't know gets no words.
+var reachWords = map[string]string{"allTenants": ", across every tenant", "triggerTenant": ", in the record's tenant"}
+
+func (r runAs) line() string {
+	if r.Kind == "ownRole" {
+		return "Runs as its own role, " + r.Role + reachWords[r.Reach]
+	}
+	return "Runs as the caller"
 }
 
 func printAction(out io.Writer, w ActionParts) {
@@ -341,9 +368,19 @@ func printAction(out io.Writer, w ActionParts) {
 		}
 		fmt.Fprintf(out, " with inputs %s", strings.Join(inputs, ", "))
 	}
+	if t.Kind == "schedule" {
+		fmt.Fprintf(out, " %s (%s)\nNext run: %s", t.Cron, cmp.Or(t.TimeZone, "UTC"), nextRun(w))
+	}
 	fmt.Fprintln(out)
-	fmt.Fprintln(out, "Runs as the caller")
+	fmt.Fprintln(out, runAsOf(w).line())
 	for i, step := range w.Steps {
 		fmt.Fprintf(out, "%d. %s — %s\n", i+1, step.Name, step.Description)
 	}
+}
+
+func nextRun(w ActionParts) string {
+	if w.NextRunAt == nil {
+		return "not set yet"
+	}
+	return *w.NextRunAt
 }

@@ -11,14 +11,16 @@ import (
 
 // ActionParts includes the GraphQL fields of Action requested by the fragment ActionParts.
 type ActionParts struct {
-	Id          string                       `json:"id"`
-	Key         string                       `json:"key"`
-	Name        string                       `json:"name"`
-	Description string                       `json:"description"`
-	Trigger     json.RawMessage              `json:"trigger"`
-	RunAs       json.RawMessage              `json:"runAs"`
-	Definition  json.RawMessage              `json:"definition"`
-	Steps       []ActionPartsStepsActionStep `json:"steps"`
+	Id          string          `json:"id"`
+	Key         string          `json:"key"`
+	Name        string          `json:"name"`
+	Description string          `json:"description"`
+	Trigger     json.RawMessage `json:"trigger"`
+	RunAs       json.RawMessage `json:"runAs"`
+	// The next scheduled time of this action in the scope's environment; a time can pass without a run, such as while the previous scheduled run is unfinished. null until the dispatcher arms it, within about a minute of a change, and for other triggers.
+	NextRunAt  *string                      `json:"nextRunAt"`
+	Definition json.RawMessage              `json:"definition"`
+	Steps      []ActionPartsStepsActionStep `json:"steps"`
 }
 
 // GetId returns ActionParts.Id, and is useful for accessing the field via an interface.
@@ -38,6 +40,9 @@ func (v *ActionParts) GetTrigger() json.RawMessage { return v.Trigger }
 
 // GetRunAs returns ActionParts.RunAs, and is useful for accessing the field via an interface.
 func (v *ActionParts) GetRunAs() json.RawMessage { return v.RunAs }
+
+// GetNextRunAt returns ActionParts.NextRunAt, and is useful for accessing the field via an interface.
+func (v *ActionParts) GetNextRunAt() *string { return v.NextRunAt }
 
 // GetDefinition returns ActionParts.Definition, and is useful for accessing the field via an interface.
 func (v *ActionParts) GetDefinition() json.RawMessage { return v.Definition }
@@ -246,6 +251,9 @@ func (v *ActionsActionsAction) GetTrigger() json.RawMessage { return v.ActionPar
 // GetRunAs returns ActionsActionsAction.RunAs, and is useful for accessing the field via an interface.
 func (v *ActionsActionsAction) GetRunAs() json.RawMessage { return v.ActionParts.RunAs }
 
+// GetNextRunAt returns ActionsActionsAction.NextRunAt, and is useful for accessing the field via an interface.
+func (v *ActionsActionsAction) GetNextRunAt() *string { return v.ActionParts.NextRunAt }
+
 // GetDefinition returns ActionsActionsAction.Definition, and is useful for accessing the field via an interface.
 func (v *ActionsActionsAction) GetDefinition() json.RawMessage { return v.ActionParts.Definition }
 
@@ -290,6 +298,8 @@ type __premarshalActionsActionsAction struct {
 
 	RunAs json.RawMessage `json:"runAs"`
 
+	NextRunAt *string `json:"nextRunAt"`
+
 	Definition json.RawMessage `json:"definition"`
 
 	Steps []ActionPartsStepsActionStep `json:"steps"`
@@ -312,6 +322,7 @@ func (v *ActionsActionsAction) __premarshalJSON() (*__premarshalActionsActionsAc
 	retval.Description = v.ActionParts.Description
 	retval.Trigger = v.ActionParts.Trigger
 	retval.RunAs = v.ActionParts.RunAs
+	retval.NextRunAt = v.ActionParts.NextRunAt
 	retval.Definition = v.ActionParts.Definition
 	retval.Steps = v.ActionParts.Steps
 	return &retval, nil
@@ -1653,6 +1664,9 @@ func (v *CreateActionCreateAction) GetTrigger() json.RawMessage { return v.Actio
 // GetRunAs returns CreateActionCreateAction.RunAs, and is useful for accessing the field via an interface.
 func (v *CreateActionCreateAction) GetRunAs() json.RawMessage { return v.ActionParts.RunAs }
 
+// GetNextRunAt returns CreateActionCreateAction.NextRunAt, and is useful for accessing the field via an interface.
+func (v *CreateActionCreateAction) GetNextRunAt() *string { return v.ActionParts.NextRunAt }
+
 // GetDefinition returns CreateActionCreateAction.Definition, and is useful for accessing the field via an interface.
 func (v *CreateActionCreateAction) GetDefinition() json.RawMessage { return v.ActionParts.Definition }
 
@@ -1699,6 +1713,8 @@ type __premarshalCreateActionCreateAction struct {
 
 	RunAs json.RawMessage `json:"runAs"`
 
+	NextRunAt *string `json:"nextRunAt"`
+
 	Definition json.RawMessage `json:"definition"`
 
 	Steps []ActionPartsStepsActionStep `json:"steps"`
@@ -1721,6 +1737,7 @@ func (v *CreateActionCreateAction) __premarshalJSON() (*__premarshalCreateAction
 	retval.Description = v.ActionParts.Description
 	retval.Trigger = v.ActionParts.Trigger
 	retval.RunAs = v.ActionParts.RunAs
+	retval.NextRunAt = v.ActionParts.NextRunAt
 	retval.Definition = v.ActionParts.Definition
 	retval.Steps = v.ActionParts.Steps
 	return &retval, nil
@@ -3659,6 +3676,9 @@ func (v *DeleteActionDeleteAction) GetTrigger() json.RawMessage { return v.Actio
 // GetRunAs returns DeleteActionDeleteAction.RunAs, and is useful for accessing the field via an interface.
 func (v *DeleteActionDeleteAction) GetRunAs() json.RawMessage { return v.ActionParts.RunAs }
 
+// GetNextRunAt returns DeleteActionDeleteAction.NextRunAt, and is useful for accessing the field via an interface.
+func (v *DeleteActionDeleteAction) GetNextRunAt() *string { return v.ActionParts.NextRunAt }
+
 // GetDefinition returns DeleteActionDeleteAction.Definition, and is useful for accessing the field via an interface.
 func (v *DeleteActionDeleteAction) GetDefinition() json.RawMessage { return v.ActionParts.Definition }
 
@@ -3705,6 +3725,8 @@ type __premarshalDeleteActionDeleteAction struct {
 
 	RunAs json.RawMessage `json:"runAs"`
 
+	NextRunAt *string `json:"nextRunAt"`
+
 	Definition json.RawMessage `json:"definition"`
 
 	Steps []ActionPartsStepsActionStep `json:"steps"`
@@ -3727,6 +3749,7 @@ func (v *DeleteActionDeleteAction) __premarshalJSON() (*__premarshalDeleteAction
 	retval.Description = v.ActionParts.Description
 	retval.Trigger = v.ActionParts.Trigger
 	retval.RunAs = v.ActionParts.RunAs
+	retval.NextRunAt = v.ActionParts.NextRunAt
 	retval.Definition = v.ActionParts.Definition
 	retval.Steps = v.ActionParts.Steps
 	return &retval, nil
@@ -11177,6 +11200,9 @@ func (v *UpdateActionUpdateAction) GetTrigger() json.RawMessage { return v.Actio
 // GetRunAs returns UpdateActionUpdateAction.RunAs, and is useful for accessing the field via an interface.
 func (v *UpdateActionUpdateAction) GetRunAs() json.RawMessage { return v.ActionParts.RunAs }
 
+// GetNextRunAt returns UpdateActionUpdateAction.NextRunAt, and is useful for accessing the field via an interface.
+func (v *UpdateActionUpdateAction) GetNextRunAt() *string { return v.ActionParts.NextRunAt }
+
 // GetDefinition returns UpdateActionUpdateAction.Definition, and is useful for accessing the field via an interface.
 func (v *UpdateActionUpdateAction) GetDefinition() json.RawMessage { return v.ActionParts.Definition }
 
@@ -11223,6 +11249,8 @@ type __premarshalUpdateActionUpdateAction struct {
 
 	RunAs json.RawMessage `json:"runAs"`
 
+	NextRunAt *string `json:"nextRunAt"`
+
 	Definition json.RawMessage `json:"definition"`
 
 	Steps []ActionPartsStepsActionStep `json:"steps"`
@@ -11245,6 +11273,7 @@ func (v *UpdateActionUpdateAction) __premarshalJSON() (*__premarshalUpdateAction
 	retval.Description = v.ActionParts.Description
 	retval.Trigger = v.ActionParts.Trigger
 	retval.RunAs = v.ActionParts.RunAs
+	retval.NextRunAt = v.ActionParts.NextRunAt
 	retval.Definition = v.ActionParts.Definition
 	retval.Steps = v.ActionParts.Steps
 	return &retval, nil
@@ -13289,6 +13318,7 @@ fragment ActionParts on Action {
 	description
 	trigger
 	runAs
+	nextRunAt
 	definition
 	steps {
 		key
@@ -13994,6 +14024,7 @@ fragment ActionParts on Action {
 	description
 	trigger
 	runAs
+	nextRunAt
 	definition
 	steps {
 		key
@@ -14916,6 +14947,7 @@ fragment ActionParts on Action {
 	description
 	trigger
 	runAs
+	nextRunAt
 	definition
 	steps {
 		key
@@ -18358,6 +18390,7 @@ fragment ActionParts on Action {
 	description
 	trigger
 	runAs
+	nextRunAt
 	definition
 	steps {
 		key

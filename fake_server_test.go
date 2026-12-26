@@ -115,6 +115,7 @@ type fakeMultiPaaS struct {
 	actionSeq                    int                         // actions created so far; ids are never reused
 	actionReads                  []map[string]any            // the variables of each Actions and ActionRuns query, with the scope it was sent in
 	actionRuns                   []map[string]any            // runs of every action, each with an actionId; newest first, as the API lists them
+	actionNextRunAt              any                         // the nextRunAt of an action saved from now on; null unless set
 
 	imports          map[string]*fakeImport // import id -> its state
 	uploads          map[string]fakeUpload  // File id -> what its PUT received
@@ -1541,7 +1542,8 @@ func (f *fakeMultiPaaS) manageActions(w http.ResponseWriter, operation string, p
 		}
 		return map[string]any{
 			"id": id, "key": definition["key"], "name": definition["name"], "description": definition["description"],
-			"trigger": definition["trigger"], "runAs": map[string]any{"kind": "starter"}, "definition": definition, "steps": shownSteps,
+			"trigger": definition["trigger"], "runAs": definition["runAs"], "definition": definition, "steps": shownSteps,
+			"nextRunAt": f.actionNextRunAt,
 		}, true
 	}
 	definition, _ := variables["definition"].(map[string]any)

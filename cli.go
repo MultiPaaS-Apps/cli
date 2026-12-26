@@ -482,6 +482,8 @@ func (e *cliError) routesPendingHints() []string {
 		return []string{"The environment is deleted, but its site URL doesn't show it yet. Run the same " + e.command + " again. A NOT_FOUND then means the environment is gone; its site URL stops serving at the application's next site change or the daily reconcile."}
 	case "envs create":
 		return []string{"The environment is created, but its site URL doesn't serve the application's site yet. Don't create it again: that is refused as a duplicate name. Its site URL catches up at the application's next site deploy, site remove or URL-name rename, or the daily reconcile."}
+	case "apps delete":
+		return []string{"The application is deleted, but its sites may still be up. They go offline at the daily reconcile. Don't run apps delete again: it can't find a deleted application."}
 	}
 	return nil
 }

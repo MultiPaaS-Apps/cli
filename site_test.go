@@ -653,6 +653,8 @@ func TestRoutesPendingGivesAHintThatFitsTheCommand(t *testing.T) {
 			"Run the same envs remove again. A NOT_FOUND then means the environment is gone"},
 		{"CreateEnvironment", []string{"envs", "create", "--app", siteApp, "--name", "qa"},
 			"Don't create it again: that is refused as a duplicate name."},
+		{"DeleteApplication", []string{"apps", "delete", siteApp},
+			"They go offline at the daily reconcile. Don't run apps delete again: it can't find a deleted application."},
 	} {
 		t.Run(c.operation, func(t *testing.T) {
 			fake := siteFake(t)

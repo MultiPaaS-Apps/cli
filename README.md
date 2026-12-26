@@ -223,6 +223,8 @@ In human mode every refusal is followed by what to do next. With `--json`, the c
   - `url-name rename`: run it again with the same name, which finishes it.
   - `envs delete` or `envs remove`: run it again. A `NOT_FOUND` then means the environment is gone; its site URL stops
     serving at the application's next site change or the daily reconcile.
+  - `apps delete`: the application is deleted, and its sites go offline at the daily reconcile. Don't run it again: the
+    CLI can't find a deleted application.
   - `envs create`: don't retry, which is refused as a duplicate name. The site URL catches up at the application's next
     site or URL-name change, or the daily reconcile.
 - `INTERNAL_SERVER_ERROR`: something failed on the server. Any site command can answer it. Only `site deploy`'s

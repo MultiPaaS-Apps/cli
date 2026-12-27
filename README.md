@@ -43,6 +43,7 @@ multipaas records upload --entity <entity id> --field <field id> ./photo.png   #
 multipaas records get --entity <entity id> --id <record id>
 multipaas records list --entity <entity id> --parent-field <field id> --parent-record <record id>   # a parent's children
 multipaas records list --entity <entity id> --where '{"<field id>": {"lte": 5}}' --order-by <field id>:desc   # matching records, in order
+multipaas records list --entity <entity id> --where '{"or": [{"<field id>": {"in": ["a", "b"]}}, {"<field id>": {"isNull": true}}]}'   # one of these values, or none
 multipaas records list --entity <entity id> --count   # how many
 multipaas records list --entity <entity id> --aggregate <number field id>   # its sum, min and max
 multipaas records list --entity <entity id> --group-by '{"path": ["<field id>"]}' --aggregate <number field id>   # the count and totals for each value

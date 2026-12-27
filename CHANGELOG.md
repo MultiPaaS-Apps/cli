@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.37.0](https://github.com/MultiPaaS-Apps/cli/compare/v1.36.1...v1.37.0) (2026-12-27)
+
+
+### Features
+
+* [MP-561] describe or and and in records list --where ([#249](https://github.com/MultiPaaS-Apps/cli/issues/249)) ([c0664d1](https://github.com/MultiPaaS-Apps/cli/commit/c0664d19f3390339bfb9b5dab7f83985efeb22ae))
+
+
+### Bug Fixes
+
+* update the webapp-api schema ([#254](https://github.com/MultiPaaS-Apps/cli/issues/254)) ([4439b6a](https://github.com/MultiPaaS-Apps/cli/commit/4439b6acb2fee64cd84d16efad20a93fb4947ae6))
+* update the webapp-api schema ([#256](https://github.com/MultiPaaS-Apps/cli/issues/256)) ([474e2f7](https://github.com/MultiPaaS-Apps/cli/commit/474e2f787f90fd96adb5fbc95f8ec2e531f32d4b))
+* update the webapp-api schema ([#257](https://github.com/MultiPaaS-Apps/cli/issues/257)) ([76d97c9](https://github.com/MultiPaaS-Apps/cli/commit/76d97c94ec8a32f4d25497c00218db9eea6c2d17))
+
 ## [1.36.1](https://github.com/MultiPaaS-Apps/cli/compare/v1.36.0...v1.36.1) (2026-12-26)
 
 

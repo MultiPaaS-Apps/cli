@@ -1345,15 +1345,27 @@ type Mutation {
 	createSiteDeployment(applicationId: ID!, environmentId: ID, files: [SiteFileInput!]!, spaFallback: Boolean = true): SiteDeploymentUpload!
 	createUser(input: CreateUserInput!): User!
 	deactivateAppTenant(input: DeactivateAppTenantInput!): AppTenant! @deprecated(reason: "Use deleteAppTenant.")
+	"""
+	Deletes an application. If it commits but its site routes don't follow, answers SITE_ROUTES_PENDING: the deletion stands. Deleting it again answers NOT_FOUND, meaning the application is gone, after repeating the route write for a client admin. Otherwise its site addresses stop serving at the daily reconcile.
+	"""
 	deactivateApplication(input: DeactivateApplicationInput!): Application! @deprecated(reason: "Use deleteApplication.")
+	"""
+	Deletes a client account and its applications. If it commits but their site routes don't follow, answers SITE_ROUTES_PENDING: the deletion stands. Deleting it again answers NOT_FOUND, meaning the account is gone, after repeating the route write. Otherwise the site addresses stop serving at the daily reconcile.
+	"""
 	deactivateClient(input: DeactivateClientInput!): Client! @deprecated(reason: "Use deleteClient.")
 	deactivateUser(input: DeactivateUserInput!): User! @deprecated(reason: "Use deleteUser.")
 	deleteAccessGroup(id: ID!): AccessGroup!
 	deleteAction(id: ID!): Action!
 	deleteAppIdentity(id: ID!): AppIdentity!
 	deleteAppTenant(input: DeleteAppTenantInput!): AppTenant!
+	"""
+	Deletes an application. If it commits but its site routes don't follow, answers SITE_ROUTES_PENDING: the deletion stands. Deleting it again answers NOT_FOUND, meaning the application is gone, after repeating the route write for a client admin. Otherwise its site addresses stop serving at the daily reconcile.
+	"""
 	deleteApplication(input: DeleteApplicationInput!): Application!
 	deleteApplicationSite(applicationId: ID!): Application!
+	"""
+	Deletes a client account and its applications. If it commits but their site routes don't follow, answers SITE_ROUTES_PENDING: the deletion stands. Deleting it again answers NOT_FOUND, meaning the account is gone, after repeating the route write. Otherwise the site addresses stop serving at the daily reconcile.
+	"""
 	deleteClient(input: DeleteClientInput!): Client!
 	deleteClientGroup(id: ID!): ClientGroup!
 	deleteClientRole(id: ID!): ClientRole!

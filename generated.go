@@ -3916,6 +3916,7 @@ func (v *DeleteApplicationInput) GetId() string { return v.Id }
 
 // DeleteApplicationResponse is returned by DeleteApplication on success.
 type DeleteApplicationResponse struct {
+	// Deletes an application. If it commits but its site routes don't follow, answers SITE_ROUTES_PENDING: the deletion stands. Deleting it again answers NOT_FOUND, meaning the application is gone, after repeating the route write for a client admin. Otherwise its site addresses stop serving at the daily reconcile.
 	DeleteApplication DeleteApplicationDeleteApplication `json:"deleteApplication"`
 }
 

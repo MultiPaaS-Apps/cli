@@ -86,11 +86,6 @@ type AccountPlanAssignment {
 	startsAt: DateTime!
 }
 type AccountUsage {
-	"""
-	Action runs started per bucket.
-	"""
-	actionRunSeries: [UsagePoint!]! @deprecated(reason: "Plans limit record changes instead.")
-	actionRuns: ActionRunUsage! @deprecated(reason: "Plans limit record changes instead.")
 	aiSeries: [UsagePoint!]!
 	counts: [CountedUsage!]!
 	dbStorageSeries: [UsagePoint!]!
@@ -184,21 +179,6 @@ enum ActionRunStatus {
 	QUEUED
 	RUNNING
 	SUCCEEDED
-}
-type ActionRunUsage {
-	"""
-	Runs started per app this month, busiest first, from the hourly counts. Without applicationId they add up to less than the used count for a month that includes runs from before the hourly counts.
-	"""
-	byApp: [UsageAppLine!]!
-	limit: Float
-	"""
-	Whether usage past this limit is charged now, instead of stopped.
-	"""
-	overageCharged: Boolean!
-	percent: Float
-	periodStart: DateTime!
-	resetsAt: DateTime!
-	used: Float!
 }
 type ActionStep {
 	description: String!
@@ -1814,7 +1794,6 @@ type PlanClient {
 	name: String!
 }
 type PlanCostAssumptions {
-	actionRunDollars: Float! @deprecated(reason: "Plans limit record changes instead.")
 	aiModels: [AiModelCost!]!
 	apiDollarsPerMillionRequests: Float!
 	dbStorageDollarsPerGbMonth: Float!

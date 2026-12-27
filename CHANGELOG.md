@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.36.1](https://github.com/MultiPaaS-Apps/cli/compare/v1.36.0...v1.36.1) (2026-12-26)
+
+
+### Bug Fixes
+
+* [MP-577] say what to do when apps delete leaves a site route pending ([#247](https://github.com/MultiPaaS-Apps/cli/issues/247)) ([e7b4fd9](https://github.com/MultiPaaS-Apps/cli/commit/e7b4fd908c97230b2af5a0f958e4f8a761c3dbf8))
+* update the webapp-api schema ([#252](https://github.com/MultiPaaS-Apps/cli/issues/252)) ([9147b51](https://github.com/MultiPaaS-Apps/cli/commit/9147b5163c95936baa005905ea7263aeb9f2e60b))
+
 ## [1.36.0](https://github.com/MultiPaaS-Apps/cli/compare/v1.35.1...v1.36.0) (2026-12-26)
 
 

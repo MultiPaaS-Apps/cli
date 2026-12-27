@@ -2174,7 +2174,7 @@ type Query {
 		"""
 		scope: RecordScope
 		"""
-		Conditions every record must meet, keyed by field id or id, createdAt or updatedAt, like {"<field id>": {"lte": 5}}. A related field takes {"some": {…}} or {"none": {…}} and a reference {"is": {…}}, each keyed by the other entity's field ids. Either takes {"includeDeleted": true} beside them to count a deleted record.
+		Conditions every record must meet, keyed by field id or id, createdAt or updatedAt, like {"<field id>": {"lte": 5}}. A related field takes {"some": {…}} or {"none": {…}} and a reference {"is": {…}}, each keyed by the other entity's field ids. Either takes {"includeDeleted": true} beside them to count a deleted record. "or" and "and" each take a list of such objects, like {"or": [{…}, {…}]}: a record must meet at least one, or every one, along with the conditions beside them.
 		"""
 		where: JSON
 	): RecordPage!

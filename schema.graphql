@@ -962,6 +962,7 @@ type Entity {
 	managed: Boolean!
 	name: String!
 	shareNewRecordsWithTenant: RecordAccessLevel
+	sharesReachBelow: Boolean!
 	updatedAt: DateTime!
 }
 type EntityPage {
@@ -2752,6 +2753,7 @@ input UpdateEntityInput {
 	managed: Boolean
 	name: String
 	shareNewRecordsWithTenant: RecordAccessLevel
+	sharesReachBelow: Boolean
 }
 input UpdateEnumTypeInput {
 	"""

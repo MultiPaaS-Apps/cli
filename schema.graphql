@@ -1436,6 +1436,10 @@ type Mutation {
 	Renames the URL name. If the rename commits but its site routes don't follow, answers SITE_ROUTES_PENDING: the new name stands, and asking for it again finishes the routes.
 	"""
 	renameEnvironmentUrlName(confirmTakeover: Boolean, environmentId: ID!, name: String!): Environment!
+	"""
+	Renames a plan whose end date has passed.
+	"""
+	renamePlan(id: ID!, name: String!): Plan!
 	renamePlatformGroup(id: ID!, name: String!): PlatformGroup!
 	replacePlan(newPlanId: ID!, oldPlanEndsAt: DateTime!, oldPlanId: ID!): Plan!
 	"""
@@ -1711,9 +1715,13 @@ type Plan {
 	"""
 	deletable: Boolean!
 	"""
-	A draft, or an active plan, not Internal or made for one account, that is in no account's history.
+	A draft, or an active plan, not Internal or made for one account, that hasn't ended and is in no account's history.
 	"""
 	editable: Boolean!
+	"""
+	An active plan whose end date has passed.
+	"""
+	ended: Boolean!
 	endsAt: DateTime
 	forClient: PlanClient
 	id: ID!

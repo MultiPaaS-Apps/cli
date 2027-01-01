@@ -963,6 +963,14 @@ type Entity {
 	name: String!
 	shareNewRecordsWithTenant: RecordAccessLevel
 	sharesReachBelow: Boolean!
+	"""
+	Why the run stopped, when sharesReachBelowStatus is TURN_ON_FAILED or TURN_OFF_FAILED.
+	"""
+	sharesReachBelowProblem: String
+	"""
+	Where the latest change of sharesReachBelow has got to.
+	"""
+	sharesReachBelowStatus: SharesReachBelowStatus!
 	updatedAt: DateTime!
 }
 type EntityPage {
@@ -2523,6 +2531,14 @@ type ShareTarget {
 	name: String!
 	principalId: ID!
 	principalType: SharePrincipalType!
+}
+enum SharesReachBelowStatus {
+	OFF
+	ON
+	TURNING_OFF
+	TURNING_ON
+	TURN_OFF_FAILED
+	TURN_ON_FAILED
 }
 type SignIn {
 	endReason: SignInEndReason

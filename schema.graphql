@@ -2444,6 +2444,10 @@ input RequestSignInInput {
 	returnTo: String
 }
 input RequestSignUpInput {
+	"""
+	The click ID of the ad the sign-up came from. Ignored when it can't be one, or under Global Privacy Control.
+	"""
+	adClickId: String
 	email: String!
 	planId: ID
 	promotionCode: String
@@ -2664,6 +2668,10 @@ input StartConversationInput {
 	title: String
 }
 input StartSignUpCheckoutInput {
+	"""
+	The click ID of the ad the sign-up came from. Ignored when it can't be one, or under Global Privacy Control.
+	"""
+	adClickId: String
 	"""
 	Required on a $0 plan, and refused on any other: when the balance is at or below this, the card is charged to top it up. Must be below the top-up.
 	"""

@@ -2269,6 +2269,8 @@ type RecordAccessSource {
 	viaParentRecordId: ID
 }
 enum RecordAccessSourceKind {
+	client_group_role
+	client_role
 	deployer
 	group_role
 	platform_group_role
